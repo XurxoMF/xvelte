@@ -1,18 +1,20 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 
+	import type { OperatingSystem } from "../_platform-commands";
+
 	import tauriLayout from "../examples/web-tauri/layout.ts.txt?raw";
 	import tauriScripts from "../examples/web-tauri/scripts.json.txt?raw";
 	import tauriBuildConfig from "../examples/web-tauri/tauri-build.json.txt?raw";
 	import tauriViteConfig from "../examples/web-tauri/vite.config.ts.txt?raw";
+	import { platformCommands } from "../_platform-commands";
 	import CommandBlock from "../_components/command-block.svelte";
+	import InstallationOptions from "../_components/installation-options.svelte";
 	import SourceBlock from "../_components/source-block.svelte";
 
 	import { AlertInfoIcon, AlertWarningIcon } from "#lib/icons.ts";
 
 	import * as Alert from "#lib/components/ui/alert/index.ts";
-	import * as FloatingMenu from "#lib/components/ui/floating-menu/index.ts";
-	import * as ToggleGroup from "#lib/components/ui/toggle-group/index.ts";
 	import * as Typography from "#lib/components/ui/typography/index.ts";
 
 	type PackageManager = "bun" | "npm" | "pnpm";
@@ -50,13 +52,9 @@
 		}
 	} satisfies Record<PackageManager, Record<string, string>>;
 
-	const findLatestRelease =
-		"XVELTE_RELEASE=$(curl -fsSL https://api.github.com/repos/XurxoMF/xvelte/releases/latest | grep '\"tag_name\"' | cut -d '\"' -f 4)";
-	const cloneRelease = 'git clone --depth 1 --branch "$XVELTE_RELEASE" https://github.com/XurxoMF/xvelte.git .xvelte-source';
-	const copyTauriLibrary = "cp -R .xvelte-source/src/lib/tauri src/lib/tauri";
-	const copyTauriApplication = "cp -R .xvelte-source/src-tauri ./src-tauri";
-	const removeSource = "rm -rf .xvelte-source";
 	let packageManager: PackageManager = $state("bun");
+	let operatingSystem: OperatingSystem = $state("windows");
+	let shellCommands = $derived(platformCommands[operatingSystem]);
 	let selectedTauriBuildConfig = $derived(
 		tauriBuildConfig
 			.replace("bun run dev:tauri", commands[packageManager].beforeDev)
@@ -66,6 +64,11 @@
 	/** Keeps the package-manager selector from entering an empty single-selection state. */
 	function selectPackageManager(value: string) {
 		if (value === "bun" || value === "npm" || value === "pnpm") packageManager = value;
+	}
+
+	/** Keeps the operating-system selector on one of the documented command sets. */
+	function selectOperatingSystem(value: string) {
+		if (value === "windows" || value === "linux" || value === "macos") operatingSystem = value;
 	}
 </script>
 
@@ -93,7 +96,16 @@
 		</Alert.Description>
 	</Alert.Root>
 
-	<div class="mt-14 space-y-12">
+	<div class="mt-10">
+		<InstallationOptions
+			{packageManager}
+			onPackageManagerChange={selectPackageManager}
+			{operatingSystem}
+			onOperatingSystemChange={selectOperatingSystem}
+		/>
+	</div>
+
+	<div class="mt-12 space-y-12">
 		<section class="space-y-4" aria-labelledby="understand-losses">
 			<Typography.H2 id="understand-losses">1. Understand what changes</Typography.H2>
 			<div class="overflow-x-auto rounded-xl border">
@@ -160,10 +172,13 @@
 
 		<section class="space-y-4" aria-labelledby="copy-native-files">
 			<Typography.H2 id="copy-native-files">4. Copy the native files</Typography.H2>
-			<CommandBlock title="Find the latest release" code={findLatestRelease} />
-			<CommandBlock title="Clone that release" code={cloneRelease} />
-			<CommandBlock title="Frontend Tauri helpers" code={copyTauriLibrary} />
-			<CommandBlock title="Tauri application" code={copyTauriApplication} />
+			<Typography.P class="text-muted-foreground">
+				These commands use {operatingSystem === "windows" ? "PowerShell" : "a POSIX-compatible shell"}.
+			</Typography.P>
+			<CommandBlock title="Find the latest release" code={shellCommands.findLatestRelease} />
+			<CommandBlock title="Clone that release" code={shellCommands.cloneRelease} />
+			<CommandBlock title="Frontend Tauri helpers" code={shellCommands.copyTauriLibrary} />
+			<CommandBlock title="Tauri application" code={shellCommands.copyTauriApplication} />
 		</section>
 
 		<section class="space-y-4" aria-labelledby="replace-configuration">
@@ -188,25 +203,7 @@
 			</Typography.P>
 			<CommandBlock title="Start Tauri" code={commands[packageManager].run} />
 			<CommandBlock title="Build the native application" code={commands[packageManager].build} />
-			<CommandBlock title="Remove the temporary clone after verification" code={removeSource} />
+			<CommandBlock title="Remove the temporary clone after verification" code={shellCommands.removeSource} />
 		</section>
 	</div>
-
-	<FloatingMenu.Root position="bottom-right" class="fixed">
-		<FloatingMenu.Group role="group" aria-label="Migration package manager">
-			<span class="px-2 text-xs font-medium text-muted-foreground">Packages</span>
-			<ToggleGroup.Root
-				type="single"
-				value={packageManager}
-				onValueChange={selectPackageManager}
-				variant="outline"
-				size="sm"
-				aria-label="Choose a package manager"
-			>
-				<ToggleGroup.Item value="bun">Bun</ToggleGroup.Item><ToggleGroup.Item value="npm">npm</ToggleGroup.Item><ToggleGroup.Item value="pnpm">
-					pnpm
-				</ToggleGroup.Item>
-			</ToggleGroup.Root>
-		</FloatingMenu.Group>
-	</FloatingMenu.Root>
 </main>

@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import type { InstallationGuideSlug } from "../_data";
+	import type { OperatingSystem } from "../_platform-commands";
 
 	export type InstallationGuideProps = { kind: InstallationGuideSlug };
 	type PackageManager = "bun" | "npm" | "pnpm";
@@ -25,14 +26,15 @@
 	import tauriBuildConfig from "../examples/web-tauri/tauri-build.json.txt?raw";
 	import tauriViteConfig from "../examples/web-tauri/vite.config.ts.txt?raw";
 	import { getInstallationGuide } from "../_data";
+	import { getDockerFiles } from "../_docker";
+	import { platformCommands } from "../_platform-commands";
 	import CommandBlock from "./command-block.svelte";
+	import InstallationOptions from "./installation-options.svelte";
 	import SourceBlock from "./source-block.svelte";
 
 	import { AlertInfoIcon, AlertWarningIcon } from "#lib/icons.ts";
 
 	import * as Alert from "#lib/components/ui/alert/index.ts";
-	import * as FloatingMenu from "#lib/components/ui/floating-menu/index.ts";
-	import * as ToggleGroup from "#lib/components/ui/toggle-group/index.ts";
 	import * as Typography from "#lib/components/ui/typography/index.ts";
 
 	let { kind }: InstallationGuideProps = $props();
@@ -83,22 +85,10 @@
 		}
 	} satisfies Record<PackageManager, Record<string, string>>;
 
-	const findLatestRelease =
-		"XVELTE_RELEASE=$(curl -fsSL https://api.github.com/repos/XurxoMF/xvelte/releases/latest | grep '\"tag_name\"' | cut -d '\"' -f 4)";
-	const cloneRelease = 'git clone --depth 1 --branch "$XVELTE_RELEASE" https://github.com/XurxoMF/xvelte.git .xvelte-source';
-	const copyWebLibrary = "cp -R .xvelte-source/src/lib/. src/lib/ && rm -rf src/lib/tauri";
-	const copyCompleteLibrary = "cp -R .xvelte-source/src/lib/. src/lib/";
-	const copyStyles = "cp .xvelte-source/src/routes/layout.css src/routes/layout.css";
-	const copyMessages = "cp -R .xvelte-source/messages ./messages";
-	const copyInlangProject = "cp -R .xvelte-source/project.inlang ./project.inlang";
-	const copyTooling = "cp .xvelte-source/.prettierrc .xvelte-source/.prettierignore .xvelte-source/eslint.config.js ./";
-	const copyTauriApplication = "cp -R .xvelte-source/src-tauri ./src-tauri";
-	const createSkillDirectory = "mkdir -p .agents/skills/xvelte";
-	const copySkill = "cp -R .xvelte-source/.agents/skills/xvelte/. .agents/skills/xvelte/";
-	const removeSource = "rm -rf .xvelte-source";
-
 	let packageManager: PackageManager = $state("bun");
 	let serverRuntime: ServerRuntime = $state("bun");
+	let operatingSystem: OperatingSystem = $state("windows");
+	let shellCommands = $derived(platformCommands[operatingSystem]);
 	let guide = $derived(getInstallationGuide(kind));
 	let isSsr = $derived(kind === "web-ssr");
 	let includesTauri = $derived(kind === "web-tauri");
@@ -122,6 +112,7 @@
 	let layoutOptions = $derived(kind === "web-ssr" ? ssrLayout : kind === "web-ssg" ? ssgLayout : kind === "web-spa" ? spaLayout : tauriLayout);
 	let buildCommand = $derived(isSsr && serverRuntime === "bun" ? "bun run --bun build" : packageCommands[packageManager].build);
 	let productionCommand = $derived(serverRuntime === "bun" ? "bun ./build" : "node build");
+	let dockerFiles = $derived(getDockerFiles(kind, packageManager, serverRuntime));
 	let selectedTauriBuildConfig = $derived(
 		tauriBuildConfig
 			.replace("bun run dev:tauri", packageCommands[packageManager].tauriBeforeDev)
@@ -136,6 +127,11 @@
 	/** Keeps the SSR runtime selector on one of the documented official adapters. */
 	function selectServerRuntime(value: string) {
 		if (value === "bun" || value === "node") serverRuntime = value;
+	}
+
+	/** Keeps the operating-system selector on one of the documented command sets. */
+	function selectOperatingSystem(value: string) {
+		if (value === "windows" || value === "linux" || value === "macos") operatingSystem = value;
 	}
 </script>
 
@@ -175,7 +171,18 @@
 		</Alert.Root>
 	{/if}
 
-	<div class="mt-14 space-y-12">
+	<div class="mt-10">
+		<InstallationOptions
+			{packageManager}
+			onPackageManagerChange={selectPackageManager}
+			{operatingSystem}
+			onOperatingSystemChange={selectOperatingSystem}
+			serverRuntime={isSsr ? serverRuntime : undefined}
+			onServerRuntimeChange={isSsr ? selectServerRuntime : undefined}
+		/>
+	</div>
+
+	<div class="mt-12 space-y-12">
 		<section class="space-y-4" aria-labelledby="create-project">
 			<Typography.H2 id="create-project">1. Create the project</Typography.H2>
 			<Typography.P class="text-muted-foreground">Choose the minimal SvelteKit template with TypeScript and no add-ons.</Typography.P>
@@ -205,19 +212,21 @@
 
 		<section class="space-y-4" aria-labelledby="download-xvelte">
 			<Typography.H2 id="download-xvelte">3. Download the latest xvelte release</Typography.H2>
-			<Typography.P class="text-muted-foreground">These commands require a POSIX-compatible shell.</Typography.P>
-			<CommandBlock title="Find the latest release" code={findLatestRelease} />
-			<CommandBlock title="Clone that release" code={cloneRelease} />
+			<Typography.P class="text-muted-foreground">
+				These commands use {operatingSystem === "windows" ? "PowerShell" : "a POSIX-compatible shell"}.
+			</Typography.P>
+			<CommandBlock title="Find the latest release" code={shellCommands.findLatestRelease} />
+			<CommandBlock title="Clone that release" code={shellCommands.cloneRelease} />
 		</section>
 
 		<section class="space-y-4" aria-labelledby="copy-xvelte">
 			<Typography.H2 id="copy-xvelte">4. Copy xvelte</Typography.H2>
-			<CommandBlock title="Library" code={includesTauri ? copyCompleteLibrary : copyWebLibrary} />
-			{#if includesTauri}<CommandBlock title="Tauri application" code={copyTauriApplication} />{/if}
-			<CommandBlock title="Global styles" code={copyStyles} />
-			<CommandBlock title="English messages" code={copyMessages} />
-			<CommandBlock title="Paraglide project" code={copyInlangProject} />
-			<CommandBlock title="Lint and formatting configuration" code={copyTooling} />
+			<CommandBlock title="Library" code={includesTauri ? shellCommands.copyCompleteLibrary : shellCommands.copyWebLibrary} />
+			{#if includesTauri}<CommandBlock title="Tauri application" code={shellCommands.copyTauriApplication} />{/if}
+			<CommandBlock title="Global styles" code={shellCommands.copyStyles} />
+			<CommandBlock title="English messages" code={shellCommands.copyMessages} />
+			<CommandBlock title="Paraglide project" code={shellCommands.copyInlangProject} />
+			<CommandBlock title="Lint and formatting configuration" code={shellCommands.copyTooling} />
 		</section>
 
 		<section class="space-y-4" aria-labelledby="project-scripts">
@@ -257,12 +266,26 @@
 			<Typography.P class="text-muted-foreground">
 				Copy it when coding agents should discover the collection and follow its composition rules.
 			</Typography.P>
-			<CommandBlock title="Create the skill directory" code={createSkillDirectory} />
-			<CommandBlock title="Copy the skill" code={copySkill} />
+			<CommandBlock title="Create the skill directory" code={shellCommands.createSkillDirectory} />
+			<CommandBlock title="Copy the skill" code={shellCommands.copySkill} />
+		</section>
+
+		<section class="space-y-4" aria-labelledby="docker-deployment">
+			<Typography.H2 id="docker-deployment">8. Optionally add Docker deployment</Typography.H2>
+			<Typography.P class="text-muted-foreground">
+				Create these files in the project root. {includesTauri
+					? "This image builds and serves only the web target; the native Tauri application is packaged separately."
+					: "The selected package manager and rendering mode are already reflected in the files."}
+			</Typography.P>
+			<SourceBlock title=".dockerignore" code={dockerFiles.dockerignore} language="gitignore" />
+			<SourceBlock title="Dockerfile" code={dockerFiles.dockerfile} language="dockerfile" />
+			<SourceBlock title="compose.yml" code={dockerFiles.compose} language="yaml" />
+			{#if dockerFiles.nginx}<SourceBlock title="nginx.conf" code={dockerFiles.nginx} language="nginx" />{/if}
+			<CommandBlock title="Build and start the container" code="docker compose up --build -d" />
 		</section>
 
 		<section class="space-y-4" aria-labelledby="run-application">
-			<Typography.H2 id="run-application">8. Run and build</Typography.H2>
+			<Typography.H2 id="run-application">9. Run and build</Typography.H2>
 			{#if includesTauri}
 				<CommandBlock title="Start the website" code={packageCommands[packageManager].dev} />
 				<CommandBlock title="Start the Tauri application" code={packageCommands[packageManager].tauri} />
@@ -282,38 +305,7 @@
 				Run the checks, replace the xvelte favicon{includesTauri ? " and native icons" : ""}, commit the copied source, and only then remove the
 				temporary clone.
 			</Typography.P>
-			<div class="mt-5"><CommandBlock title="Clean up" code={removeSource} /></div>
+			<div class="mt-5"><CommandBlock title="Clean up" code={shellCommands.removeSource} /></div>
 		</section>
 	</div>
-
-	<FloatingMenu.Root position="bottom-right" class="fixed">
-		<FloatingMenu.Group role="group" aria-label="Installation options">
-			{#if isSsr}
-				<span class="px-2 text-xs font-medium text-muted-foreground">Server</span>
-				<ToggleGroup.Root
-					type="single"
-					value={serverRuntime}
-					onValueChange={selectServerRuntime}
-					variant="outline"
-					size="sm"
-					aria-label="Choose the production server"
-				>
-					<ToggleGroup.Item value="bun">Bun</ToggleGroup.Item><ToggleGroup.Item value="node">Node</ToggleGroup.Item>
-				</ToggleGroup.Root>
-			{/if}
-			<span class="px-2 text-xs font-medium text-muted-foreground">Packages</span>
-			<ToggleGroup.Root
-				type="single"
-				value={packageManager}
-				onValueChange={selectPackageManager}
-				variant="outline"
-				size="sm"
-				aria-label="Choose a package manager"
-			>
-				<ToggleGroup.Item value="bun">Bun</ToggleGroup.Item><ToggleGroup.Item value="npm">npm</ToggleGroup.Item><ToggleGroup.Item value="pnpm">
-					pnpm
-				</ToggleGroup.Item>
-			</ToggleGroup.Root>
-		</FloatingMenu.Group>
-	</FloatingMenu.Root>
 </main>

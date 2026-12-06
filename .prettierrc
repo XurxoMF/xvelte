@@ -3,6 +3,7 @@
 	"singleQuote": false,
 	"trailingComma": "none",
 	"printWidth": 150,
+	"endOfLine": "lf",
 	"plugins": ["prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
 	"tailwindStylesheet": "./src/routes/layout.css",
 	"overrides": [

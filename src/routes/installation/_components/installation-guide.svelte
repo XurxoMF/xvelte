@@ -49,6 +49,7 @@
 			enter: "cd xvelte-app",
 			add: "bun add",
 			addDevelopment: "bun add -D",
+			format: "bun run format",
 			dev: "bun run dev",
 			build: "bun run build",
 			buildTauri: "bun run build:tauri",
@@ -62,6 +63,7 @@
 			enter: "cd xvelte-app",
 			add: "npm install",
 			addDevelopment: "npm install -D",
+			format: "npm run format",
 			dev: "npm run dev",
 			build: "npm run build",
 			buildTauri: "npm run build:tauri",
@@ -75,6 +77,7 @@
 			enter: "cd xvelte-app",
 			add: "pnpm add",
 			addDevelopment: "pnpm add -D",
+			format: "pnpm format",
 			dev: "pnpm dev",
 			build: "pnpm build",
 			buildTauri: "pnpm build:tauri",
@@ -226,7 +229,8 @@
 			<CommandBlock title="Global styles" code={shellCommands.copyStyles} />
 			<CommandBlock title="English messages" code={shellCommands.copyMessages} />
 			<CommandBlock title="Paraglide project" code={shellCommands.copyInlangProject} />
-			<CommandBlock title="Lint and formatting configuration" code={shellCommands.copyTooling} />
+			<CommandBlock title="Git, editor, lint, and formatting configuration" code={shellCommands.copyTooling} />
+			<CommandBlock title="VS Code settings and recommended extensions" code={shellCommands.copyEditorSettings} />
 		</section>
 
 		<section class="space-y-4" aria-labelledby="project-scripts">
@@ -302,10 +306,14 @@
 		<section class="rounded-2xl border bg-muted/30 p-6 sm:p-8" aria-labelledby="finish-installation">
 			<Typography.H2 id="finish-installation">Finish up</Typography.H2>
 			<Typography.P class="mt-3 text-muted-foreground">
-				Run the checks, replace the xvelte favicon{includesTauri ? " and native icons" : ""}, commit the copied source, and only then remove the
-				temporary clone.
+				Format the copied source to enforce LF line endings, then run the checks, replace the xvelte favicon{includesTauri
+					? " and native icons"
+					: ""}, commit the copied source, and only then remove the temporary clone.
 			</Typography.P>
-			<div class="mt-5"><CommandBlock title="Clean up" code={shellCommands.removeSource} /></div>
+			<div class="mt-5 space-y-3">
+				<CommandBlock title="Format copied source" code={packageCommands[packageManager].format} />
+				<CommandBlock title="Clean up" code={shellCommands.removeSource} />
+			</div>
 		</section>
 	</div>
 </main>

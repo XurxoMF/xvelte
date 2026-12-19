@@ -50,7 +50,7 @@ Provider
     └── Trigger + main application content
 ```
 
-On viewports below 48rem (the Tailwind md breakpoint), Root renders its contents inside Sheet. On desktop it reserves a layout gap and renders the sidebar container beside Inset. The default `position="container"` uses its parent's height for embedded shells, dialogs, and previews. `position="viewport"` fixes the desktop sidebar to the viewport and lets Provider and Inset grow with document content.
+On viewports below the Tailwind md breakpoint (48rem by default), Root renders its contents inside Sheet. On desktop it reserves a layout gap and renders the sidebar container beside Inset. The default `position="container"` uses its parent's height for embedded shells, dialogs, and previews. `position="viewport"` fixes the desktop sidebar to the viewport and lets Provider and Inset grow with document content.
 
 ## Basic usage
 
@@ -280,15 +280,15 @@ On desktop, caller `class` and remaining native attributes apply to the inner si
 
 #### `SidebarState`
 
-| Member                         | Type                        | Behavior                                                                 |
-| ------------------------------ | --------------------------- | ------------------------------------------------------------------------ |
-| `open`                         | getter/setter boolean       | Provider-owned desktop state; setter triggers callback and cookie write. |
-| `openMobile`                   | reactive boolean            | Mobile Sheet state, initially false.                                     |
-| `state`                        | `"expanded" \| "collapsed"` | Derived from desktop `open`.                                             |
-| `isMobile`                     | boolean getter              | Matches widths below 48rem through `IsSmallMobile` and `IsMobile`.       |
-| `setOpenMobile(value)`         | method                      | Updates only mobile Sheet state.                                         |
-| `toggle()`                     | method                      | Toggles mobile or desktop state according to current viewport.           |
-| `handleShortcutKeydown(event)` | handler                     | Toggles for Ctrl/Cmd plus the configured shortcut.                       |
+| Member                         | Type                        | Behavior                                                                   |
+| ------------------------------ | --------------------------- | -------------------------------------------------------------------------- |
+| `open`                         | getter/setter boolean       | Provider-owned desktop state; setter triggers callback and cookie write.   |
+| `openMobile`                   | reactive boolean            | Mobile Sheet state, initially false.                                       |
+| `state`                        | `"expanded" \| "collapsed"` | Derived from desktop `open`.                                               |
+| `isMobile`                     | boolean getter              | Matches widths below the Tailwind md breakpoint through `IsSmaller(IsSm)`. |
+| `setOpenMobile(value)`         | method                      | Updates only mobile Sheet state.                                           |
+| `toggle()`                     | method                      | Toggles mobile or desktop state according to current viewport.             |
+| `handleShortcutKeydown(event)` | handler                     | Toggles for Ctrl/Cmd plus the configured shortcut.                         |
 
 `getSidebarContext()` returns the nearest state instance. `setSidebarContext(props)` creates and provides one and is used by Provider; application components normally should not call it directly. `SidebarStateProps` contains the reactive `open: boolean` bridge.
 
@@ -535,51 +535,134 @@ export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & {
 
 ### Required hook
 
-Copy `src/lib/hooks/is-device.svelte.ts` with this complete content. Follow `is-device.md` for the hook API and usage.
+Copy `src/lib/hooks/is-size.svelte.ts` with this complete content. Follow `is-size.md` for the hook API and usage, including its Tailwind breakpoint configuration.
 
 ```ts
 import { MediaQuery } from "svelte/reactivity";
+import defaultTheme from "tailwindcss/defaultTheme";
+
+/** A named Tailwind viewport breakpoint. */
+export type SizeBreakpoint = keyof typeof defaultTheme.screens;
+
+/** A size hook constructor with its inclusive lower and exclusive upper breakpoint names. */
+export type SizeClass = {
+	new (): MediaQuery;
+	readonly min: SizeBreakpoint | undefined;
+	readonly max: SizeBreakpoint | undefined;
+};
+
+/**
+ * Reads the configured breakpoint from the root theme, falling back to Tailwind's default.
+ * @param breakpoint - Name of the viewport breakpoint.
+ * @returns The CSS length used by the media query.
+ */
+function getBreakpoint(breakpoint: SizeBreakpoint): string {
+	if (typeof document === "undefined") return defaultTheme.screens[breakpoint];
+
+	return getComputedStyle(document.documentElement).getPropertyValue(`--breakpoint-${breakpoint}`).trim() || defaultTheme.screens[breakpoint];
+}
+
+/**
+ * Builds a media query with an inclusive lower bound and an exclusive upper bound.
+ * @param min - Lower breakpoint, or undefined for an open lower bound.
+ * @param max - Upper breakpoint, or undefined for an open upper bound.
+ * @returns A media query covering the requested viewport range.
+ */
+function sizeQuery(min: SizeBreakpoint | undefined, max: SizeBreakpoint | undefined): string {
+	if (min && max) return `(${getBreakpoint(min)} <= width < ${getBreakpoint(max)})`;
+	if (min) return `(width >= ${getBreakpoint(min)})`;
+	if (max) return `(width < ${getBreakpoint(max)})`;
+	return "all";
+}
 
 /** Matches viewport widths below Tailwind's sm breakpoint. */
-export class IsSmallMobile extends MediaQuery {
+export class IsXs extends MediaQuery {
+	static readonly min = undefined;
+	static readonly max = "sm";
+
+	/** Creates a reactive query for the xs range. */
 	constructor() {
-		super("(width < 40rem)");
+		super(sizeQuery(IsXs.min, IsXs.max));
 	}
 }
 
 /** Matches viewport widths from Tailwind's sm breakpoint up to md. */
-export class IsMobile extends MediaQuery {
+export class IsSm extends MediaQuery {
+	static readonly min = "sm";
+	static readonly max = "md";
+
+	/** Creates a reactive query for the sm range. */
 	constructor() {
-		super("(40rem <= width < 48rem)");
+		super(sizeQuery(IsSm.min, IsSm.max));
 	}
 }
 
 /** Matches viewport widths from Tailwind's md breakpoint up to lg. */
-export class IsTablet extends MediaQuery {
+export class IsMd extends MediaQuery {
+	static readonly min = "md";
+	static readonly max = "lg";
+
+	/** Creates a reactive query for the md range. */
 	constructor() {
-		super("(48rem <= width < 64rem)");
+		super(sizeQuery(IsMd.min, IsMd.max));
 	}
 }
 
 /** Matches viewport widths from Tailwind's lg breakpoint up to xl. */
-export class IsLaptop extends MediaQuery {
+export class IsLg extends MediaQuery {
+	static readonly min = "lg";
+	static readonly max = "xl";
+
+	/** Creates a reactive query for the lg range. */
 	constructor() {
-		super("(64rem <= width < 80rem)");
+		super(sizeQuery(IsLg.min, IsLg.max));
 	}
 }
 
 /** Matches viewport widths from Tailwind's xl breakpoint up to 2xl. */
-export class IsDesktop extends MediaQuery {
+export class IsXl extends MediaQuery {
+	static readonly min = "xl";
+	static readonly max = "2xl";
+
+	/** Creates a reactive query for the xl range. */
 	constructor() {
-		super("(80rem <= width < 96rem)");
+		super(sizeQuery(IsXl.min, IsXl.max));
 	}
 }
 
 /** Matches viewport widths at or above Tailwind's 2xl breakpoint. */
-export class IsWideDesktop extends MediaQuery {
+export class Is2xl extends MediaQuery {
+	static readonly min = "2xl";
+	static readonly max = undefined;
+
+	/** Creates a reactive query for the 2xl range. */
 	constructor() {
-		super("(width >= 96rem)");
+		super(sizeQuery(Is2xl.min, Is2xl.max));
 	}
+}
+
+/** Matches the given size range and every smaller viewport range. */
+export class IsSmaller extends MediaQuery {
+	/** @param size - Size hook class whose upper bound defines the query. */
+	constructor(size: SizeClass) {
+		super(sizeQuery(undefined, size.max));
+	}
+}
+
+/** Matches the given size range and every greater viewport range. */
+export class IsGreater extends MediaQuery {
+	/** @param size - Size hook class whose lower bound defines the query. */
+	constructor(size: SizeClass) {
+		super(sizeQuery(size.min, undefined));
+	}
+}
+```
+
+Add this declaration to the root of your global Tailwind stylesheet. `--static-variables` keeps the configured breakpoint variables available during compilation.
+
+```css
+:root {
+	--static-variables: var(--breakpoint-sm) var(--breakpoint-md) var(--breakpoint-lg) var(--breakpoint-xl) var(--breakpoint-2xl);
 }
 ```
 

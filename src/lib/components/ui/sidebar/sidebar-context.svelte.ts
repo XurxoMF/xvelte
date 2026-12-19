@@ -2,7 +2,7 @@ import { createContext } from "svelte";
 
 import { SIDEBAR_KEYBOARD_SHORTCUT } from "./sidebar-constants";
 
-import { IsMobile, IsSmallMobile } from "#lib/hooks/is-device.svelte.ts";
+import { IsSm, IsSmaller } from "#lib/hooks/is-size.svelte.ts";
 
 export type SidebarStateProps = {
 	/** Reactive desktop state owned by the provider. */
@@ -13,14 +13,12 @@ export type SidebarStateProps = {
 export class SidebarState {
 	readonly props: SidebarStateProps;
 	openMobile = $state(false);
-	#isMobile: IsMobile;
-	#isSmallMobile: IsSmallMobile;
+	#isMobile: IsSmaller;
 	state = $derived.by(() => (this.open ? "expanded" : "collapsed"));
 
 	/** @param props - Reactive desktop state getter and setter. */
 	constructor(props: SidebarStateProps) {
-		this.#isMobile = new IsMobile();
-		this.#isSmallMobile = new IsSmallMobile();
+		this.#isMobile = new IsSmaller(IsSm);
 		this.props = props;
 	}
 
@@ -36,7 +34,7 @@ export class SidebarState {
 
 	/** Whether the current viewport is below the mobile breakpoint. */
 	get isMobile() {
-		return this.#isSmallMobile.current || this.#isMobile.current;
+		return this.#isMobile.current;
 	}
 
 	/** @param e - Window keydown event matched against the configured sidebar shortcut. */

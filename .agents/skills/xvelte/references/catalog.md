@@ -111,7 +111,7 @@ Paths are relative to `src/lib/attachments`.
 
 Paths are relative to `src/lib/hooks`.
 
-- `is-device.svelte.ts` — reactive small mobile, mobile, tablet, laptop, desktop, and wide desktop viewport ranges matching Tailwind's default breakpoints
+- `is-size.svelte.ts` — reactive viewport size ranges (`IsXs` through `Is2xl`) matching configured Tailwind breakpoints, with inclusive `IsSmaller` and `IsGreater` helpers
 - `use-frecency.svelte.ts`
 - `use-highlighted-code.svelte.ts` — reactive streaming syntax highlighting with lazy access to every bundled Shiki language and alias plus ANSI and plain-text fallbacks
 - `use-markdown.svelte.ts` — pure and reactive CommonMark/GFM parsing to mdast with stable heading IDs and GitHub alert metadata

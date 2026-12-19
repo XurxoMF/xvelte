@@ -8,6 +8,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+	/* References for Tailwind to retain all this variables during compilation. */
+	--static-variables: var(--breakpoint-sm) var(--breakpoint-md) var(--breakpoint-lg) var(--breakpoint-xl) var(--breakpoint-2xl);
 	--background: oklch(98.5% 0 none);
 	--foreground: oklch(14.1% 0.005 285.823);
 	--card: oklch(1 0 0);

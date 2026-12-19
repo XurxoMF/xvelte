@@ -17,18 +17,21 @@ export type RevealOptions = {
 	ease?: gsap.TweenVars["ease"] | undefined;
 	/** Base entrance delay. @default 0 */
 	delay?: number | undefined;
-	/** Extra entrance delay for each preceding revealed sibling in the same row. @default 0 */
+	/** Delay between revealed siblings in the same row, in seconds. @default 0 */
 	stagger?: number | undefined;
+	/** Order of staggered exits within the same row. @default "simultaneous" */
+	staggerExit?: "simultaneous" | "forward" | "reverse" | undefined;
 };
 
 const reveals = new WeakMap<Element, gsap.core.Tween>();
 
 /**
  * Measures the visual row with all participating siblings in their final states.
- * @param node - Element entering the viewport.
- * @returns The number of preceding revealed siblings aligned to its row.
+ * @param node - Element crossing the viewport threshold.
+ * @param reverse - Counts following siblings for reverse-order exits.
+ * @returns The number of aligned revealed siblings before the element in the chosen order.
  */
-function rowIndex(node: MotionElement): number {
+function rowIndex(node: MotionElement, reverse: boolean): number {
 	const siblings = Array.from(node.parentElement?.children ?? []).filter((child) => reveals.has(child));
 	const measurements = siblings.map((child) => {
 		const tween = reveals.get(child)!;
@@ -37,7 +40,9 @@ function rowIndex(node: MotionElement): number {
 		return { tween, progress };
 	});
 	const top = node.getBoundingClientRect().top;
-	const index = siblings.slice(0, siblings.indexOf(node)).filter((child) => Math.abs(child.getBoundingClientRect().top - top) <= 1).length;
+	const position = siblings.indexOf(node);
+	const orderedSiblings = reverse ? siblings.slice(position + 1) : siblings.slice(0, position);
+	const index = orderedSiblings.filter((child) => Math.abs(child.getBoundingClientRect().top - top) <= 1).length;
 	for (const { tween, progress } of measurements) tween.progress(progress, true);
 	return index;
 }
@@ -54,7 +59,8 @@ export function reveal({
 	duration = 0.4,
 	ease = "power2.out",
 	delay = 0,
-	stagger = 0
+	stagger = 0,
+	staggerExit = "simultaneous"
 }: RevealOptions = {}): Attachment<MotionElement> {
 	return scrollMotion((node, scroller) => {
 		const timing = { duration, ease, paused: true, immediateRender: true, lazy: false };
@@ -74,17 +80,22 @@ export function reveal({
 			entered = visible;
 			window.clearTimeout(pending);
 			pending = undefined;
-			if (visible) {
-				const wait = delay + (stagger > 0 ? stagger * rowIndex(node) : 0);
-				if (wait > 0 && tween.progress() === 0) {
-					pending = window.setTimeout(() => {
-						pending = undefined;
-						tween.play();
-					}, wait * 1000);
-				} else tween.play();
-			} else {
-				tween.reverse();
+
+			// Only delay playback from an endpoint. Reversing an active tween stays immediate.
+			let wait = 0;
+			if (tween.progress() === (visible ? 0 : 1)) {
+				const staggered = stagger > 0 && (visible || staggerExit !== "simultaneous");
+				wait = (visible ? delay : 0) + (staggered ? stagger * rowIndex(node, !visible && staggerExit === "reverse") : 0);
 			}
+
+			/** Starts playback in the direction of the latest threshold crossing. */
+			function play() {
+				pending = undefined;
+				tween.reversed(!visible).resume();
+			}
+
+			if (wait > 0) pending = window.setTimeout(play, wait * 1000);
+			else play();
 		}
 
 		ScrollTrigger.create({

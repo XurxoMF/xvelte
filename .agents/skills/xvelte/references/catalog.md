@@ -102,7 +102,7 @@ All component paths are relative to `src/lib/components/ui`.
 
 Paths are relative to `src/lib/attachments`.
 
-- `reveal` (`reveal.ts`) — reversible viewport entrances measured in the final element state, with responsive row stagger
+- `reveal` (`reveal.ts`) — reversible viewport entrances measured in the final element state, with responsive row stagger and configurable exit order
 - `scrub` (`scrub.ts`) — one scroll-linked tween with optional smoothing
 - `pin` (`pin.ts`) — pinning over an explicit scroll range with optional spacing
 - `shortcut.ts`

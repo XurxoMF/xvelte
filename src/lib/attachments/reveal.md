@@ -50,7 +50,21 @@ The file also exports the `RevealOptions` type.
 {/each}
 ```
 
-Apply the attachment to each element of a keyed list. The component must forward attachments to its root element. With three aligned columns, the entry delays are 0, 80 and 160 ms in each row. A single column has no stagger delay. The row is calculated from final browser geometry at entry time, allowing responsive columns and replaced list items. Only attached direct siblings with aligned top edges (within one pixel) participate. Masonry, uneven vertically aligned cards, CSS ordering different from DOM order, and nested wrappers may produce different delays. A pending delay is cancelled when scrolling back. In-progress playback reverses immediately.
+Apply the attachment to each element of a keyed list. The component must forward attachments to its root element. With three aligned columns, the entry delays are 0, 80 and 160 ms in each row. A single column has no stagger delay. The row is calculated from final browser geometry at each staggered threshold crossing, allowing responsive columns and replaced list items. Only attached direct siblings with aligned top edges (within one pixel) participate. Masonry, uneven vertically aligned cards, CSS ordering different from DOM order, and nested wrappers may produce different delays.
+
+Set `staggerExit` to choose how a fully revealed row exits:
+
+```svelte
+<article {@attach reveal({ stagger: 0.08, staggerExit: "reverse" })}>Latest project</article>
+```
+
+| `staggerExit`    | Exit order in a three-column row         |
+| ---------------- | ---------------------------------------- |
+| `"simultaneous"` | All three together (default).            |
+| `"forward"`      | 1, 2, 3 with delays of 0, 80 and 160 ms. |
+| `"reverse"`      | 3, 2, 1 with delays of 0, 80 and 160 ms. |
+
+Exit staggering uses the same interval as entry staggering. The base `delay` applies to entrances. A pending delay is cancelled when scrolling in the opposite direction. In-progress playback reverses immediately from its current progress.
 
 ---
 
@@ -58,15 +72,16 @@ Apply the attachment to each element of a keyed list. The component must forward
 
 `reveal(options = {})` returns a Svelte attachment for HTML or SVG elements.
 
-| Option     | Type               | Default                 | Behavior                                                                     |
-| ---------- | ------------------ | ----------------------- | ---------------------------------------------------------------------------- |
-| `from`     | GSAP properties    | `{ y: 24, opacity: 0 }` | Initial appearance.                                                          |
-| `to`       | GSAP properties    | Authored state          | Explicit ending appearance.                                                  |
-| `start`    | `string \| number` | `"top 85%"`             | ScrollTrigger threshold.                                                     |
-| `duration` | `number`           | `0.4`                   | Tween duration in seconds.                                                   |
-| `ease`     | GSAP easing        | `"power2.out"`          | Tween easing.                                                                |
-| `delay`    | `number`           | `0`                     | Base entrance delay in seconds.                                              |
-| `stagger`  | `number`           | `0`                     | Additional delay per preceding revealed sibling in the same row, in seconds. |
+| Option        | Type                                           | Default                 | Behavior                                                     |
+| ------------- | ---------------------------------------------- | ----------------------- | ------------------------------------------------------------ |
+| `from`        | GSAP properties                                | `{ y: 24, opacity: 0 }` | Initial appearance.                                          |
+| `to`          | GSAP properties                                | Authored state          | Explicit ending appearance.                                  |
+| `start`       | `string \| number`                             | `"top 85%"`             | ScrollTrigger threshold.                                     |
+| `duration`    | `number`                                       | `0.4`                   | Tween duration in seconds.                                   |
+| `ease`        | GSAP easing                                    | `"power2.out"`          | Tween easing.                                                |
+| `delay`       | `number`                                       | `0`                     | Base entrance delay in seconds.                              |
+| `stagger`     | `number`                                       | `0`                     | Delay between revealed siblings in the same row, in seconds. |
+| `staggerExit` | `"simultaneous"` \| `"forward"` \| `"reverse"` | `"simultaneous"`        | Order of staggered exits.                                    |
 
 The tween accepts animatable GSAP properties such as `x`, `y`, `left`, `opacity`, `scale`, and `rotation`. Supply `to` for an explicit from/to tween, or omit it to animate to the element's authored state. Supply matching properties in both objects when using explicit endpoints. Timing, playback, and trigger ownership belong to this attachment. Positions use native ScrollTrigger syntax.
 

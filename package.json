@@ -1,7 +1,7 @@
 {
 	"name": "xvelte",
 	"private": true,
-	"version": "2.6.0",
+	"version": "2.5.0",
 	"type": "module",
 	"scripts": {
 		"dev": "bun run dev:web",
@@ -59,7 +59,6 @@
 		"embla-carousel-svelte": "^8.6.0",
 		"github-slugger": "^2.0.0",
 		"gridstack": "^14.1.1",
-		"gsap": "^3.15.1",
 		"hast-util-from-html": "^2.1.0",
 		"hast-util-sanitize": "^5.0.2",
 		"hast-util-to-html": "^9.0.7",

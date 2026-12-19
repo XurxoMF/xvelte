@@ -40,7 +40,7 @@
 	let { kind }: InstallationGuideProps = $props();
 
 	const webPackages =
-		"@floating-ui/dom @internationalized/date @tabler/icons-svelte @tanstack/svelte-table bits-ui clsx country-flag-icons embla-carousel-svelte github-slugger gridstack gsap hast-util-from-html hast-util-sanitize hast-util-to-html layerchart libphonenumber-js mdast-util-from-markdown mdast-util-gfm micromark-extension-gfm mode-watcher paneforge qrcode-generator runed shiki svelte-dnd-action svelte-sonner tailwind-merge tailwind-variants vaul-svelte";
+		"@floating-ui/dom @internationalized/date @tabler/icons-svelte @tanstack/svelte-table bits-ui clsx country-flag-icons embla-carousel-svelte github-slugger gridstack hast-util-from-html hast-util-sanitize hast-util-to-html layerchart libphonenumber-js mdast-util-from-markdown mdast-util-gfm micromark-extension-gfm mode-watcher paneforge qrcode-generator runed shiki svelte-dnd-action svelte-sonner tailwind-merge tailwind-variants vaul-svelte";
 	const baseDevelopmentPackages =
 		"@eslint/js @fontsource-variable/inter @inlang/cli @inlang/paraglide-js @shadcn-svelte/primitives @tailwindcss/vite @types/node eslint eslint-config-prettier eslint-plugin-svelte globals prettier prettier-plugin-svelte prettier-plugin-tailwindcss svelte-check tailwindcss typescript typescript-eslint";
 	const packageCommands = {

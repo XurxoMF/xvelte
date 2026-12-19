@@ -102,7 +102,6 @@ All component paths are relative to `src/lib/components/ui`.
 
 Paths are relative to `src/lib/attachments`.
 
-- `reveal` (`reveal.ts`) — reversible viewport entrances measured in the final element state, with responsive row stagger and configurable exit order
 - `shortcut.ts`
 
 ## Hooks
@@ -120,7 +119,7 @@ Paths are relative to `src/lib/hooks`.
 
 Paths are relative to `src/lib/styles`.
 
-- `animations.css` — composable entrance, exit, scroll-driven, loop, disclosure, and caret animations with modular effects, vertical and horizontal viewport thresholds, named shared scrub timelines, configurable animation ranges, finite or infinite repetition, animation-specific timing controls, and reduced-motion handling
+- `animations.css` — composable entrance, exit, scroll-triggered reveal, scroll-driven scrub, loop, disclosure, and caret animations with modular effects, vertical and horizontal viewport thresholds, named shared scrub timelines, configurable animation ranges, finite or infinite repetition, animation-specific timing controls, and reduced-motion handling
 - `scroll-fade.css` — direction-aware, scroll-position-aware edge fades for overflowing content, with physical and logical directions, independent sizing, a static browser fallback, and right-to-left support
 - `shimmer.css` — a current-color text shimmer with configurable color, duration, spread, angle, repetition, direction, reduced-motion handling, and right-to-left support
 

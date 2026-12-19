@@ -1,6 +1,6 @@
 # Animations
 
-Composable Tailwind CSS utilities for entrance, exit, scroll-driven, loop, disclosure, and caret animations, with configurable opacity, blur, scale, rotation, translation, timing, repetition, direction, and fill behavior. Scroll-driven animations follow the element's live position in its nearest scroll container or a shared named timeline. Time-based animations reduce to one `1ms` iteration for people who prefer reduced motion, and scroll-driven effects are omitted.
+Composable Tailwind CSS utilities for entrance, exit, scroll-triggered, scroll-driven, loop, disclosure, and caret animations, with configurable opacity, blur, scale, rotation, translation, timing, repetition, direction, and fill behavior. Reveal animations play when an element crosses a viewport threshold; scrub animations follow an element's live position in its nearest scroll container or a shared named timeline. Ordinary time-based animations reduce to one `1ms` iteration for people who prefer reduced motion, and scroll-triggered and scroll-driven effects are omitted.
 
 <!-- xvelte-example: overview -->
 
@@ -42,7 +42,7 @@ Combine one base animation with any number of matching effect utilities:
 
 `animate-in` runs from the configured entrance values to the element's ordinary styles. `animate-out` runs from the ordinary styles to the configured exit values. Effects remain independent, so opacity, blur, scale, rotation, and translation can be combined on one element.
 
-Use `animate-scrub-in`, `animate-scrub-out`, or `animate-scrub` to link an effect to scroll progress. Use `reveal` from `#lib/attachments/reveal.ts` for reversible time-based viewport entrances. For content that should remain fixed within a section while scrolling, use CSS sticky positioning.
+Use `animate-reveal-in`, `animate-reveal-out`, or `animate-reveal` for reversible time-based animations when an element crosses a viewport threshold. Use `animate-scrub-in`, `animate-scrub-out`, or `animate-scrub` to link an effect to scroll progress. For content that should remain fixed within a section while scrolling, use CSS sticky positioning.
 
 ---
 
@@ -62,6 +62,38 @@ Keep both effect groups on the element and use a state variant to select the ani
 ```
 
 The controlling component must keep the element mounted long enough for an exit animation to finish. A class cannot postpone an `{#if}` removal by itself; use a primitive with presence management or a Svelte `out:` transition when removal timing belongs to Svelte.
+
+### Scroll-triggered animations
+
+<!-- xvelte-example: reveal -->
+
+Reveals play for a specified duration after an element crosses a position in the nearest scroll container. Each animation reverses if scrolling back across its threshold.
+
+```svelte
+<article class="animate-reveal-in animation-duration-400 fade-in-0 reveal-from-top-85 zoom-in-80 slide-in-from-bottom-12">Project summary</article>
+
+<article class="animate-reveal-out animation-duration-400 fade-out-0 reveal-to-bottom-25 slide-out-to-top-8">Project details</article>
+
+<article
+	class="animate-reveal animation-duration-400 fade-in-0 fade-out-0 reveal-from-top-85 reveal-to-bottom-25 slide-in-from-left-8 slide-out-to-right-8"
+>
+	Featured project
+</article>
+```
+
+By default, the entrance starts when the element's top crosses 85% of the scrollport, and the exit starts when its bottom crosses 15%. The entrance remains complete when the element scrolls past the top. With both effects, the element returns to its ordinary appearance between the entrance and exit thresholds. The animations are time-based, so they continue playing when scrolling stops.
+
+Use the horizontal axis for an overflowing row, including a horizontal Scroll Area viewport:
+
+<!-- xvelte-example: reveal-horizontal -->
+
+```svelte
+<div class="animate-reveal fade-in-0 fade-out-0 reveal-from-left-85 reveal-to-right-25 zoom-in-80 zoom-out-80 reveal-axis-x">Featured project</div>
+```
+
+Set `animation-duration-*`, `animation-ease-*`, and `animation-delay-*` to configure the playback. For example, in a three-column grid, use `sm:nth-[3n+2]:animation-delay-75` and `sm:nth-[3n+3]:animation-delay-150` on each card for responsive row delays. These delays follow the specified CSS selector and apply to both playback directions. The browser automatically tracks current element and scroll container positions as the layout changes.
+
+Reveal utilities require the native `timeline-trigger`, `animation-trigger`, `trigger-scope`, `view-timeline`, `timeline-scope`, and the named `scroll` timeline range. The animations are enabled through a CSS feature query and only when reduced motion is disabled. Browsers without these features display the content in its ordinary authored appearance.
 
 ### Scroll-driven animations
 
@@ -216,6 +248,14 @@ Scroll-driven base animations:
 | `animate-scrub-out` | Scroll from ordinary styles to exit values (bottom 50% to bottom 0%).           |
 | `animate-scrub`     | Scroll from entrance to ordinary to exit values (top 100%, top 50%, bottom 0%). |
 
+Scroll-triggered base animations:
+
+| Utility              | Effect                                                                     |
+| -------------------- | -------------------------------------------------------------------------- |
+| `animate-reveal-in`  | Play the entrance at the start threshold; reverse on crossing back.        |
+| `animate-reveal-out` | Play the exit at the end threshold; reverse on crossing back.              |
+| `animate-reveal`     | Play independent entrance and exit effects at their respective thresholds. |
+
 ### Effect utilities
 
 | Utility family                                                             | Effect                                                                               |
@@ -252,6 +292,18 @@ Percentage, scale, rotation, blur, and distance families accept their documented
 
 The control families accept arbitrary values where their CSS property permits one, such as `animation-delay-[1.2s]`, `animation-ease-[cubic-bezier(0.2,0.8,0.2,1)]`, or `animation-play-state-[paused]`.
 
+### Scroll-triggered controls
+
+| Utility                           | Effect                                                   |
+| --------------------------------- | -------------------------------------------------------- |
+| `reveal-axis-y`, `reveal-axis-x`  | Select vertical (default) or horizontal scroll progress. |
+| `reveal-from-<edge>-<percentage>` | Set the entrance threshold (top 85% by default).         |
+| `reveal-to-<edge>-<percentage>`   | Set the exit threshold (bottom 15% by default).          |
+
+Use `top` and `bottom` with vertical scrolling, or `left` and `right` with horizontal scrolling. The suffix is a percentage measured from the start of the scrollport, and arbitrary percentages such as `reveal-from-top-[82.5%]` are accepted. For both effects, arrange the thresholds so the entrance is reached before the exit. In a right-to-left horizontal scroll container, the leading and trailing edges follow the scroll container's direction.
+
+The default playback is 400ms, ease-out, zero delay, and one iteration. Entrance animations retain their endpoints, and exit animations retain their final values. Both effects use the same timing controls. Leave the direction, repetition, and fill controls at their defaults to preserve the reversible entry and exit behavior.
+
 ### Scroll-driven controls
 
 | Utility                            | Effect                                                                                                                    |
@@ -270,7 +322,7 @@ On a named timeline source, set the leading edge with `scrub-from-top-*` or `scr
 
 ### CSS custom properties
 
-The utilities set non-inheriting `--xv-animation-*`, `--xv-enter-*`, `--xv-exit-*`, `--xv-loop-*`, and `--xv-scrub-*` properties. `--xv-reduced-animation-duration`, `--xv-reduced-animation-delay`, and `--xv-reduced-animation-iteration-count` inherit from the root only while reduced motion is requested. These properties are stable xvelte implementation hooks, but the public classes remain the preferred composition API.
+The utilities set non-inheriting `--xv-animation-*`, `--xv-enter-*`, `--xv-exit-*`, `--xv-loop-*`, `--xv-reveal-*`, and `--xv-scrub-*` properties. `--xv-reduced-animation-duration`, `--xv-reduced-animation-delay`, and `--xv-reduced-animation-iteration-count` inherit from the root only while reduced motion is requested. These properties are stable xvelte implementation hooks, but the public classes remain the preferred composition API.
 
 ---
 
@@ -284,11 +336,15 @@ Logical `start` and `end` slides follow `dir`. Custom properties are registered 
 
 Scrub animations use native `view()` timelines and named `view-timeline` sources. Their default individual attachment ranges use `entry-crossing` and `exit-crossing`, and explicit range utilities use the native `animation-range` syntax. The browser ignores animated transforms when measuring timeline progress. When the browser does not support these features, the element retains its ordinary styles. See [CSS scroll-driven timelines](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines) for browser support and further composition.
 
+Reveal animations use `timeline-trigger` ranges with the named `scroll` end range, `animation-trigger` playback actions, and locally scoped view timelines and triggers to keep each element independent. An internal scroll-driven animation updates only `--xv-reveal-progress` on the same view timeline, keeping Chromium's timeline active during layout-only changes as well as scrolling. The feature query covers the necessary properties and the named scroll range, and the declarations are ignored entirely when unsupported. See [CSS animation triggers](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animation_triggers) for the native API and [browser compatibility](https://caniuse.com/mdn-css_properties_animation-trigger) for support.
+
 ---
 
 ## Accessibility
 
-Under `prefers-reduced-motion: reduce`, time-based animations in this stylesheet use a `1ms` duration, zero delay, and one iteration. The animation still starts and ends, preserving `animationend` for primitives that coordinate presence or delayed DOM removal. The `animation-duration-*`, `animation-delay-*`, `animation-repeat-*`, and finite-loop utilities repeat those reduced-motion overrides with `!important` so their longhand declarations cannot restore motion accidentally. Scroll-driven animations are disabled and leave the element's ordinary appearance visible.
+Under `prefers-reduced-motion: reduce`, ordinary time-based animations in this stylesheet use a `1ms` duration, zero delay, and one iteration. The animation still starts and ends, preserving `animationend` for primitives that coordinate presence or delayed DOM removal. The `animation-duration-*`, `animation-delay-*`, `animation-repeat-*`, and finite-loop utilities repeat those reduced-motion overrides with `!important` so their longhand declarations cannot restore motion accidentally. Scroll-triggered and scroll-driven animations are disabled and leave the element's ordinary appearance visible.
+
+Use reveal effects on decorative or supplementary content. Opacity and transforms leave elements in the focus order and accessibility tree, so keep interactive controls visible when focused and preserve the ordinary appearance as the accessible fallback.
 
 Do not use animation as the only indication of a state change. Preserve focus, announcements, labels, and visibility independently of the visual effect. Avoid indefinite movement except for concise progress feedback, and make decorative blinking content hidden from assistive technology.
 

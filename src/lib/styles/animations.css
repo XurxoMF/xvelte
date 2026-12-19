@@ -55,6 +55,37 @@
 	inherits: false;
 }
 
+@property --xv-reveal-axis {
+	syntax: "*";
+	inherits: false;
+}
+
+@property --xv-reveal-from-position {
+	syntax: "*";
+	inherits: false;
+}
+
+@property --xv-reveal-from-edge {
+	syntax: "*";
+	inherits: false;
+}
+
+@property --xv-reveal-to-position {
+	syntax: "*";
+	inherits: false;
+}
+
+@property --xv-reveal-to-edge {
+	syntax: "*";
+	inherits: false;
+}
+
+@property --xv-reveal-progress {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+
 @property --xv-animation-delay {
 	syntax: "*";
 	inherits: false;
@@ -282,6 +313,16 @@
 		}
 	}
 
+	/* Keep the trigger's view timeline current during layout-only changes. */
+	@keyframes xv-reveal-track {
+		from {
+			--xv-reveal-progress: 0;
+		}
+		to {
+			--xv-reveal-progress: 1;
+		}
+	}
+
 	@keyframes xv-loop {
 		50% {
 			opacity: var(--xv-loop-opacity, 1);
@@ -447,6 +488,132 @@
 		animation-delay: 0ms !important;
 		animation-iteration-count: 1 !important;
 	}
+}
+
+/* A one-sided trigger remains active from its threshold to the end of the scroller. */
+@utility animate-reveal-in {
+	@supports (timeline-trigger: --xv-reveal --xv-reveal-view entry-crossing 0% scroll 100%) and
+		(animation-trigger: --xv-reveal play-forwards play-backwards) and (trigger-scope: --xv-reveal) and (view-timeline: --xv-reveal-view y) and
+		(timeline-scope: --xv-reveal-view) {
+		@media (prefers-reduced-motion: no-preference) {
+			timeline-scope: --xv-reveal-view;
+			view-timeline: --xv-reveal-view var(--xv-reveal-axis, y) 0% calc(100% - var(--xv-reveal-from-position, 85%));
+			trigger-scope: --xv-reveal-in;
+			timeline-trigger: --xv-reveal-in --xv-reveal-view entry-crossing var(--xv-reveal-from-edge, 0%) scroll 100%;
+			animation:
+				xv-enter var(--xv-animation-duration, var(--tw-duration, 400ms)) var(--xv-animation-ease, var(--tw-ease, ease-out))
+					var(--xv-animation-delay, 0s) both,
+				xv-reveal-track 1ms linear both;
+			animation-timeline: auto, --xv-reveal-view;
+			animation-trigger:
+				--xv-reveal-in play-forwards play-backwards,
+				none;
+		}
+	}
+}
+
+@utility animate-reveal-out {
+	@supports (timeline-trigger: --xv-reveal --xv-reveal-view entry-crossing 0% scroll 100%) and
+		(animation-trigger: --xv-reveal play-forwards play-backwards) and (trigger-scope: --xv-reveal) and (view-timeline: --xv-reveal-view y) and
+		(timeline-scope: --xv-reveal-view) {
+		@media (prefers-reduced-motion: no-preference) {
+			timeline-scope: --xv-reveal-view;
+			view-timeline: --xv-reveal-view var(--xv-reveal-axis, y) var(--xv-reveal-to-position, 15%) 0%;
+			trigger-scope: --xv-reveal-out;
+			timeline-trigger: --xv-reveal-out --xv-reveal-view exit-crossing var(--xv-reveal-to-edge, 100%) scroll 100%;
+			animation:
+				xv-exit var(--xv-animation-duration, var(--tw-duration, 400ms)) var(--xv-animation-ease, var(--tw-ease, ease-out))
+					var(--xv-animation-delay, 0s) both,
+				xv-reveal-track 1ms linear both;
+			animation-timeline: auto, --xv-reveal-view;
+			animation-trigger:
+				--xv-reveal-out play-forwards play-backwards,
+				none;
+		}
+	}
+}
+
+@utility animate-reveal {
+	@supports (timeline-trigger: --xv-reveal --xv-reveal-view entry-crossing 0% scroll 100%) and
+		(animation-trigger: --xv-reveal play-forwards play-backwards) and (trigger-scope: --xv-reveal) and (view-timeline: --xv-reveal-view y) and
+		(timeline-scope: --xv-reveal-view) {
+		@media (prefers-reduced-motion: no-preference) {
+			timeline-scope: --xv-reveal-view;
+			view-timeline: --xv-reveal-view var(--xv-reveal-axis, y) var(--xv-reveal-to-position, 15%) calc(100% - var(--xv-reveal-from-position, 85%));
+			trigger-scope: --xv-reveal-in, --xv-reveal-out;
+			timeline-trigger:
+				--xv-reveal-in --xv-reveal-view entry-crossing var(--xv-reveal-from-edge, 0%) scroll 100%,
+				--xv-reveal-out --xv-reveal-view exit-crossing var(--xv-reveal-to-edge, 100%) scroll 100%;
+			/* The exit must leave the entrance unaffected until its own trigger activates. */
+			animation:
+				xv-enter var(--xv-animation-duration, var(--tw-duration, 400ms)) var(--xv-animation-ease, var(--tw-ease, ease-out))
+					var(--xv-animation-delay, 0s) both,
+				xv-exit var(--xv-animation-duration, var(--tw-duration, 400ms)) var(--xv-animation-ease, var(--tw-ease, ease-out))
+					var(--xv-animation-delay, 0s) forwards,
+				xv-reveal-track 1ms linear both;
+			animation-timeline: auto, auto, --xv-reveal-view;
+			animation-trigger:
+				--xv-reveal-in play-forwards play-backwards,
+				--xv-reveal-out play-forwards play-backwards,
+				none;
+		}
+	}
+}
+
+@utility reveal-axis-x {
+	--xv-reveal-axis: x;
+}
+
+@utility reveal-axis-y {
+	--xv-reveal-axis: y;
+}
+
+@utility reveal-from-top-* {
+	--xv-reveal-from-position: calc(--value(number) * 1%);
+	--xv-reveal-from-position: --value([percentage]);
+	--xv-reveal-from-edge: 0%;
+}
+
+@utility reveal-from-bottom-* {
+	--xv-reveal-from-position: calc(--value(number) * 1%);
+	--xv-reveal-from-position: --value([percentage]);
+	--xv-reveal-from-edge: 100%;
+}
+
+@utility reveal-from-left-* {
+	--xv-reveal-from-position: calc(--value(number) * 1%);
+	--xv-reveal-from-position: --value([percentage]);
+	--xv-reveal-from-edge: 0%;
+}
+
+@utility reveal-from-right-* {
+	--xv-reveal-from-position: calc(--value(number) * 1%);
+	--xv-reveal-from-position: --value([percentage]);
+	--xv-reveal-from-edge: 100%;
+}
+
+@utility reveal-to-top-* {
+	--xv-reveal-to-position: calc(--value(number) * 1%);
+	--xv-reveal-to-position: --value([percentage]);
+	--xv-reveal-to-edge: 0%;
+}
+
+@utility reveal-to-bottom-* {
+	--xv-reveal-to-position: calc(--value(number) * 1%);
+	--xv-reveal-to-position: --value([percentage]);
+	--xv-reveal-to-edge: 100%;
+}
+
+@utility reveal-to-left-* {
+	--xv-reveal-to-position: calc(--value(number) * 1%);
+	--xv-reveal-to-position: --value([percentage]);
+	--xv-reveal-to-edge: 0%;
+}
+
+@utility reveal-to-right-* {
+	--xv-reveal-to-position: calc(--value(number) * 1%);
+	--xv-reveal-to-position: --value([percentage]);
+	--xv-reveal-to-edge: 100%;
 }
 
 /* The insets are viewport coordinates; crossing ranges select the element edge. */

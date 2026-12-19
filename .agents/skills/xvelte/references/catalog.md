@@ -102,8 +102,9 @@ All component paths are relative to `src/lib/components/ui`.
 
 Paths are relative to `src/lib/attachments`.
 
-- `animateInView` (`animate-in-view.ts`) — GSAP ScrollTrigger tweens and fully custom timelines with scoped targets,
-  scrub, pin, snap, reduced-motion policies, and automatic cleanup
+- `reveal` (`reveal.ts`) — reversible viewport entrances measured in the final element state, with responsive row stagger
+- `scrub` (`scrub.ts`) — one scroll-linked tween with optional smoothing
+- `pin` (`pin.ts`) — pinning over an explicit scroll range with optional spacing
 - `shortcut.ts`
 
 ## Hooks

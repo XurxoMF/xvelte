@@ -50,7 +50,7 @@ Provider
     └── Trigger + main application content
 ```
 
-On viewports below 768 pixels, Root renders its contents inside Sheet. On desktop it reserves a layout gap and renders the sidebar container beside Inset. The default `position="container"` uses its parent's height for embedded shells, dialogs, and previews. `position="viewport"` fixes the desktop sidebar to the viewport and lets Provider and Inset grow with document content.
+On viewports below 48rem (the Tailwind md breakpoint), Root renders its contents inside Sheet. On desktop it reserves a layout gap and renders the sidebar container beside Inset. The default `position="container"` uses its parent's height for embedded shells, dialogs, and previews. `position="viewport"` fixes the desktop sidebar to the viewport and lets Provider and Inset grow with document content.
 
 ## Basic usage
 
@@ -285,7 +285,7 @@ On desktop, caller `class` and remaining native attributes apply to the inner si
 | `open`                         | getter/setter boolean       | Provider-owned desktop state; setter triggers callback and cookie write. |
 | `openMobile`                   | reactive boolean            | Mobile Sheet state, initially false.                                     |
 | `state`                        | `"expanded" \| "collapsed"` | Derived from desktop `open`.                                             |
-| `isMobile`                     | boolean getter              | Matches widths below 768 pixels through `IsMobile`.                      |
+| `isMobile`                     | boolean getter              | Matches widths below 48rem through `IsSmallMobile` and `IsMobile`.       |
 | `setOpenMobile(value)`         | method                      | Updates only mobile Sheet state.                                         |
 | `toggle()`                     | method                      | Toggles mobile or desktop state according to current viewport.           |
 | `handleShortcutKeydown(event)` | handler                     | Toggles for Ctrl/Cmd plus the configured shortcut.                       |
@@ -535,20 +535,50 @@ export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & {
 
 ### Required hook
 
-Copy `src/lib/hooks/is-mobile.svelte.ts` with this complete content:
+Copy `src/lib/hooks/is-device.svelte.ts` with this complete content. Follow `is-device.md` for the hook API and usage.
 
 ```ts
 import { MediaQuery } from "svelte/reactivity";
 
-const DEFAULT_MOBILE_BREAKPOINT = 768;
+/** Matches viewport widths below Tailwind's sm breakpoint. */
+export class IsSmallMobile extends MediaQuery {
+	constructor() {
+		super("(width < 40rem)");
+	}
+}
 
-/** Reactive media query that matches viewport widths below a mobile breakpoint. */
+/** Matches viewport widths from Tailwind's sm breakpoint up to md. */
 export class IsMobile extends MediaQuery {
-	/**
-	 * @param breakpoint - First viewport width considered non-mobile, in pixels.
-	 */
-	constructor(breakpoint: number = DEFAULT_MOBILE_BREAKPOINT) {
-		super(`max-width: ${breakpoint - 1}px`);
+	constructor() {
+		super("(40rem <= width < 48rem)");
+	}
+}
+
+/** Matches viewport widths from Tailwind's md breakpoint up to lg. */
+export class IsTablet extends MediaQuery {
+	constructor() {
+		super("(48rem <= width < 64rem)");
+	}
+}
+
+/** Matches viewport widths from Tailwind's lg breakpoint up to xl. */
+export class IsLaptop extends MediaQuery {
+	constructor() {
+		super("(64rem <= width < 80rem)");
+	}
+}
+
+/** Matches viewport widths from Tailwind's xl breakpoint up to 2xl. */
+export class IsDesktop extends MediaQuery {
+	constructor() {
+		super("(80rem <= width < 96rem)");
+	}
+}
+
+/** Matches viewport widths at or above Tailwind's 2xl breakpoint. */
+export class IsWideDesktop extends MediaQuery {
+	constructor() {
+		super("(width >= 96rem)");
 	}
 }
 ```

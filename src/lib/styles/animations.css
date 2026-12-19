@@ -1,145 +1,198 @@
 /* Adapted from tw-animate-css 1.4.0 for xvelte. */
-:root {
-	/* Registered properties keep animation values from leaking into descendants. */
-	@property --xv-animation-delay {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0s;
-	}
+/* Register at stylesheet level so browsers isolate nested animation effects. */
+@property --xv-scrub-axis {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-animation-direction {
-		syntax: "*";
-		inherits: false;
-	}
+@property --xv-scrub-from-position {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-animation-duration {
-		syntax: "*";
-		inherits: false;
-	}
+@property --xv-scrub-from-edge {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-animation-ease {
-		syntax: "*";
-		inherits: false;
-	}
+@property --xv-scrub-to-position {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-animation-fill-mode {
-		syntax: "*";
-		inherits: false;
-		initial-value: none;
-	}
+@property --xv-scrub-to-edge {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-animation-iteration-count {
-		syntax: "*";
-		inherits: false;
-	}
+@property --xv-scrub-middle-position {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-blur {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-scrub-middle-edge {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-opacity {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-scrub-timeline {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-rotate {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-scrub-range {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-scale {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-scrub-named-range {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-translate-x {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-scrub-named-both-range {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-enter-translate-y {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-animation-delay {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0s;
+}
 
-	@property --xv-exit-blur {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-animation-direction {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-exit-opacity {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-animation-duration {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-exit-rotate {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-animation-ease {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-exit-scale {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-animation-fill-mode {
+	syntax: "*";
+	inherits: false;
+	initial-value: none;
+}
 
-	@property --xv-exit-translate-x {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-animation-iteration-count {
+	syntax: "*";
+	inherits: false;
+}
 
-	@property --xv-exit-translate-y {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-enter-blur {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
 
-	@property --xv-loop-blur {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-enter-opacity {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
 
-	@property --xv-loop-opacity {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-enter-rotate {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
 
-	@property --xv-loop-rotate {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-enter-scale {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
 
-	@property --xv-loop-scale {
-		syntax: "*";
-		inherits: false;
-		initial-value: 1;
-	}
+@property --xv-enter-translate-x {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
 
-	@property --xv-loop-translate-x {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-enter-translate-y {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
 
-	@property --xv-loop-translate-y {
-		syntax: "*";
-		inherits: false;
-		initial-value: 0;
-	}
+@property --xv-exit-blur {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-exit-opacity {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
+
+@property --xv-exit-rotate {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-exit-scale {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
+
+@property --xv-exit-translate-x {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-exit-translate-y {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-loop-blur {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-loop-opacity {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
+
+@property --xv-loop-rotate {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-loop-scale {
+	syntax: "*";
+	inherits: false;
+	initial-value: 1;
+}
+
+@property --xv-loop-translate-x {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --xv-loop-translate-y {
+	syntax: "*";
+	inherits: false;
+	initial-value: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -394,6 +447,156 @@
 		animation-delay: 0ms !important;
 		animation-iteration-count: 1 !important;
 	}
+}
+
+/* The insets are viewport coordinates; crossing ranges select the element edge. */
+@utility animate-scrub-in {
+	@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% exit-crossing 0%) {
+		@media (prefers-reduced-motion: no-preference) {
+			animation: xv-enter 1ms var(--xv-animation-ease, linear) both;
+			animation-timeline: var(
+				--xv-scrub-timeline,
+				view(var(--xv-scrub-axis, y) var(--xv-scrub-to-position, 50%) calc(100% - var(--xv-scrub-from-position, 100%)))
+			);
+			animation-range: var(
+				--xv-scrub-range,
+				var(--xv-scrub-named-range, entry-crossing var(--xv-scrub-from-edge, 0%) exit-crossing var(--xv-scrub-to-edge, 0%))
+			);
+		}
+	}
+}
+
+@utility animate-scrub-out {
+	@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% exit-crossing 0%) {
+		@media (prefers-reduced-motion: no-preference) {
+			animation: xv-exit 1ms var(--xv-animation-ease, linear) both;
+			animation-timeline: var(
+				--xv-scrub-timeline,
+				view(var(--xv-scrub-axis, y) var(--xv-scrub-to-position, 0%) calc(100% - var(--xv-scrub-from-position, 50%)))
+			);
+			animation-range: var(
+				--xv-scrub-range,
+				var(--xv-scrub-named-range, entry-crossing var(--xv-scrub-from-edge, 100%) exit-crossing var(--xv-scrub-to-edge, 100%))
+			);
+		}
+	}
+}
+
+@utility animate-scrub {
+	@supports (animation-timeline: view()) and (animation-range: entry-crossing 0% exit-crossing 0%) {
+		@media (prefers-reduced-motion: no-preference) {
+			/* Complementary fill modes keep each animation from overriding the other. */
+			animation:
+				xv-enter 1ms var(--xv-animation-ease, linear) backwards,
+				xv-exit 1ms var(--xv-animation-ease, linear) forwards;
+			animation-timeline:
+				var(--xv-scrub-timeline, view(var(--xv-scrub-axis, y) var(--xv-scrub-middle-position, 50%) calc(100% - var(--xv-scrub-from-position, 100%)))),
+				var(--xv-scrub-timeline, view(var(--xv-scrub-axis, y) var(--xv-scrub-to-position, 0%) calc(100% - var(--xv-scrub-middle-position, 50%))));
+			animation-range: var(
+				--xv-scrub-range,
+				var(
+					--xv-scrub-named-both-range,
+					entry-crossing var(--xv-scrub-from-edge, 0%) exit-crossing var(--xv-scrub-middle-edge, 0%),
+					entry-crossing var(--xv-scrub-middle-edge, 0%) exit-crossing var(--xv-scrub-to-edge, 100%)
+				)
+			);
+		}
+	}
+}
+
+/* Named timelines let descendants share the source element's scroll progress. */
+@utility scrub-timeline-* {
+	view-timeline: --value([*]) var(--xv-scrub-axis, y) var(--xv-scrub-to-position, 0%) calc(100% - var(--xv-scrub-from-position, 100%));
+}
+
+@utility scrub-on-* {
+	--xv-scrub-timeline: --value([*]);
+	--xv-scrub-named-range: 0% 100%;
+	--xv-scrub-named-both-range: 0% 50%, 50% 100%;
+}
+
+@utility scrub-range-* {
+	--xv-scrub-range: --value([*]);
+}
+
+@utility scrub-axis-x {
+	--xv-scrub-axis: x;
+}
+
+@utility scrub-axis-y {
+	--xv-scrub-axis: y;
+}
+
+@utility scrub-from-top-* {
+	--xv-scrub-from-position: calc(--value(number) * 1%);
+	--xv-scrub-from-position: --value([percentage]);
+	--xv-scrub-from-edge: 0%;
+}
+
+@utility scrub-from-bottom-* {
+	--xv-scrub-from-position: calc(--value(number) * 1%);
+	--xv-scrub-from-position: --value([percentage]);
+	--xv-scrub-from-edge: 100%;
+}
+
+@utility scrub-from-left-* {
+	--xv-scrub-from-position: calc(--value(number) * 1%);
+	--xv-scrub-from-position: --value([percentage]);
+	--xv-scrub-from-edge: 0%;
+}
+
+@utility scrub-from-right-* {
+	--xv-scrub-from-position: calc(--value(number) * 1%);
+	--xv-scrub-from-position: --value([percentage]);
+	--xv-scrub-from-edge: 100%;
+}
+
+@utility scrub-middle-top-* {
+	--xv-scrub-middle-position: calc(--value(number) * 1%);
+	--xv-scrub-middle-position: --value([percentage]);
+	--xv-scrub-middle-edge: 0%;
+}
+
+@utility scrub-middle-bottom-* {
+	--xv-scrub-middle-position: calc(--value(number) * 1%);
+	--xv-scrub-middle-position: --value([percentage]);
+	--xv-scrub-middle-edge: 100%;
+}
+
+@utility scrub-middle-left-* {
+	--xv-scrub-middle-position: calc(--value(number) * 1%);
+	--xv-scrub-middle-position: --value([percentage]);
+	--xv-scrub-middle-edge: 0%;
+}
+
+@utility scrub-middle-right-* {
+	--xv-scrub-middle-position: calc(--value(number) * 1%);
+	--xv-scrub-middle-position: --value([percentage]);
+	--xv-scrub-middle-edge: 100%;
+}
+
+@utility scrub-to-top-* {
+	--xv-scrub-to-position: calc(--value(number) * 1%);
+	--xv-scrub-to-position: --value([percentage]);
+	--xv-scrub-to-edge: 0%;
+}
+
+@utility scrub-to-bottom-* {
+	--xv-scrub-to-position: calc(--value(number) * 1%);
+	--xv-scrub-to-position: --value([percentage]);
+	--xv-scrub-to-edge: 100%;
+}
+
+@utility scrub-to-left-* {
+	--xv-scrub-to-position: calc(--value(number) * 1%);
+	--xv-scrub-to-position: --value([percentage]);
+	--xv-scrub-to-edge: 0%;
+}
+
+@utility scrub-to-right-* {
+	--xv-scrub-to-position: calc(--value(number) * 1%);
+	--xv-scrub-to-position: --value([percentage]);
+	--xv-scrub-to-edge: 100%;
 }
 
 @utility blur-in {

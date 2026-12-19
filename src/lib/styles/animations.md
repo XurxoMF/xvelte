@@ -1,6 +1,6 @@
 # Animations
 
-Composable Tailwind CSS utilities for entrance, exit, loop, disclosure, and caret animations, with configurable opacity, blur, scale, rotation, translation, timing, repetition, direction, and fill behavior. Every animation reduces to one `1ms` iteration for people who prefer reduced motion. Use the utilities when component state already controls when an animation starts; they do not observe viewport visibility or delay DOM removal by themselves.
+Composable Tailwind CSS utilities for entrance, exit, scroll-driven, loop, disclosure, and caret animations, with configurable opacity, blur, scale, rotation, translation, timing, repetition, direction, and fill behavior. Scroll-driven animations follow the element's live position in its nearest scroll container or a shared named timeline. Time-based animations reduce to one `1ms` iteration for people who prefer reduced motion, and scroll-driven effects are omitted.
 
 <!-- xvelte-example: overview -->
 
@@ -42,7 +42,7 @@ Combine one base animation with any number of matching effect utilities:
 
 `animate-in` runs from the configured entrance values to the element's ordinary styles. `animate-out` runs from the ordinary styles to the configured exit values. Effects remain independent, so opacity, blur, scale, rotation, and translation can be combined on one element.
 
-Use `reveal` from `#lib/attachments/reveal.ts` for reversible viewport entrances, `scrub` from `#lib/attachments/scrub.ts` for scroll-linked tweens, and `pin` from `#lib/attachments/pin.ts` for fixed scroll intervals. Build coordinated timelines directly with GSAP and ScrollTrigger. Keep ordinary entrance, exit, loop, disclosure, and caret effects in this stylesheet so basic state animation does not require JavaScript.
+Use `animate-scrub-in`, `animate-scrub-out`, or `animate-scrub` to link an effect to scroll progress. Use `reveal` from `#lib/attachments/reveal.ts` for reversible time-based viewport entrances. For content that should remain fixed within a section while scrolling, use CSS sticky positioning.
 
 ---
 
@@ -62,6 +62,87 @@ Keep both effect groups on the element and use a state variant to select the ani
 ```
 
 The controlling component must keep the element mounted long enough for an exit animation to finish. A class cannot postpone an `{#if}` removal by itself; use a primitive with presence management or a Svelte `out:` transition when removal timing belongs to Svelte.
+
+### Scroll-driven animations
+
+<!-- xvelte-example: scrub -->
+
+Reuse entrance and exit effects with native CSS view progress timelines. The animation travels forward and backward as the element moves through the scroll container.
+
+```svelte
+<article class="animate-scrub-in fade-in-0 scrub-from-top-80 scrub-to-top-50 zoom-in-80">Project summary</article>
+
+<article class="animate-scrub-out fade-out-0 scrub-from-bottom-40 scrub-to-bottom-10">Project details</article>
+
+<article
+	class="animate-scrub fade-in-0 fade-out-0 scrub-from-top-90 scrub-middle-top-50 scrub-to-bottom-10 slide-in-from-left-8 slide-out-to-right-8"
+>
+	Featured project
+</article>
+```
+
+In the first example, the top edge of the article reaches 80% of the scrollport height before the animation advances. At 50% the animation is complete. These coordinates refer to the scrollport and remain independent of the height of the animated article. The entrance values apply before the start and the final values persist after the end. The exit-only animation starts from ordinary styles, and the combined animation reaches those styles at its middle threshold before progressing toward the exit values.
+
+Use the horizontal axis for an overflowing row, including a horizontal Scroll Area viewport:
+
+<!-- xvelte-example: scrub-horizontal -->
+
+```svelte
+<script lang="ts">
+	import * as ScrollArea from "#lib/components/ui/scroll-area/index.ts";
+</script>
+
+<ScrollArea.Root class="w-96">
+	<ScrollArea.Viewport>
+		<div class="flex w-max gap-4 px-72 py-6">
+			{#each ["Overview", "Activity", "Analytics"] as section}
+				<div class="w-48 shrink-0 animate-scrub-in fade-in-0 scrub-from-left-80 scrub-to-left-50 scrub-axis-x slide-in-from-right-8">
+					{section}
+				</div>
+			{/each}
+		</div>
+	</ScrollArea.Viewport>
+	<ScrollArea.ScrollbarHorizontal />
+</ScrollArea.Root>
+```
+
+The browser uses the nearest scroll container and recalculates the timeline as elements move or the layout changes. The default axis is vertical. For physical left/right coordinates, use a left-to-right horizontal scroll container; view timeline start and end follow the scroll container's writing direction.
+
+The effect is linear by default; `animation-ease-*` can change interpolation. Scroll progress determines playback, so omit time-based duration, delay, repeat, direction, and fill controls.
+
+### Coordinated scroll timelines
+
+<!-- xvelte-example: scrub-timeline -->
+
+Create a named view timeline on the element whose position should control the sequence. Descendants connect to the same name and choose their own effects and ranges:
+
+```svelte
+<article class="scrub-from-top-85 scrub-to-bottom-60 scrub-timeline-[--release]">
+	<h3 class="animate-scrub-in scrub-on-[--release] fade-in-0 scrub-range-[0%_35%] slide-in-from-right-12">Release 2.1</h3>
+	<p class="animate-scrub-in scrub-on-[--release] fade-in-0 scrub-range-[35%_80%]">Animation system ready</p>
+	<span class="animate-scrub-in scrub-on-[--release] fade-in-0 scrub-range-[80%_100%] slide-in-from-bottom-2">Complete</span>
+</article>
+```
+
+CSS timeline names start with `--` and must match between `scrub-timeline-[--release]` and `scrub-on-[--release]`. The source element defines the scroll axis and viewport insets. Its top (left on the horizontal axis) crossing the start coordinate is 0% of the timeline, and its bottom (right on the horizontal axis) crossing the end coordinate is 100%. The default coordinates are 100% and 0%. Each descendant can choose an independent interval, so sequences can overlap or leave gaps. Use distinct names for sources in the same scope when they need independent timelines.
+
+Without an explicit range, `animate-scrub-in` and `animate-scrub-out` on a named timeline use its entire progress, and `animate-scrub` divides it into 0–50% and 50–100%. To leave the element at its ordinary appearance between entrance and exit, give the two animations separate ranges:
+
+```svelte
+<div class="animate-scrub scrub-on-[--release] fade-in-0 fade-out-0 scrub-range-[0%_35%,65%_100%]">Release details</div>
+```
+
+The element must be within the scope of the named timeline. Nest animated elements inside its source to share progress without additional scope configuration.
+
+### Custom ranges on individual animations
+
+The range utility also works with anonymous view timelines:
+
+```svelte
+<article class="animate-scrub-in fade-in-0 scrub-from-top-90 scrub-to-bottom-10 scrub-range-[20%_80%]">Project summary</article>
+```
+
+Percentages in `scrub-range-*` refer to the CSS view timeline's full cover range with the configured viewport insets. The utility replaces the default edge-crossing attachment range. For example, 20–80% covers the central part of the timeline between the leading edge crossing 90% and the trailing edge crossing 10%. Use the ordinary `scrub-from-*` and `scrub-to-*` controls for a range defined by two precise edge crossings. The range utility also accepts CSS named ranges, such as `scrub-range-[entry_0%_entry_100%]`. For `animate-scrub`, supply two comma-separated ranges, one for each of its two animations.
 
 ### Timing, repetition, and arbitrary values
 
@@ -127,6 +208,14 @@ Accordion and collapsible animations read the height variables provided by their
 | `animate-collapsible-down`, `animate-collapsible-up` | Animate supported collapsible content between zero and its measured height.   |
 | `animate-caret-blink`                                | Run the built-in repeating caret blink.                                       |
 
+Scroll-driven base animations:
+
+| Utility             | Effect                                                                          |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `animate-scrub-in`  | Scroll from entrance values to ordinary styles (top 100% to top 50%).           |
+| `animate-scrub-out` | Scroll from ordinary styles to exit values (bottom 50% to bottom 0%).           |
+| `animate-scrub`     | Scroll from entrance to ordinary to exit values (top 100%, top 50%, bottom 0%). |
+
 ### Effect utilities
 
 | Utility family                                                             | Effect                                                                               |
@@ -163,9 +252,25 @@ Percentage, scale, rotation, blur, and distance families accept their documented
 
 The control families accept arbitrary values where their CSS property permits one, such as `animation-delay-[1.2s]`, `animation-ease-[cubic-bezier(0.2,0.8,0.2,1)]`, or `animation-play-state-[paused]`.
 
+### Scroll-driven controls
+
+| Utility                            | Effect                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `scrub-axis-y`, `scrub-axis-x`     | Select vertical (default) or horizontal scroll progress.                                                                  |
+| `scrub-from-<edge>-<percentage>`   | Set the element edge and scrollport coordinate at the beginning of the animation.                                         |
+| `scrub-to-<edge>-<percentage>`     | Set the element edge and scrollport coordinate at the end of the animation.                                               |
+| `scrub-middle-<edge>-<percentage>` | Set the shared end of the entrance and start of the exit for `animate-scrub`.                                             |
+| `scrub-timeline-[--name]`          | Define a named view timeline on the source element, using its axis and viewport insets.                                   |
+| `scrub-on-[--name]`                | Link a scrub animation to a named timeline.                                                                               |
+| `scrub-range-[<start>_<end>]`      | Set the animation attachment range on a named or anonymous timeline, accepting CSS percentages, lengths and named ranges. |
+
+Use `top` and `bottom` with the vertical axis or `left` and `right` with the horizontal axis. A numeric suffix is a percentage of the scrollport measured from its start edge (0 to 100), and arbitrary percentages such as `scrub-from-top-[82.5%]` are also accepted. Arrange the coordinates in descending order for a forward-moving animation, with the middle between the start and end when using both effects. The chosen edges must cross those coordinates in the same order. At the ends of the scrollable content, a threshold may be unreachable without additional space in the layout.
+
+On a named timeline source, set the leading edge with `scrub-from-top-*` or `scrub-from-left-*` and the trailing edge with `scrub-to-bottom-*` or `scrub-to-right-*`. All linked animations share the source's axis and insets. Use `scrub-range-*` on the animated elements to select portions of the timeline. For a combined animation, the comma-separated ranges correspond to the entrance and exit, respectively.
+
 ### CSS custom properties
 
-The utilities set non-inheriting `--xv-animation-*`, `--xv-enter-*`, `--xv-exit-*`, and `--xv-loop-*` properties. `--xv-reduced-animation-duration`, `--xv-reduced-animation-delay`, and `--xv-reduced-animation-iteration-count` inherit from the root only while reduced motion is requested. These properties are stable xvelte implementation hooks, but the public classes remain the preferred composition API.
+The utilities set non-inheriting `--xv-animation-*`, `--xv-enter-*`, `--xv-exit-*`, `--xv-loop-*`, and `--xv-scrub-*` properties. `--xv-reduced-animation-duration`, `--xv-reduced-animation-delay`, and `--xv-reduced-animation-iteration-count` inherit from the root only while reduced motion is requested. These properties are stable xvelte implementation hooks, but the public classes remain the preferred composition API.
 
 ---
 
@@ -175,13 +280,15 @@ Entrance effects share `xv-enter`, exit effects share `xv-exit`, and loop effect
 
 The transform keyframes own the complete `transform` property and the blur effect owns the complete `filter` property while the animation runs. Existing transforms or filters on the same element can therefore be replaced during playback; animate a wrapper when those properties must remain independent. Another utility that assigns the complete `animation` property can likewise replace these animations.
 
-Logical `start` and `end` slides follow `dir`. Registered custom properties do not inherit into descendants, preventing a parent animation's values from altering a nested animation.
+Logical `start` and `end` slides follow `dir`. Custom properties are registered at stylesheet level with `inherits: false`, so nested animations have independent effects, timing, and scrub ranges. Keep these registrations at stylesheet level when copying the styles.
+
+Scrub animations use native `view()` timelines and named `view-timeline` sources. Their default individual attachment ranges use `entry-crossing` and `exit-crossing`, and explicit range utilities use the native `animation-range` syntax. The browser ignores animated transforms when measuring timeline progress. When the browser does not support these features, the element retains its ordinary styles. See [CSS scroll-driven timelines](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timelines) for browser support and further composition.
 
 ---
 
 ## Accessibility
 
-Under `prefers-reduced-motion: reduce`, every animation in this stylesheet uses a `1ms` duration, zero delay, and one iteration. The animation still starts and ends, preserving `animationend` for primitives that coordinate presence or delayed DOM removal. The `animation-duration-*`, `animation-delay-*`, `animation-repeat-*`, and finite-loop utilities repeat those reduced-motion overrides with `!important` so their longhand declarations cannot restore motion accidentally.
+Under `prefers-reduced-motion: reduce`, time-based animations in this stylesheet use a `1ms` duration, zero delay, and one iteration. The animation still starts and ends, preserving `animationend` for primitives that coordinate presence or delayed DOM removal. The `animation-duration-*`, `animation-delay-*`, `animation-repeat-*`, and finite-loop utilities repeat those reduced-motion overrides with `!important` so their longhand declarations cannot restore motion accidentally. Scroll-driven animations are disabled and leave the element's ordinary appearance visible.
 
 Do not use animation as the only indication of a state change. Preserve focus, announcements, labels, and visibility independently of the visual effect. Avoid indefinite movement except for concise progress feedback, and make decorative blinking content hidden from assistive technology.
 
@@ -211,6 +318,8 @@ pnpm add -D tailwindcss
 Copy `animations.css` and `animations.md` into `src/lib/styles`, then add the import shown in [Import](#import). No animation package is required. The style uses Tailwind's spacing, duration, easing, rotation, blur, and translation values; `--tw-duration` and `--tw-ease` remain compatibility fallbacks for existing Tailwind classes. It requires no xvelte semantic color, icon, JavaScript helper, component, hook, attachment, context module, localization message, or additional shared style.
 
 Accordion and collapsible presets require a component or primitive that provides one of the supported measured-height variables. Copy the relevant xvelte component and follow its own guide instead of assuming that a height variable exists globally.
+
+The horizontal example uses the optional Scroll Area component. Copy `src/lib/components/ui/scroll-area` and follow its `scroll-area.md` guide if you want to use that example.
 
 ---
 

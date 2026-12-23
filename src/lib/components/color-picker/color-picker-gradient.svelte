@@ -1,19 +1,20 @@
 <script lang="ts" module>
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { WithElementRef } from "../../utils.js";
-	export type SaturationProps = WithElementRef<HTMLAttributes<HTMLDivElement>>;
+	export type GradientProps = WithElementRef<HTMLAttributes<HTMLDivElement>, HTMLDivElement>;
 </script>
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
 	import { getLocalization } from "../../localization/context.js";
-	import { getColorPickerContext } from "./color-picker-context.js";
-	let { ref = $bindable(null), class: className, ...restProps }: SaturationProps = $props();
+	import { getColorPickerContext } from "./color-picker-context.svelte.js";
+	let { ref = $bindable(null), class: className, onpointerdown, onpointermove, onkeydown, ...restProps }: GradientProps = $props();
 	const color = getColorPickerContext();
 	const m = getLocalization().messages;
 	function update(event: PointerEvent) {
 		if (!ref) return;
 		const rect = ref.getBoundingClientRect();
+		if (rect.width === 0 || rect.height === 0) return;
 		color.setChannels({
 			s: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)),
 			v: Math.max(0, Math.min(100, (1 - (event.clientY - rect.top) / rect.height) * 100))
@@ -33,7 +34,7 @@
 
 <div
 	bind:this={ref}
-	data-slot="color-picker-saturation"
+	data-slot="color-picker-gradient"
 	class={cn("relative h-56 w-full cursor-crosshair touch-none overflow-hidden rounded-md shadow-sm", className)}
 	style:background-color={`hsl(${color.channels.h}, 100%, 50%)`}
 	role="slider"
@@ -44,13 +45,19 @@
 	aria-valuetext={`${Math.round(color.channels.s)}%, ${Math.round(color.channels.v)}%`}
 	tabindex="0"
 	onpointerdown={(event) => {
+		onpointerdown?.(event);
+		if (event.defaultPrevented || event.button !== 0) return;
 		event.currentTarget.setPointerCapture(event.pointerId);
 		update(event);
 	}}
 	onpointermove={(event) => {
-		if (event.currentTarget.hasPointerCapture(event.pointerId)) update(event);
+		onpointermove?.(event);
+		if (!event.defaultPrevented && event.currentTarget.hasPointerCapture(event.pointerId)) update(event);
 	}}
-	onkeydown={keydown}
+	onkeydown={(event) => {
+		onkeydown?.(event);
+		if (!event.defaultPrevented) keydown(event);
+	}}
 	{...restProps}
 >
 	<div class="pointer-events-none absolute inset-0 bg-linear-to-r from-white to-transparent"></div>

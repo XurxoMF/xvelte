@@ -4,7 +4,7 @@
 - Move application-owned wrappers, icons, CSS, fonts, presets and translation files into the app. Preserve the `xvelte_` message IDs and parameters. Use the localization provider for the package's messages.
 - Rename shape-based icon aliases according to their function. For example `ChevronDownIcon` becomes `DropdownIndicatorIcon`, `AccordionExpandIndicatorIcon`, `SelectScrollDownIcon` or `ScrollToLatestIcon` depending on its role. `ChevronRightIcon` can become `SubmenuIndicatorIcon`, `BreadcrumbSeparatorIcon`, or a component-specific next icon; `SidebarIcon` becomes `SidebarToggleIcon`. See the current icon catalog.
 - Additional built-in presets are supplied by the application in 3.x. Copy the desired preset's CSS from the previous release, preserve its ID, and register it with `definePresets`. Existing custom palettes keep their storage key and can be exported/imported.
-- Replace the old standalone `ColorPicker.Root` with a root containing the desired `Saturation`, `Hue`, `Alpha`, `Preview`, `Format`, `Input` and `AlphaInput` parts. See the color picker reference.
+- Replace the old standalone `ColorPicker.Root` with a root containing the desired `Gradient`, `ColorSlider`, `OpacitySlider` and `Preview` parts. Compose inputs and format selection with existing Input and Select components using the shared context. See the color picker reference.
 - Tauri frontend imports move to `@xurxomf/xvelte/tauri`. Keep native code and capabilities in the app, following the provided native template.
 - Install the package skill reference explicitly. The installed package version supplies the technical documentation.
 

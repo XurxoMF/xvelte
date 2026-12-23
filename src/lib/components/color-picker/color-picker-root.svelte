@@ -1,20 +1,23 @@
 <script lang="ts" module>
-	import type { ColorFormat } from "./color-picker-context.js";
+	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import type { WithElementRef } from "../../utils.js";
-	export type RootProps = WithElementRef<HTMLAttributes<HTMLDivElement>> & {
+	import type { ColorFormat, ColorPickerContext } from "./color-picker-context.svelte.js";
+	import type { WithElementRef, WithoutChildren } from "../../utils.js";
+
+	/** Configuration and composed children for a single color picker. */
+	export type RootProps = WithElementRef<WithoutChildren<HTMLAttributes<HTMLDivElement>>, HTMLDivElement> & {
 		value?: string | undefined;
 		allowOpacity?: boolean | undefined;
 		defaultFormat?: ColorFormat | undefined;
 		formats?: readonly ColorFormat[] | undefined;
+		children?: Snippet<[ColorPickerContext]> | undefined;
 	};
 </script>
 
 <script lang="ts">
-	import { untrack } from "svelte";
 	import { cn } from "../../utils.js";
-	import { parseColor, formatOutput } from "./color-picker-color.js";
-	import { setColorPickerContext, type ColorChannels } from "./color-picker-context.js";
+	import { setColorPickerContext } from "./color-picker-context.svelte.js";
+
 	let {
 		value = $bindable("#000000"),
 		ref = $bindable(null),
@@ -25,60 +28,22 @@
 		children,
 		...restProps
 	}: RootProps = $props();
-	let channels = $state<ColorChannels>(untrack(() => parseColor(value) ?? { h: 0, s: 0, v: 0, a: 1 }));
-	let format = $state<ColorFormat>(untrack(() => (formats.includes(defaultFormat) ? defaultFormat : (formats[0] ?? "hex"))));
-	let lastValue = untrack(() => value);
 
-	function updateExternal() {
-		lastValue = formatOutput(channels.h, channels.s, channels.v, allowOpacity ? channels.a : 1, format);
-		value = lastValue;
-	}
-	$effect(() => {
-		const incoming = value;
-		if (incoming !== lastValue) {
-			const parsed = parseColor(incoming);
-			if (parsed) {
-				channels = parsed;
-				lastValue = incoming;
-			}
-		}
-		if (!formats.includes(format) && formats.length) {
-			format = formats[0];
-			updateExternal();
-		}
-	});
-	setColorPickerContext({
-		get channels() {
-			return channels;
-		},
+	const ctx = setColorPickerContext({
 		get value() {
 			return value;
 		},
-		get format() {
-			return format;
-		},
-		get formats() {
-			return formats;
+		set value(next) {
+			value = next;
 		},
 		get allowOpacity() {
 			return allowOpacity;
 		},
-		setChannels(next) {
-			channels = { ...channels, ...next };
-			updateExternal();
+		get defaultFormat() {
+			return defaultFormat;
 		},
-		setFormat(next) {
-			if (formats.includes(next)) {
-				format = next;
-				updateExternal();
-			}
-		},
-		setValue(next) {
-			const parsed = parseColor(next);
-			if (!parsed) return false;
-			channels = parsed;
-			updateExternal();
-			return true;
+		get formats() {
+			return formats;
 		}
 	});
 </script>
@@ -89,5 +54,5 @@
 	class={cn("flex w-87.5 flex-col gap-3 rounded-lg border bg-popover p-3 shadow-sm", className)}
 	{...restProps}
 >
-	{@render children?.()}
+	{@render children?.(ctx)}
 </div>

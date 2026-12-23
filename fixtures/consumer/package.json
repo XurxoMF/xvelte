@@ -14,7 +14,7 @@
 		"build:tauri": "vite build --mode tauri-only"
 	},
 	"dependencies": {
-		"@xurxomf/xvelte": "file:../../build/xurxomf-xvelte-3.0.0.tgz",
+		"@xurxomf/xvelte": "file:../../build/xvelte.tgz",
 		"mode-watcher": "^1.1.0"
 	},
 	"devDependencies": {

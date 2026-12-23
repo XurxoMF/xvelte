@@ -91,7 +91,25 @@ try {
 	assert((await page.locator("output").textContent())?.startsWith("oklch("));
 	assert.notEqual(await page.locator("output").textContent(), previousColor);
 	assert((await input.inputValue()).startsWith("oklch("));
-	assert.equal(await page.locator("[data-slot=color-picker-format]").count(), 0);
+	assert.equal(await page.getByLabel("Color format").count(), 0);
+	await input.fill("oklch(0.6");
+	assert.equal(await input.inputValue(), "oklch(0.6");
+	assert.equal(await page.locator("output").textContent(), "oklch(0.6 0.1 180)");
+	await input.blur();
+	assert.equal(await input.inputValue(), "oklch(0.6 0.1 180)");
+	await page.getByRole("button", { name: "Set external color" }).click();
+	await page.waitForFunction(() => document.querySelector("output")?.textContent === "oklch(0.7 0.15 180 / 0.5)");
+	assert.equal(await page.getByLabel("Color opacity").inputValue(), "50");
+	await page.getByLabel("Color opacity").fill("75");
+	await page.waitForFunction(() => document.querySelector("output")?.textContent?.includes("/ 0.75"));
+	await page.getByRole("slider", { name: "Hue" }).press("ArrowRight");
+	assert((await page.locator("output").textContent())?.startsWith("oklch("));
+	await page.getByRole("button", { name: "Toggle color formats" }).click();
+	await page.getByLabel("Color format").click();
+	await page.getByRole("option", { name: "HEX" }).click();
+	await page.waitForFunction(() => document.querySelector("output")?.textContent?.startsWith("#"));
+	await page.getByRole("button", { name: "Toggle color formats" }).click();
+	await page.waitForFunction(() => document.querySelector("output")?.textContent?.startsWith("oklch("));
 	assert.equal(await page.locator("[data-xvelte-custom-check]").count(), 1);
 	assert.deepEqual(errors, []);
 	console.log(

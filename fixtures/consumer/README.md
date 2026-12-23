@@ -1,6 +1,6 @@
 # Consumer integration fixture
 
-Run the package build and create `build/xurxomf-xvelte-3.0.0.tgz` from the repository root before installing this app. The fixture's package dependency points to that tarball. Reinstall when it changes.
+Run `bun run pack` from the repository root before installing this app. The fixture's package dependency points to `build/xvelte.tgz`, a stable copy of the versioned tarball. Reinstall when it changes.
 
 ```sh
 bun install

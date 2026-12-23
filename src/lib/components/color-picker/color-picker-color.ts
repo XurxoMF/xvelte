@@ -1,4 +1,48 @@
-import type { ColorFormat } from "./color-picker-context.js";
+import type { ColorFormat } from "./color-picker-context.svelte.js";
+
+const numericChannel = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%)?$/i;
+
+/** Parses a CSS numeric channel, including percentages and missing channels. */
+function parseChannel(token: string, percentScale: number): number {
+	if (token === "none") return 0;
+	const match = numericChannel.exec(token);
+	if (!match) return NaN;
+	const value = Number(match[1]);
+	return match[2] ? (value * percentScale) / 100 : value;
+}
+
+/** Converts CSS hue angles to degrees. */
+function parseHue(token: string): number {
+	if (token === "none") return 0;
+	const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|grad|rad|turn)?$/i.exec(token);
+	if (!match) return NaN;
+	const scale = match[2] === "turn" ? 360 : match[2] === "rad" ? 180 / Math.PI : match[2] === "grad" ? 0.9 : 1;
+	return (((Number(match[1]) * scale) % 360) + 360) % 360;
+}
+
+/** Splits complete CSS color functions into channels and an optional alpha value. */
+function parseFunction(value: string) {
+	const match = /^(rgba?|hsla?|oklch)\(([^()]+)\)$/.exec(value);
+	if (!match) return null;
+	const [, name, body] = match;
+	let channels: string[];
+	let alpha = "1";
+	if (body.includes(",")) {
+		if (name === "oklch" || body.includes("/")) return null;
+		const parts = body.split(",").map((part) => part.trim());
+		if (parts.length === 4) alpha = parts.pop()!;
+		channels = parts;
+	} else {
+		const parts = body.split("/").map((part) => part.trim());
+		if (parts.length > 2) return null;
+		channels = parts[0].split(/\s+/);
+		if (parts.length === 2) alpha = parts[1];
+	}
+	if (channels.length !== 3) return null;
+	const opacity = parseChannel(alpha, 1);
+	if (!Number.isFinite(opacity)) return null;
+	return { name, channels, alpha: Math.max(0, Math.min(1, opacity)) };
+}
 
 /**
  * Parses supported CSS color syntaxes into the picker's shared HSVA representation.
@@ -9,15 +53,16 @@ export function parseColor(str: string) {
 	str = str.trim().toLowerCase();
 	if (str.startsWith("#")) {
 		const hex = str.replace("#", "");
-		if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) return null;
+		if (!/^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) return null;
 		let r = 0,
 			g = 0,
 			b = 0,
 			alpha = 1;
-		if (hex.length === 3) {
+		if (hex.length === 3 || hex.length === 4) {
 			r = parseInt(hex[0] + hex[0], 16);
 			g = parseInt(hex[1] + hex[1], 16);
 			b = parseInt(hex[2] + hex[2], 16);
+			if (hex.length === 4) alpha = parseInt(hex[3] + hex[3], 16) / 255;
 		} else if (hex.length === 6) {
 			r = parseInt(hex.substring(0, 2), 16);
 			g = parseInt(hex.substring(2, 4), 16);
@@ -30,32 +75,28 @@ export function parseColor(str: string) {
 		}
 		return { ...rgbToHsv(r, g, b), a: alpha };
 	}
-	if (str.startsWith("rgb")) {
-		const values = str.match(/[\d.]+/g)?.map(Number);
-		if (values && values.length >= 3) return { ...rgbToHsv(values[0], values[1], values[2]), a: values[3] ?? 1 };
+	const parsed = parseFunction(str);
+	if (!parsed) return null;
+	const { name, channels, alpha: a } = parsed;
+	if (name.startsWith("rgb")) {
+		const values = channels.map((channel) => Math.min(255, Math.max(0, parseChannel(channel, 255))));
+		return values.every(Number.isFinite) ? { ...rgbToHsv(values[0], values[1], values[2]), a } : null;
 	}
-	if (str.startsWith("hsl")) {
-		const values = str.match(/[\d.]+/g)?.map(Number);
-		if (values && values.length >= 3) {
-			const sNorm = values[1] / 100,
-				lNorm = values[2] / 100;
-			const vNorm = lNorm + sNorm * Math.min(lNorm, 1 - lNorm);
-			const sHsv = vNorm === 0 ? 0 : 2 * (1 - lNorm / vNorm);
-			return { h: values[0], s: sHsv * 100, v: vNorm * 100, a: values[3] ?? 1 };
-		}
+	if (name.startsWith("hsl")) {
+		const h = parseHue(channels[0]);
+		const sNorm = Math.min(1, Math.max(0, parseChannel(channels[1], 100) / 100));
+		const lNorm = Math.min(1, Math.max(0, parseChannel(channels[2], 100) / 100));
+		if (![h, sNorm, lNorm].every(Number.isFinite)) return null;
+		const vNorm = lNorm + sNorm * Math.min(lNorm, 1 - lNorm);
+		const sHsv = vNorm === 0 ? 0 : 2 * (1 - lNorm / vNorm);
+		return { h, s: sHsv * 100, v: vNorm * 100, a };
 	}
-	if (str.startsWith("oklch")) {
-		// Computed CSS colors can use "none" for an achromatic hue. Preserve the channel position before reading alpha.
-		const values = str.match(/none|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?/g)?.map((channel) => {
-			if (channel === "none") return 0;
-			return channel.endsWith("%") ? parseFloat(channel) / 100 : parseFloat(channel);
-		});
-		if (values && values.length >= 3) {
-			const rgb = oklchToRgb(values[0], values[1], values[2]);
-			return { ...rgbToHsv(rgb.r, rgb.g, rgb.b), a: values[3] ?? 1 };
-		}
-	}
-	return null;
+	const l = Math.min(1, Math.max(0, parseChannel(channels[0], 1)));
+	const c = Math.max(0, parseChannel(channels[1], 0.4));
+	const h = parseHue(channels[2]);
+	if (![l, c, h].every(Number.isFinite)) return null;
+	const rgb = oklchToRgb(l, c, h);
+	return { ...rgbToHsv(rgb.r, rgb.g, rgb.b), a };
 }
 
 /**

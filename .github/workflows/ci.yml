@@ -8,14 +8,17 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run lint
       - run: bun run pack
       - run: bun run audit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: xvelte-package
           path: build/xvelte.tgz
@@ -27,20 +30,25 @@ jobs:
       matrix:
         manager: [bun, npm, pnpm]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
         with:
           name: xvelte-package
           path: build
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         if: matrix.manager == 'pnpm'
         with:
           version: 10
+      # The fixture consumes a newly generated tarball with a new integrity hash on each run.
+      - run: bun install --force
+        if: matrix.manager == 'bun'
+        working-directory: fixtures/consumer
       - run: ${{ matrix.manager }} install
+        if: matrix.manager != 'bun'
         working-directory: fixtures/consumer
       - run: bun run test:cli
       - run: ${{ matrix.manager }} run check
@@ -66,14 +74,17 @@ jobs:
     needs: package
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
         with:
           name: xvelte-package
           path: build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
       - uses: dtolnay/rust-toolchain@stable
-      - run: bun install
+      - run: bun install --force
         working-directory: fixtures/consumer
       - run: bun run build:tauri
         working-directory: fixtures/consumer

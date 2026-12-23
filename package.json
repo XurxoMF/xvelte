@@ -541,7 +541,7 @@
 	],
 	"scripts": {
 		"build": "svelte-package",
-		"check": "svelte-check --tsconfig tsconfig.json && tsc --project scripts/tsconfig.json",
+		"check": "svelte-check --config svelte.config.js --tsconfig tsconfig.json && tsc --project scripts/tsconfig.json",
 		"lint": "prettier --check src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin native eslint.config.js && eslint src bin scripts",
 		"format": "prettier --write src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin native eslint.config.js",
 		"pack": "bun scripts/pack.ts",

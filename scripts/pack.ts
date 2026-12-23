@@ -1,6 +1,8 @@
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 
-const build = Bun.spawnSync([process.execPath, "--bun", "run", "build"], { stdout: "inherit", stderr: "inherit" });
+// Prefer Node for the Svelte declaration mapper when available, while supporting Bun-only development environments.
+const buildArgs = Bun.which("node") ? ["run", "build"] : ["--bun", "run", "build"];
+const build = Bun.spawnSync([process.execPath, ...buildArgs], { stdout: "inherit", stderr: "inherit" });
 if (build.exitCode !== 0) process.exit(build.exitCode);
 mkdirSync("build", { recursive: true });
 const packed = Bun.spawnSync([process.execPath, "pm", "pack", "--destination", "build"], { stdout: "inherit", stderr: "inherit" });

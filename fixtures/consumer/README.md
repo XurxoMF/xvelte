@@ -1,9 +1,9 @@
 # Consumer integration fixture
 
-Run `bun run pack` from the repository root before installing this app. The fixture's package dependency points to `build/xvelte.tgz`, a stable copy of the versioned tarball. Reinstall when it changes.
+Run `bun run pack` from the repository root before installing this app. The fixture's package dependency points to `build/xvelte.tgz`, a stable copy of the versioned tarball. Use `bun install --force` when the archive changes to refresh its integrity hash in the fixture's lockfile.
 
 ```sh
-bun install
+bun install --force
 bun run check
 bun run build:ssg
 bun run build:spa

@@ -1,0 +1,24 @@
+<script lang="ts">
+	import "./layout.css";
+	import { LocalizationProvider } from "@xurxomf/xvelte/localization";
+	import { ThemeManager, ThemeWatcher, definePresets, themePresets } from "@xurxomf/xvelte/theme";
+	let { children } = $props();
+	const customPresets = definePresets({ ocean: { name: "Ocean", color: "oklch(0.6 0.15 180)" } });
+	const manager = new ThemeManager({ presets: [themePresets.default, ...customPresets] });
+	let locale = $state("gl");
+	const messages = $derived(locale === "gl" ? { xvelte_lucky_cedar_load: () => "Cargando" } : {});
+</script>
+
+<ThemeWatcher {manager} />
+<LocalizationProvider {locale} {messages}>
+	<div class="flex flex-wrap gap-2 p-2">
+		<button type="button" onclick={() => manager.setMode("light")}>Light mode</button>
+		<button type="button" onclick={() => manager.setMode("dark")}>Dark mode</button>
+		<button type="button" onclick={() => manager.setTheme("ocean")}>Ocean preset</button>
+		<button type="button" onclick={() => manager.setTheme("default")}>Default preset</button>
+		<button type="button" onclick={() => manager.setColor("primary", "oklch(0.5 0.1 30)", "light")}>Custom palette</button>
+		<button type="button" onclick={() => manager.reset({ mode: "light", token: "primary" })}>Reset primary</button>
+		<button type="button" onclick={() => (locale = locale === "gl" ? "en" : "gl")}>Toggle locale</button>
+	</div>
+	{@render children()}
+</LocalizationProvider>

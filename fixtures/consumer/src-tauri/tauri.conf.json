@@ -1,0 +1,15 @@
+{
+	"productName": "Xvelte consumer fixture",
+	"version": "0.1.0",
+	"identifier": "dev.xvelte.consumer.fixture",
+	"build": {
+		"frontendDist": "../build/tauri",
+		"devUrl": "http://localhost:5173",
+		"beforeDevCommand": "bun run dev:tauri",
+		"beforeBuildCommand": "bun run build:tauri"
+	},
+	"app": {
+		"windows": [{ "label": "main", "title": "Xvelte consumer fixture", "width": 900, "height": 700 }]
+	},
+	"bundle": { "active": false }
+}

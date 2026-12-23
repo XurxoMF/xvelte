@@ -1,0 +1,35 @@
+{
+	"name": "xvelte-consumer-fixture",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "svelte-kit sync && svelte-check --tsconfig tsconfig.json",
+		"dev": "vite dev",
+		"dev:tauri": "vite dev --mode tauri-only",
+		"build:ssr-node": "vite build --mode ssr-node",
+		"build:ssr-bun": "vite build --mode ssr-bun",
+		"build:ssg": "vite build --mode ssg",
+		"build:spa": "vite build --mode spa",
+		"build:combined": "vite build --mode combined-web && vite build --mode combined-tauri",
+		"build:tauri": "vite build --mode tauri-only"
+	},
+	"dependencies": {
+		"@xurxomf/xvelte": "file:../../build/xurxomf-xvelte-3.0.0.tgz",
+		"mode-watcher": "^1.1.0"
+	},
+	"devDependencies": {
+		"@lucide/svelte": "^1.96.0",
+		"@sveltejs/adapter-bun": "^1.0.4",
+		"@sveltejs/adapter-node": "^6.0.8",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^24.19.5",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.4"
+	}
+}

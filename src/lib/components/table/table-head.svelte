@@ -1,0 +1,21 @@
+<script lang="ts" module>
+	import type { HTMLThAttributes } from "svelte/elements";
+	import type { WithElementRef } from "../../utils.js";
+
+	export type HeadProps = WithElementRef<HTMLThAttributes>;
+</script>
+
+<script lang="ts">
+	import { cn } from "../../utils.js";
+
+	let { ref = $bindable(null), class: className, children, ...restProps }: HeadProps = $props();
+</script>
+
+<th
+	bind:this={ref}
+	data-slot="table-head"
+	class={cn("h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground has-[[role=checkbox]]:pr-0", className)}
+	{...restProps}
+>
+	{@render children?.()}
+</th>

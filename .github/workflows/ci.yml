@@ -1,0 +1,81 @@
+name: Package CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run lint
+      - run: bun run build
+      - run: bun run audit
+      - run: mkdir -p build && bun pm pack --destination build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xvelte-package
+          path: build/*.tgz
+
+  web:
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        manager: [bun, npm, pnpm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xvelte-package
+          path: build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v4
+        if: matrix.manager == 'pnpm'
+        with:
+          version: 10
+      - run: ${{ matrix.manager }} install
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run check
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:ssg
+        working-directory: fixtures/consumer
+        env:
+          XVELTE_CUSTOM_ICONS: lucide
+      - run: ${{ matrix.manager }} run build:spa
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:combined
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:tauri
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:ssr-node
+        working-directory: fixtures/consumer
+      - run: ${{ matrix.manager }} run build:ssr-bun
+        working-directory: fixtures/consumer
+      - run: bun scripts/ssr-smoke.ts node
+      - run: bun scripts/ssr-smoke.ts bun
+
+  native-windows:
+    needs: package
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: xvelte-package
+          path: build
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bun install
+        working-directory: fixtures/consumer
+      - run: bun run build:tauri
+        working-directory: fixtures/consumer
+      - run: cargo check --locked --manifest-path fixtures/consumer/src-tauri/Cargo.toml
+      - run: cargo build --locked --manifest-path fixtures/consumer/src-tauri/Cargo.toml

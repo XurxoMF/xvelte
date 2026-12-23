@@ -1,0 +1,35 @@
+<script lang="ts" module>
+	import { Pagination as PaginationPrimitive } from "bits-ui";
+
+	export type LinkProps = PaginationPrimitive.PageProps & {
+		isActive: boolean | undefined;
+	};
+</script>
+
+<script lang="ts">
+	import { cn } from "../../utils.js";
+
+	import * as Button from "../button/index.js";
+
+	let { ref = $bindable(null), class: className, isActive, page, children, ...restProps }: LinkProps = $props();
+</script>
+
+{#snippet Fallback()}
+	{page.value}
+{/snippet}
+
+<PaginationPrimitive.Page
+	bind:ref
+	{page}
+	aria-current={isActive ? "page" : undefined}
+	data-slot="pagination-link"
+	data-active={isActive}
+	class={cn(Button.rootVariants({ size: "icon", variant: isActive ? "outline" : "ghost" }), className)}
+	{...restProps}
+>
+	{#if children}
+		{@render children?.()}
+	{:else}
+		{@render Fallback()}
+	{/if}
+</PaginationPrimitive.Page>

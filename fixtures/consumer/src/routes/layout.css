@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@xurxomf/xvelte/styles";
+
+:root {
+	--primary: oklch(0.65 0.2 240);
+	--font-sans: Georgia, serif;
+}
+
+.dark {
+	--primary: oklch(0.75 0.2 240);
+}
+
+:root[data-theme="ocean"] {
+	--primary: oklch(0.6 0.15 180);
+}
+:root[data-theme="ocean"].dark {
+	--primary: oklch(0.7 0.15 180);
+}

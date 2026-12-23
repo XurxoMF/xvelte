@@ -63,16 +63,3 @@ export { default as VolumeLowIcon } from "@tabler/icons-svelte/icons/volume-2";
 export { default as VolumeMutedIcon } from "@tabler/icons-svelte/icons/volume-off";
 export { default as ZoomInIcon } from "@tabler/icons-svelte/icons/plus";
 export { default as ZoomOutIcon } from "@tabler/icons-svelte/icons/minus";
-import type { Component, ComponentType } from "svelte";
-import type { SVGAttributes } from "svelte/elements";
-
-/** Props used by xvelte's icon slots. An adapter may forward these to another icon library. */
-export type IconProps = Pick<SVGAttributes<SVGSVGElement>, "role" | "aria-label" | "aria-hidden"> & {
-	class?: string;
-	color?: string;
-	stroke?: string;
-	size?: number | string;
-};
-export type IconComponent = Component<IconProps> | ComponentType;
-export type IconName = keyof typeof import("./icons.js");
-export type IconCatalog = Record<IconName, IconComponent>;

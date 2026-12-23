@@ -548,7 +548,8 @@
 		"audit": "bun scripts/audit-package.ts",
 		"generate:messages": "bun scripts/generate-messages.ts",
 		"generate:catalog-fixture": "bun scripts/generate-catalog-fixture.ts",
-		"test:browser": "bun scripts/browser-smoke.ts"
+		"test:browser": "bun scripts/browser-smoke.ts",
+		"test:cli": "bun scripts/cli-smoke.ts"
 	},
 	"dependencies": {
 		"@floating-ui/dom": "1.7.4",

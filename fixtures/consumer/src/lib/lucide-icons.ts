@@ -66,6 +66,7 @@ export {
 	Minus as ZoomOutIcon
 } from "@lucide/svelte";
 
-import type { IconCatalog } from "@xurxomf/xvelte/icons";
 type Assert<T extends true> = T;
-export type CompleteLucideCatalog = Assert<typeof import("./lucide-icons.js") extends IconCatalog ? true : false>;
+export type CompleteLucideCatalog = Assert<
+	keyof typeof import("@xurxomf/xvelte/icons") extends keyof typeof import("./lucide-icons.js") ? true : false
+>;

@@ -124,7 +124,7 @@ Each entry points to a technical reference. The installed package's exports and 
 ## Other entry points
 
 - `@xurxomf/xvelte/vite` — configure semantic icon resolution.
-- `@xurxomf/xvelte/icons` — default icon catalog and icon types.
+- `@xurxomf/xvelte/icons` — default semantic icon exports.
 - `@xurxomf/xvelte/localization` — localize xvelte with an optional provider.
 - `@xurxomf/xvelte/utils` — shared utilities, including `cn`.
 - `@xurxomf/xvelte/messages/en.json` — English source messages.

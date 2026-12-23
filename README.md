@@ -63,7 +63,16 @@ export { default as CloseIcon } from "@tabler/icons-svelte/icons/circle-x";
 export { default as SidebarToggleIcon } from "./custom-sidebar.svelte";
 ```
 
-An application may use Lucide or another library by installing it and exporting its components using the same semantic names. A replacement catalog can export every name itself. The icon catalog exports `IconName`, `IconProps`, `IconComponent` and `IconCatalog` types. Icon components must accept the relevant SVG attributes, including class and accessible names. Wrap incompatible components to adapt their props.
+An application may use Lucide or another library by installing it and exporting its components using the same semantic names. A replacement catalog can export every name itself. Icon components must accept the relevant SVG attributes, including class and accessible names. Wrap incompatible components to adapt their props.
+
+Generate a complete editable catalog from the installed package:
+
+```sh
+bunx --no-install xvelte generate-icons
+bunx --no-install xvelte generate-icons --output src/lib/icons.ts
+```
+
+The first command creates `icons.ts` in the current directory. Each semantic icon has an explicit Tabler re-export. Change the icon library or individual mapping as needed, and point `xvelte({ icons: ... })` at the generated file.
 
 When importing Tabler icons directly from application code, declare `@tabler/icons-svelte` as an application dependency as well. This keeps direct imports portable across package managers such as pnpm, which isolate transitive dependencies.
 
@@ -86,6 +95,15 @@ Create a manager once in the application root layout. The integrated preset is `
 Define the preset with `:root[data-theme="ocean"]` and `:root[data-theme="ocean"].dark` in application CSS. `ThemeManager` also supports selecting custom colors, per-mode palettes, JSON import/export and `reset({ mode, token })`. `themeTokens` lists editable tokens and localized metadata. See the [technical theme reference](skills/xvelte/references/styles/theme.md).
 
 ### Localization
+
+Generate the English message catalog from the installed package version:
+
+```sh
+bunx --no-install xvelte generate-locales
+bunx --no-install xvelte generate-locales --output messages/xvelte/en.json
+```
+
+The default filename is `xvelte-locales.json`. Use its message IDs and values as the basis for application translations. Both generators accept `--output <path>` and retain existing files unless `--force` is provided. They also work with `npx --no-install xvelte` and `pnpm exec xvelte`.
 
 English text works without additional configuration. Import `@xurxomf/xvelte/messages/en.json` as the source catalog for application translations. Preserve the `xvelte_` IDs and message parameters. Compile the application catalog with its own Paraglide integration, then pass message functions and the active locale to `LocalizationProvider`:
 

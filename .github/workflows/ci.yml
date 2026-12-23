@@ -59,34 +59,9 @@ jobs:
           XVELTE_CUSTOM_ICONS: lucide
       - run: ${{ matrix.manager }} run build:spa
         working-directory: fixtures/consumer
-      - run: ${{ matrix.manager }} run build:combined
-        working-directory: fixtures/consumer
-      - run: ${{ matrix.manager }} run build:tauri
-        working-directory: fixtures/consumer
       - run: ${{ matrix.manager }} run build:ssr-node
         working-directory: fixtures/consumer
       - run: ${{ matrix.manager }} run build:ssr-bun
         working-directory: fixtures/consumer
       - run: bun scripts/ssr-smoke.ts node
       - run: bun scripts/ssr-smoke.ts bun
-
-  native-windows:
-    needs: package
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: xvelte-package
-          path: build
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
-      - uses: dtolnay/rust-toolchain@stable
-      - run: bun install --force
-        working-directory: fixtures/consumer
-      - run: bun run build:tauri
-        working-directory: fixtures/consumer
-      - run: cargo check --locked --manifest-path fixtures/consumer/src-tauri/Cargo.toml
-      - run: cargo build --locked --manifest-path fixtures/consumer/src-tauri/Cargo.toml

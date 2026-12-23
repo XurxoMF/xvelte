@@ -5,5 +5,3 @@ build/
 *.tgz
 .env*
 *.log
-**/src-tauri/target/
-**/src-tauri/gen/

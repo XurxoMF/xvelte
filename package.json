@@ -7,7 +7,6 @@
 	"files": [
 		"dist",
 		"skills",
-		"native",
 		"bin",
 		"README.md",
 		"MIGRATION.md",
@@ -524,10 +523,6 @@
 			"svelte": "./dist/src/localization/index.js",
 			"default": "./dist/src/localization/index.js"
 		},
-		"./tauri": {
-			"types": "./dist/types/tauri/index.d.ts",
-			"default": "./dist/src/tauri/index.js"
-		},
 		"./styles": "./dist/src/styles/index.css",
 		"./styles/*": "./dist/src/styles/*",
 		"./messages/en.json": "./dist/src/localization/en.json",
@@ -542,8 +537,8 @@
 	"scripts": {
 		"build": "svelte-package",
 		"check": "svelte-check --config svelte.config.js --tsconfig tsconfig.json && tsc --project scripts/tsconfig.json",
-		"lint": "prettier --check src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin native eslint.config.js && eslint src bin scripts",
-		"format": "prettier --write src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin native eslint.config.js",
+		"lint": "prettier --check src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js && eslint src bin scripts",
+		"format": "prettier --write src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js",
 		"pack": "bun scripts/pack.ts",
 		"audit": "bun scripts/audit-package.ts",
 		"generate:messages": "bun scripts/generate-messages.ts",
@@ -587,17 +582,7 @@
 		"svelte": "^5.61.1",
 		"tailwindcss": "^4.3.5",
 		"vite": "^8.4.4",
-		"mode-watcher": "^1.1.0",
-		"@tauri-apps/api": "^2.13.0",
-		"@tauri-apps/plugin-fs": "~2"
-	},
-	"peerDependenciesMeta": {
-		"@tauri-apps/api": {
-			"optional": true
-		},
-		"@tauri-apps/plugin-fs": {
-			"optional": true
-		}
+		"mode-watcher": "^1.1.0"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -607,8 +592,6 @@
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
-		"@tauri-apps/api": "^2.13.0",
-		"@tauri-apps/plugin-fs": "~2",
 		"@types/bun": "^1.5.0",
 		"@types/node": "^24.19.5",
 		"eslint": "^10.17.0",

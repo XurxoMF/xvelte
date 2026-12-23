@@ -5,13 +5,10 @@
 	"scripts": {
 		"check": "svelte-kit sync && svelte-check --tsconfig tsconfig.json",
 		"dev": "vite dev",
-		"dev:tauri": "vite dev --mode tauri-only",
 		"build:ssr-node": "vite build --mode ssr-node",
 		"build:ssr-bun": "vite build --mode ssr-bun",
 		"build:ssg": "vite build --mode ssg",
-		"build:spa": "vite build --mode spa",
-		"build:combined": "vite build --mode combined-web && vite build --mode combined-tauri",
-		"build:tauri": "vite build --mode tauri-only"
+		"build:spa": "vite build --mode spa"
 	},
 	"dependencies": {
 		"@xurxomf/xvelte": "file:../../build/xvelte.tgz",

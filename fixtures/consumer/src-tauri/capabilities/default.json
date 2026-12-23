@@ -1,6 +1,0 @@
-{
-	"identifier": "default",
-	"description": "Fixture app filesystem access",
-	"windows": ["main"],
-	"permissions": ["core:default", "fs:default", "fs:allow-app-write-recursive"]
-}

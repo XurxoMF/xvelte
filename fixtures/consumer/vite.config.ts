@@ -7,15 +7,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { xvelte } from "@xurxomf/xvelte/vite";
 
 export default defineConfig(({ mode }) => {
-	const native = mode === "combined-tauri" || mode === "tauri-only";
-	const spa = native || mode === "spa" || mode === "combined-web";
-	const output = native ? "build/tauri" : mode === "combined-web" ? "build/web" : `build/${mode}`;
+	const spa = mode === "spa";
+	const output = `build/${mode}`;
 	const adapter =
 		mode === "ssr-node"
 			? nodeAdapter({ out: output })
 			: mode === "ssr-bun"
 				? bunAdapter({ out: output })
-				: staticAdapter({ pages: output, assets: output, fallback: spa ? (native ? "index.html" : "200.html") : undefined });
+				: staticAdapter({ pages: output, assets: output, fallback: spa ? "200.html" : undefined });
 	return {
 		plugins: [
 			xvelte({
@@ -27,7 +26,7 @@ export default defineConfig(({ mode }) => {
 							: undefined
 			}),
 			tailwindcss(),
-			sveltekit({ paths: { relative: native }, adapter })
+			sveltekit({ paths: { relative: false }, adapter })
 		],
 		server: { port: 5173, strictPort: true }
 	};

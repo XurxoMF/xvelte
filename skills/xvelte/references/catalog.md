@@ -116,11 +116,6 @@ Each entry points to a technical reference. The installed package's exports and 
 - [Shimmer](styles/shimmer.md)
 - [Theme](styles/theme.md)
 
-## Tauri
-
-- [File system](tauri/classes/file-system/file-system.md)
-- [IsTauri](tauri/hooks/is-tauri.md)
-
 ## Other entry points
 
 - `@xurxomf/xvelte/vite` — configure semantic icon resolution.

@@ -1,6 +1,6 @@
 # Xvelte
 
-Reusable Svelte 5 components, hooks, attachments, styles, themes and optional Tauri utilities. The 3.x distribution is a package with individually importable component namespaces. The previous 2.x source is available in the archived repository.
+Reusable Svelte 5 components, hooks, attachments, styles and themes. The 3.x distribution is a package with individually importable component namespaces. The previous 2.x source is available in the archived repository.
 
 ## Install
 
@@ -126,31 +126,13 @@ The provider accepts partial message functions. Missing functions fall back to E
 
 The same package works in SvelteKit applications with these configurations. The development repository includes a consumer fixture with a complete Vite example containing all modes.
 
-| Mode                | Root route options                 | Adapter and output                                                             |
-| ------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
-| Web SSR             | `ssr = true`, `prerender = false`  | `@sveltejs/adapter-node` or `@sveltejs/adapter-bun`                            |
-| Web SSG             | `ssr = true`, `prerender = true`   | `@sveltejs/adapter-static`                                                     |
-| Web SPA             | `ssr = false`, `prerender = false` | adapter-static, fallback `200.html`, root-relative assets                      |
-| Web SPA + Tauri SPA | both SPA builds                    | web `build/web/200.html`, native `build/tauri/index.html` with relative assets |
-| Tauri Only          | SPA                                | adapter-static, `build/tauri/index.html` with relative assets                  |
+| Mode    | Root route options                 | Adapter and output                                        |
+| ------- | ---------------------------------- | --------------------------------------------------------- |
+| Web SSR | `ssr = true`, `prerender = false`  | `@sveltejs/adapter-node` or `@sveltejs/adapter-bun`       |
+| Web SSG | `ssr = true`, `prerender = true`   | `@sveltejs/adapter-static`                                |
+| Web SPA | `ssr = false`, `prerender = false` | adapter-static, fallback `200.html`, root-relative assets |
 
-For SSR, use a production server and the adapter's start command. For SSG, prerender every route that must be served, and configure the static host to return a 404 for missing routes. For SPA, configure the static host to fall back to `200.html` for navigation and return 404 for missing assets. A Tauri app embeds the static frontend and uses its native runtime at production time.
-
-### Tauri
-
-Native frontend utilities are part of the same package and use optional peer dependencies:
-
-```sh
-bun add @tauri-apps/api @tauri-apps/plugin-fs
-npm install @tauri-apps/api @tauri-apps/plugin-fs
-pnpm add @tauri-apps/api @tauri-apps/plugin-fs
-```
-
-```ts
-import { File, Directory, IsTauri } from "@xurxomf/xvelte/tauri";
-```
-
-Install the necessary native plugins and register the provided Rust command explicitly. Follow [native/tauri/README.md](native/tauri/README.md). To add Tauri to an existing web SPA, add its native configuration and a second static build. Applications moving from SSR or SSG must migrate server-only functionality to a native command or an external backend before distributing an embedded SPA.
+For SSR, use a production server and the adapter's start command. For SSG, prerender every route that must be served, and configure the static host to return a 404 for missing routes. For SPA, configure the static host to fall back to `200.html` for navigation and return 404 for missing assets.
 
 ## Agent skill
 

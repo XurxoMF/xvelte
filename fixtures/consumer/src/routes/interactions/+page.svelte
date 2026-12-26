@@ -3,6 +3,7 @@
 	import * as Carousel from "@xurxomf/xvelte/components/carousel";
 	import * as Compare from "@xurxomf/xvelte/components/compare-slider";
 	import * as Dropdown from "@xurxomf/xvelte/components/dropdown-menu";
+	import * as IPv4 from "@xurxomf/xvelte/components/input-ipv4";
 	import * as MessageScroller from "@xurxomf/xvelte/components/message-scroller";
 	import * as PointPicker from "@xurxomf/xvelte/components/point-picker";
 	import * as Sortable from "@xurxomf/xvelte/components/sortable";
@@ -19,6 +20,7 @@
 	let rows = $state(Array.from({ length: 12 }, (_, index) => index + 10));
 	let committedPoint = $state("");
 	let comparison = $state(50);
+	let address = $state<string | null>("192.168.0.1");
 </script>
 
 <main class="mx-auto max-w-xl space-y-8 p-6">
@@ -106,5 +108,10 @@
 			<Compare.Item target="second">Updated</Compare.Item>
 			<Compare.Handle />
 		</Compare.Root>
+	</section>
+
+	<section id="ipv4-flow">
+		<IPv4.Root bind:value={address} aria-label="IPv4 address" class="w-64" />
+		<output>{address}</output>
 	</section>
 </main>

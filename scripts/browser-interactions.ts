@@ -113,6 +113,18 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	await drag(comparison, 30, 40);
 	assert.equal(await comparison.getAttribute("aria-valuenow"), "75");
 
+	const address = page.locator("#ipv4-flow");
+	const octets = address.getByRole("textbox");
+	const firstOctet = octets.first();
+	await firstOctet.selectText();
+	await page.keyboard.press("2");
+	assert.equal(await firstOctet.inputValue(), "2");
+	assert(await firstOctet.evaluate((segment) => segment === document.activeElement));
+	await page.keyboard.press("5");
+	await page.keyboard.press("5");
+	assert.equal(await address.locator("output").textContent(), "255.168.0.1");
+	assert(await octets.nth(1).evaluate((segment) => segment === document.activeElement));
+
 	const menuTrigger = page.getByRole("button", { name: "Browser actions" });
 	await menuTrigger.press("ArrowDown");
 	const menuItem = page.getByRole("menuitem", { name: "Open recent" });

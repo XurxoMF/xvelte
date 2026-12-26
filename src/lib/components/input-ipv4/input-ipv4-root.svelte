@@ -116,15 +116,17 @@
 			return;
 		}
 
-		const nextValue = target.value + event.key;
+		const selectionStart = target.selectionStart ?? target.value.length;
+		const selectionEnd = target.selectionEnd ?? selectionStart;
+		const nextValue = target.value.slice(0, selectionStart) + event.key + target.value.slice(selectionEnd);
 
 		if (nextValue.length > 3 || Number.parseInt(nextValue) > 255) {
 			event.preventDefault();
-			inputs[index + 1]?.focus();
+			if (selectionStart === target.value.length) inputs[index + 1]?.focus();
 			return;
 		}
 
-		if (nextValue.length === 3) after[index] = () => inputs[index + 1]?.focus();
+		if (target.value.length < 3 && nextValue.length === 3) after[index] = () => inputs[index + 1]?.focus();
 	}
 
 	$effect(() => {

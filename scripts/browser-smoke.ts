@@ -159,6 +159,7 @@ try {
 	);
 	console.log("Pointer drag, carousel navigation and transcript anchoring verified.");
 	console.log("Point picker and vertical comparison gestures verified.");
+	console.log("IPv4 octet replacement and keyboard focus verified.");
 	console.log("Walkthrough completion, focus restoration and desktop/mobile sidebar state verified.");
 } finally {
 	// Close Chromium and release the test port even if a check fails.

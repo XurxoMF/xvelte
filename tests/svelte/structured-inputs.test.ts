@@ -41,6 +41,41 @@ it("moves between IPv4 segments and prevents keys outside the octet range", asyn
 	expect((await press(third, "c", { ctrlKey: true })).defaultPrevented).toBe(false);
 });
 
+it("replaces a selected IPv4 octet and advances only after the new octet is complete", async () => {
+	const target = mountFixture(StructuredInputs);
+	const [first, second] = target.querySelectorAll<HTMLInputElement>('[data-slot="ipv4-input-segment"]');
+	await tick();
+	first.focus();
+	first.select();
+	expect((await press(first, "2")).defaultPrevented).toBe(false);
+	await edit(first, "2");
+	expect(document.activeElement).toBe(first);
+	expect(element(target, '[data-value="ipv4"]').textContent).toBe("2_168_0_1:true");
+
+	await edit(first, "25");
+	first.setSelectionRange(2, 2);
+	expect((await press(first, "5")).defaultPrevented).toBe(false);
+	await edit(first, "255");
+	expect(document.activeElement).toBe(second);
+	expect(new FormData(element<HTMLFormElement>(target, "form")).get("ipv4")).toBe("255_168_0_1");
+});
+
+it("validates partial replacements in an IPv4 octet without advancing the focus", async () => {
+	const target = mountFixture(StructuredInputs);
+	const first = element<HTMLInputElement>(target, '[data-slot="ipv4-input-segment"]');
+	await tick();
+	first.focus();
+	first.setSelectionRange(2, 3);
+	expect((await press(first, "7")).defaultPrevented).toBe(false);
+	await edit(first, "197");
+	expect(document.activeElement).toBe(first);
+
+	first.setSelectionRange(0, 1);
+	expect((await press(first, "9")).defaultPrevented).toBe(true);
+	expect(first.value).toBe("197");
+	expect(document.activeElement).toBe(first);
+});
+
 it("expands a pasted IPv6 address and updates validity when a hextet is cleared", async () => {
 	const target = mountFixture(StructuredInputs);
 	const inputs = [...target.querySelectorAll<HTMLInputElement>('[data-slot="ipv6-input-segment"]')];

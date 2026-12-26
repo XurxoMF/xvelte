@@ -103,6 +103,7 @@ The historical slot names remain stable even though the component folder is name
 
 - Give the root an accessible name with `aria-label` or `aria-labelledby`; the component does not render a label.
 - The first segment participates in normal tab order. Arrow keys, separators, completed octets, and Backspace move focus between segments.
+- Typing over a selection validates the resulting octet at the caret. Editing a digit in a complete octet keeps focus in that segment.
 - `aria-invalid` is set on the visible root from the bindable `valid` state.
 - Do not remove visible focus styles or replace the coordinated keyboard handlers when using `Root`.
 - Pair validation messages with the root through `aria-describedby` when they provide information not already visible.

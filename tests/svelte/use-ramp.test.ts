@@ -65,3 +65,20 @@ it("stops rescheduling when the continuation condition becomes false", () => {
 	expect(ramp.active).toBe(false);
 	expect(vi.getTimerCount()).toBe(0);
 });
+
+it("starts immediately with the faster interval when there is no ramp-up window", () => {
+	const times: number[] = [];
+	const ramp = useRamp({
+		increment: () => times.push(Date.now()),
+		canRamp: () => true,
+		startDelay: -10,
+		maxFrequency: 20,
+		minFrequency: 100,
+		rampUpTime: 0
+	});
+
+	ramp.start();
+	vi.advanceTimersByTime(40);
+	expect(times).toEqual([0, 20, 40]);
+	ramp.reset();
+});

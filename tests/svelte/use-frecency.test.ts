@@ -54,3 +54,11 @@ it("clears the persisted data so new instances no longer rank old entries", () =
 	expect(frecency.items).toEqual([]);
 	expect(new UseFrecency(key, {}, { syncTabs: false }).items).toEqual([]);
 });
+
+it.each([0, -1])("hides ranked results with a limit of %d while retaining the usage data", (maxItems) => {
+	const frecency = new UseFrecency(key, {}, { maxItems, syncTabs: false });
+	frecency.use("first");
+
+	expect(frecency.items).toEqual([]);
+	expect(new UseFrecency(key, {}, { syncTabs: false }).items).toEqual(["first"]);
+});

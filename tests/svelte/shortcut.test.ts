@@ -62,3 +62,22 @@ it("stops propagation when configured and removes every listener on detach", () 
 	window.dispatchEvent(new KeyboardEvent("keyup", { key: "k" }));
 	expect(action).toHaveBeenCalledTimes(2);
 });
+
+it("handles an exact Alt, Meta and Shift keypress and ignores unrelated events", () => {
+	const action = vi.fn();
+	const detach = shortcut({ key: "k", event: "keypress", alt: true, meta: true, shift: true, action })(window);
+	onTestFinished(() => detach?.());
+
+	const chord = { key: "K", altKey: true, metaKey: true, shiftKey: true };
+	window.dispatchEvent(new Event("keypress"));
+	window.dispatchEvent(new KeyboardEvent("keypress", { ...chord, key: "x" }));
+	window.dispatchEvent(new KeyboardEvent("keypress", { ...chord, altKey: false }));
+	window.dispatchEvent(new KeyboardEvent("keypress", { ...chord, metaKey: false }));
+	window.dispatchEvent(new KeyboardEvent("keypress", { ...chord, shiftKey: false }));
+	window.dispatchEvent(new KeyboardEvent("keydown", chord));
+	expect(action).not.toHaveBeenCalled();
+
+	const event = new KeyboardEvent("keypress", chord);
+	window.dispatchEvent(event);
+	expect(action).toHaveBeenCalledExactlyOnceWith(event);
+});

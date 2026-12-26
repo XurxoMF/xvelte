@@ -35,6 +35,15 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	assert.equal(await sortable.locator("output").textContent(), "b,c,a");
 	assert.deepEqual(await sortable.locator("[data-task]").allTextContents(), ["b", "c", "a"]);
 
+	const sortableZone = sortable.locator('[data-slot="sortable"][data-dragging="true"]');
+	await sortable.getByRole("button", { name: "Move task c" }).press("Space");
+	await sortableZone.waitFor();
+	await page.keyboard.press("ArrowDown");
+	await sortable.locator("output").filter({ hasText: "b,a,c" }).waitFor();
+	await page.keyboard.press("Space");
+	await sortableZone.waitFor({ state: "detached" });
+	assert.deepEqual(await sortable.locator("[data-task]").allTextContents(), ["b", "a", "c"]);
+
 	const widget = page.locator("#grid-flow");
 	await widget.locator('.grid-stack-item[gs-w="2"]').waitFor();
 	await drag(widget.getByRole("button", { name: "Move widget" }), 125, 0);
@@ -72,6 +81,15 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 		const anchor = container?.querySelector('[data-row="14"]');
 		return !!container && !!anchor && Math.abs(anchor.getBoundingClientRect().top - container.getBoundingClientRect().top - expected) < 2;
 	}, before);
+
+	const point = page.locator("#point-flow");
+	await drag(point.getByRole("application", { name: "Select coordinates" }), 42, -38);
+	await point.locator("output").filter({ hasText: "30,70" }).waitFor();
+	assert.equal(await point.locator('[data-slot="point-picker-value"]').textContent(), "30, 70");
+
+	const comparison = page.locator("#compare-flow").getByRole("slider");
+	await drag(comparison, 30, 40);
+	assert.equal(await comparison.getAttribute("aria-valuenow"), "75");
 
 	const menuTrigger = page.getByRole("button", { name: "Browser actions" });
 	await menuTrigger.press("ArrowDown");

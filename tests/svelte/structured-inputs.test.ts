@@ -1,5 +1,5 @@
 import { tick } from "svelte";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { edit, element, press, stubResizeObserver } from "./component-dom.js";
 import StructuredInputs from "./fixtures/StructuredInputs.svelte";
 import { mountFixture } from "./mount-fixture.js";
@@ -50,6 +50,35 @@ it("expands a pasted IPv6 address and updates validity when a hextet is cleared"
 	expect(new FormData(element<HTMLFormElement>(target, "form")).get("ipv6")).toBe("2001:db8:0:0:0:0:0:1");
 	await edit(inputs[7], "");
 	expect(element(target, '[data-value="ipv6"]').textContent).toBe("2001:db8:0:0:0:0:0::false");
+});
+
+it("advances after a full IPv6 hextet and returns to the previous one on Backspace from an empty segment", async () => {
+	const target = mountFixture(StructuredInputs);
+	const [first, second] = target.querySelectorAll<HTMLInputElement>('[data-slot="ipv6-input-segment"]');
+	await tick();
+	first.focus();
+	await edit(first, "abc");
+	first.setSelectionRange(3, 3);
+	expect((await press(first, "D")).defaultPrevented).toBe(false);
+	await edit(first, "abcD");
+	expect(document.activeElement).toBe(second);
+	expect(first.value).toBe("abcd");
+
+	await press(second, "Backspace");
+	await vi.waitFor(() => expect(document.activeElement).toBe(first));
+	expect((await press(first, "G")).defaultPrevented).toBe(true);
+});
+
+it("keeps a partially pasted address invalid until the missing octet is filled", async () => {
+	const target = mountFixture(StructuredInputs);
+	const [first, second] = target.querySelectorAll<HTMLInputElement>('[data-slot="ipv4-input-segment"]');
+	await paste(first, "10.999.2.3");
+	expect(second.value).toBe("");
+	expect(element(target, '[data-slot="ipv4-input"]').getAttribute("aria-invalid")).toBe("true");
+	await edit(second, "0");
+
+	expect(element(target, '[data-value="ipv4"]').textContent).toBe("10_0_2_3:true");
+	expect(new FormData(element<HTMLFormElement>(target, "form")).get("ipv4")).toBe("10_0_2_3");
 });
 
 it("commits an accepted OTP to its slots and form and reports completion", async () => {

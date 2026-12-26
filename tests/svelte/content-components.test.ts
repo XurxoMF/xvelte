@@ -36,12 +36,15 @@ it("resolves Markdown references and renders GFM tasks, aligned tables and repea
 	const markdown = element(target, "#markdown-references");
 	expect(element(markdown, 'a[href="/handbook"]').textContent).toBe("the handbook");
 	expect(element(markdown, 'img[src="/map.png"]').getAttribute("alt")).toBe("Map");
-	const references = [...markdown.querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-reference-link"]')];
-	const backReferences = [...markdown.querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-back-reference"]')];
+	const references = [
+		...element(markdown, 'p:has([data-slot="footnote-reference-link"])').querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-reference-link"]')
+	];
 	expect(references).toHaveLength(2);
 	expect(new Set(references.map((reference) => reference.id)).size).toBe(2);
-	expect(backReferences.map((reference) => reference.hash)).toEqual(references.map((reference) => `#${reference.id}`));
 	for (const reference of references) expect(element(markdown, reference.hash).textContent).toContain("Shared note.");
+	const sharedNote = element(markdown, references[0].hash);
+	const backReferences = [...sharedNote.querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-back-reference"]')];
+	expect(backReferences.map((reference) => reference.hash)).toEqual(references.map((reference) => `#${reference.id}`));
 
 	const prepared = element<HTMLButtonElement>(markdown, '[role="checkbox"][aria-label="Prepared"]');
 	const reviewed = element<HTMLButtonElement>(markdown, '[role="checkbox"][aria-label="Reviewed"]');
@@ -51,6 +54,38 @@ it("resolves Markdown references and renders GFM tasks, aligned tables and repea
 	const total = element(markdown, "tbody td:last-child");
 	expect(total.textContent?.trim()).toBe("3");
 	expect(total.style.textAlign).toBe("right");
+});
+
+it("numbers nested footnotes after the main references and isolates fragment IDs between renderers", () => {
+	const target = mountFixture(ContentComponents);
+	const markdown = element(target, "#markdown-references");
+	const trusted = element(target, "#markdown-trusted");
+	const notesIn = (section: HTMLElement) => [...section.querySelectorAll<HTMLElement>('[data-slot="footnote-item"]')];
+	const notes = notesIn(markdown);
+	expect(notes).toHaveLength(3);
+	expect(notes.map((note) => element(note, '[data-slot="markdown-footnote-content"]').textContent?.trim())).toEqual([
+		expect.stringContaining("Shared note."),
+		"Direct note text.",
+		"Nested note."
+	]);
+	const nested = element<HTMLAnchorElement>(notes[0], '[data-slot="footnote-reference-link"]');
+	expect(nested.hash).toBe(`#${notes[2].id}`);
+	expect(element<HTMLAnchorElement>(notes[2], '[data-slot="footnote-back-reference"]').hash).toBe(`#${nested.id}`);
+	expect(markdown.textContent).not.toContain("Unused note text.");
+	expect(new Set([...notes, ...notesIn(trusted)].map(({ id }) => id)).size).toBe(6);
+});
+
+it("keeps contact links, renders fallback text for unsupported image URLs and hides code copying on request", () => {
+	const target = mountFixture(ContentComponents);
+	const markdown = element(target, "#markdown-code");
+	expect(element(markdown, "del").textContent?.trim()).toBe("Previous command");
+	expect(element(markdown, 'a[href="tel:+34612345678"]').textContent?.trim()).toBe("Call");
+	expect(element(markdown, 'a[href="mailto:hello@example.test"]').textContent?.trim()).toBe("write");
+	expect(markdown.querySelector("img")).toBeNull();
+	expect(markdown.textContent).toContain("Unavailable map");
+	expect(markdown.querySelector('[data-slot="code-block-copy-button"]')).toBeNull();
+	const lines = [...markdown.querySelectorAll('[data-slot="code-block-line-content"]')].map((line) => line.textContent?.trim());
+	expect(lines).toEqual(["first line", "", "last line"]);
 });
 
 it("preserves custom HTML attributes only in trusted mode", () => {

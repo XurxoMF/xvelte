@@ -158,6 +158,7 @@ try {
 		"SSR response, hydration, custom icons, localized fallback, theme and font CSS overrides, palette import, persistence/reset, dialog and modular color picker verified."
 	);
 	console.log("Pointer drag, carousel navigation and transcript anchoring verified.");
+	console.log("Point picker and vertical comparison gestures verified.");
 	console.log("Walkthrough completion, focus restoration and desktop/mobile sidebar state verified.");
 } finally {
 	// Close Chromium and release the test port even if a check fails.

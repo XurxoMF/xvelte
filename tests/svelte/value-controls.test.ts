@@ -86,6 +86,37 @@ it("detects the country of an international number and responds to a bound count
 	expect(element(phone, "output").textContent).toBe("+34612345678:true");
 });
 
+it("revalidates empty or disallowed phone numbers and exposes the normalized URI after a valid edit", async () => {
+	const target = mountFixture(ValueControls);
+	const phone = element(target, "#phone");
+	const input = element<HTMLInputElement>(phone, "#phone-input");
+	await tick();
+	expect(element(phone, "output").textContent).toBe(":true");
+	await click(phone, "#require-phone");
+	expect(input.required).toBe(true);
+	expect(input.getAttribute("aria-invalid")).toBe("true");
+
+	await edit(input, "+1 202 555 0123");
+	expect(element(phone, "[data-phone-error]").textContent).toBe("COUNTRY_NOT_ALLOWED");
+	expect(element(phone, "[data-country]").textContent).toBe("ES");
+	expect(element(phone, "output").textContent).toBe("+12025550123:false");
+
+	await edit(input, "612345678");
+	input.dispatchEvent(new FocusEvent("blur"));
+	await tick();
+	expect(input.value).toBe("612 34 56 78");
+	expect(input.getAttribute("aria-invalid")).toBe("false");
+	expect(element(phone, "[data-phone-uri]").textContent).toBe("tel:+34612345678");
+});
+
+it("disables the phone input and its country selector together", async () => {
+	const target = mountFixture(ValueControls);
+	const phone = element(target, "#phone");
+	await click(phone, "#disable-phone");
+	expect(element<HTMLInputElement>(phone, "#phone-input").disabled).toBe(true);
+	expect(element<HTMLButtonElement>(phone, "#phone-country").disabled).toBe(true);
+});
+
 it("moves the knob and point picker by their configured steps and clamps keyboard boundaries", async () => {
 	const target = mountFixture(ValueControls);
 	const knob = element(target, '#knob [role="slider"]');

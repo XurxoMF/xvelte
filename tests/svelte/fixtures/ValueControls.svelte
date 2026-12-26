@@ -19,6 +19,9 @@
 	let strip = $state<DateValue>();
 	let phone = $state("");
 	let country = $state<InputPhone.RootProps["country"]>("ES");
+	let phoneDetails = $state<InputPhone.InputPhoneDetails | null>(null);
+	let phoneRequired = $state(false);
+	let phoneDisabled = $state(false);
 	let validPhone = $state(false);
 	let knob = $state(20);
 	let point = $state({ x: 4, y: 6 });
@@ -52,13 +55,25 @@
 	<output>{strip?.toString()}</output>
 </section>
 <section id="phone">
-	<InputPhone.Root bind:country allowedCountries={["ES", "GB"]} bind:value={phone} bind:valid={validPhone}>
-		<InputPhone.CountrySelector />
+	<InputPhone.Root
+		bind:country
+		allowedCountries={["ES", "GB"]}
+		bind:value={phone}
+		bind:valid={validPhone}
+		bind:details={phoneDetails}
+		required={phoneRequired}
+		disabled={phoneDisabled}
+	>
+		<InputPhone.CountrySelector id="phone-country" />
 		<InputPhone.Input id="phone-input" aria-label="Phone number" />
 	</InputPhone.Root>
 	<output>{phone}:{validPhone}</output>
 	<span data-country>{country}</span>
+	<span data-phone-error>{phoneDetails?.error}</span>
+	<span data-phone-uri>{phoneDetails?.uri}</span>
 	<button id="use-spain" type="button" onclick={() => (country = "ES")}>Select Spain</button>
+	<button id="require-phone" type="button" onclick={() => (phoneRequired = true)}>Require phone</button>
+	<button id="disable-phone" type="button" onclick={() => (phoneDisabled = true)}>Disable phone</button>
 </section>
 <section id="knob">
 	<Knob.Root bind:value={knob} min={10} max={40} step={5} label="Volume" />

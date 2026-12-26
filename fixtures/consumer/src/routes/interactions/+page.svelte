@@ -1,8 +1,10 @@
 <script lang="ts">
 	import * as Canvas from "@xurxomf/xvelte/components/canvas";
 	import * as Carousel from "@xurxomf/xvelte/components/carousel";
+	import * as Compare from "@xurxomf/xvelte/components/compare-slider";
 	import * as Dropdown from "@xurxomf/xvelte/components/dropdown-menu";
 	import * as MessageScroller from "@xurxomf/xvelte/components/message-scroller";
+	import * as PointPicker from "@xurxomf/xvelte/components/point-picker";
 	import * as Sortable from "@xurxomf/xvelte/components/sortable";
 	import * as WidgetGrid from "@xurxomf/xvelte/components/widget-grid";
 
@@ -13,6 +15,8 @@
 	let x = $state(10);
 	let y = $state(10);
 	let rows = $state(Array.from({ length: 12 }, (_, index) => index + 10));
+	let committedPoint = $state("");
+	let comparison = $state(50);
 </script>
 
 <main class="mx-auto max-w-xl space-y-8 p-6">
@@ -76,5 +80,26 @@
 				</MessageScroller.Root>
 			</MessageScroller.Provider>
 		</div>
+	</section>
+
+	<section id="point-flow">
+		<PointPicker.Root
+			label="Select coordinates"
+			origin="bottom-right"
+			stepX={10}
+			stepY={10}
+			class="w-[200px] border"
+			showValue
+			onValueCommit={({ x, y }) => (committedPoint = `${x},${y}`)}
+		/>
+		<output>{committedPoint}</output>
+	</section>
+
+	<section id="compare-flow">
+		<Compare.Root orientation="vertical" bind:value={comparison} class="h-[160px] w-[200px]">
+			<Compare.Item target="first">Original</Compare.Item>
+			<Compare.Item target="second">Updated</Compare.Item>
+			<Compare.Handle />
+		</Compare.Root>
 	</section>
 </main>

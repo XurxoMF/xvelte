@@ -53,6 +53,8 @@
 			"",
 			"First note[^shared], second note[^shared].",
 			"",
+			"Direct note[^direct].",
+			"",
 			"- [x] Prepared",
 			"- [ ] Reviewed",
 			"",
@@ -62,9 +64,29 @@
 			"",
 			"[guide]: /handbook",
 			"[map]: /map.png",
-			"[^shared]: Shared note.",
+			"[^shared]: Shared note. It references another note[^nested].",
+			"[^nested]: Nested note.",
+			"[^direct]: Direct note text.",
+			"[^unused]: Unused note text.",
 			"",
 			'<div data-example="enabled">Example markup</div>'
+		].join("\n")
+	);
+	const codeAst = parseMarkdown(
+		[
+			"# Command example",
+			"",
+			"~~Previous command~~",
+			"",
+			"[Call](tel:+34612345678) or [write](mailto:hello@example.test).",
+			"",
+			"![Unavailable map](file:///map.png)",
+			"",
+			"```text",
+			"first line",
+			"",
+			"last line",
+			"```"
 		].join("\n")
 	);
 	let calls = $state(0);
@@ -167,3 +189,4 @@
 
 <section id="markdown-references"><Markdown.Root ast={referenceAst} /></section>
 <section id="markdown-trusted"><Markdown.Root ast={referenceAst} html="trusted" leadingIntroduction={false} /></section>
+<section id="markdown-code"><Markdown.Root ast={codeAst} showCopyButton={false} /></section>

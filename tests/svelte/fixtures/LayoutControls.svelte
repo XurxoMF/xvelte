@@ -27,6 +27,8 @@
 	};
 	let nodeX = $state(10);
 	let nodeY = $state(20);
+	let canvasX = $state(0);
+	let canvasY = $state(0);
 	let zoom = $state(1);
 	let widgetMove = $state("");
 	let widgetResize = $state("");
@@ -37,7 +39,7 @@
 </script>
 
 <section id="canvas-test">
-	<Canvas.Root bind:zoom snap={5} minZoom={0.5} maxZoom={1.2}>
+	<Canvas.Root bind:x={canvasX} bind:y={canvasY} bind:zoom snap={5} minZoom={0.5} maxZoom={1.2}>
 		<Canvas.Node id="start" data-test-node="start" bind:x={nodeX} bind:y={nodeY} width={30} height={40}>Start</Canvas.Node>
 		<Canvas.Node id="end" x={100} y={100} width={30} height={40}>End</Canvas.Node>
 		<Canvas.Edge fromNode="start" toNode="end" type="straight" arrow />
@@ -45,6 +47,7 @@
 		<Canvas.Minimap />
 	</Canvas.Root>
 	<output>{nodeX},{nodeY}:{zoom}</output>
+	<span data-canvas-offset>{canvasX},{canvasY}</span>
 </section>
 
 <section id="carousel-test">

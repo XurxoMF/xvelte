@@ -4,6 +4,8 @@
 	import * as MessageScroller from "../../../src/lib/components/message-scroller/index.js";
 	import * as ScrollArea from "../../../src/lib/components/scroll-area/index.js";
 	import * as Video from "../../../src/lib/components/video-player/index.js";
+
+	let autoplay = $state(false);
 </script>
 
 <Audio.Root src="/fixture.mp3">
@@ -14,6 +16,10 @@
 </Audio.Root>
 
 <Video.Root src="/fixture.mp4" captions="/fixture.vtt" poster="/fixture.png" loop />
+<button id="autoplay-video" type="button" onclick={() => (autoplay = true)}>Load autoplaying video</button>
+{#if autoplay}
+	<section id="autoplay-player"><Video.Root src="/autoplay.mp4" captions="/fixture.vtt" {autoplay} /></section>
+{/if}
 
 <HorizontalScroll.Root id="horizontal" sensitivity={2} damping={1}><span>Horizontal content</span></HorizontalScroll.Root>
 

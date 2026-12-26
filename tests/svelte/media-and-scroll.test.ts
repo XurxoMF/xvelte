@@ -1,6 +1,6 @@
 import { tick } from "svelte";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import { click, edit, element, stubResizeObserver } from "./component-dom.js";
+import { click, edit, element, press, stubResizeObserver } from "./component-dom.js";
 import MediaAndScroll from "./fixtures/MediaAndScroll.svelte";
 import { mountFixture } from "./mount-fixture.js";
 
@@ -52,6 +52,62 @@ it("renders native video source and captions and seeks through the timeline cont
 	expect(player.textContent).toContain("1:05 / 2:05");
 	await click(player, 'button[aria-pressed="false"]');
 	expect(video.muted).toBe(true);
+});
+
+it("seeks native audio and restores the last audible level after keyboard muting", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const audio = element<HTMLAudioElement>(target, "audio");
+	const volume = element(target, "#audio-volume");
+	Object.defineProperty(audio, "duration", { value: 100 });
+	audio.dispatchEvent(new Event("durationchange"));
+	await tick();
+
+	await edit(element<HTMLInputElement>(target, '[data-slot="audio-player-slider"] input'), "25.5");
+	expect(audio.currentTime).toBe(25.5);
+	await press(volume, "ArrowDown");
+	expect(audio.volume).toBeCloseTo(0.99);
+	await click(target, "#audio-volume");
+	expect(audio.muted).toBe(true);
+	await click(target, "#audio-volume");
+	expect(audio.muted).toBe(false);
+	expect(audio.volume).toBeCloseTo(0.99);
+});
+
+it("retries rejected autoplay with the native video muted", async () => {
+	const mutedAtAttempt: boolean[] = [];
+	const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+		mutedAtAttempt.push(this.muted);
+		return mutedAtAttempt.length === 1 ? Promise.reject(new DOMException("Autoplay denied", "NotAllowedError")) : Promise.resolve();
+	});
+	onTestFinished(() => {
+		play.mockRestore();
+	});
+	const target = mountFixture(MediaAndScroll);
+	await click(target, "#autoplay-video");
+	await vi.waitFor(() => expect(mutedAtAttempt).toEqual([false, true]));
+	const player = element(target, "#autoplay-player");
+	expect(element<HTMLVideoElement>(player, "video").muted).toBe(true);
+	expect(element(player, "button[aria-pressed]").getAttribute("aria-pressed")).toBe("true");
+});
+
+it("changes video volume by keyboard and restores the last volume when unmuted", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const player = element(target, '[data-slot="video-player"]');
+	const video = element<HTMLVideoElement>(player, "video");
+	const mute = element(player, "button[aria-pressed]");
+
+	expect((await press(mute, "ArrowDown")).defaultPrevented).toBe(true);
+	expect(video.volume).toBeCloseTo(0.99);
+	expect((await press(mute, "Tab")).defaultPrevented).toBe(false);
+	mute.click();
+	await tick();
+	expect(video.muted).toBe(true);
+	mute.click();
+	await tick();
+	expect(video.muted).toBe(false);
+	expect(video.volume).toBeCloseTo(0.99);
 });
 
 it("maps wheel movement to horizontal scroll and clamps it to the overflow range", async () => {

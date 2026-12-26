@@ -56,6 +56,35 @@ it("computes canvas geometry from supplied nodes and supports a straight edge", 
 	expect(edgePath({ x: 0, y: 0 }, { x: 10, y: 20 }, "straight")).toBe("M0 0 L10 20");
 });
 
+it("routes curves and stepped canvas edges to both endpoints", () => {
+	const from = { x: 64, y: 40 };
+	const to = { x: 4, y: 10 };
+	expect(edgePath(from, to)).toBe("M64 40 C104 40, -36 10, 4 10");
+	expect(edgePath(from, to, "smoothstep")).toBe("M64 40 L46 40 Q34 40 34 28 L34 22 Q34 10 22 10 L4 10");
+	expect(edgePath(from, { x: 4, y: 40 }, "smoothstep")).toBe("M64 40 L4 40");
+});
+
+it("keeps the cursor point stable while zooming and restores the viewport on reset", async () => {
+	const target = mountFixture(LayoutControls);
+	const canvas = element(target, "#canvas-test");
+	const viewport = element(canvas, '[data-slot="canvas"]');
+	vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 50, 300, 240));
+	const offset = element(canvas, "[data-canvas-offset]");
+	await tick();
+
+	const wheel = new WheelEvent("wheel", { clientX: 180, clientY: 110, deltaY: -1000, bubbles: true, cancelable: true });
+	viewport.dispatchEvent(wheel);
+	await tick();
+	expect(wheel.defaultPrevented).toBe(true);
+	expect(element(canvas, "output").textContent).toBe("10,20:1.2");
+	expect(offset.textContent?.split(",").map(Number)).toEqual([-16, -12]);
+	expect(element<HTMLButtonElement>(canvas, 'button[aria-label="Zoom in"]').disabled).toBe(true);
+
+	await click(canvas, 'button[aria-label="Reset view"]');
+	expect(element(canvas, "output").textContent).toBe("10,20:1");
+	expect(offset.textContent).toBe("0,0");
+});
+
 it("emits separate light and dark chart variables and updates them with the series config", async () => {
 	const target = mountFixture(LayoutControls);
 	const chart = element(target, '[data-chart="chart-results"]');

@@ -1,0 +1,14 @@
+@import "@fontsource-variable/inter";
+@import "tailwindcss" source(none);
+@import "../../../../src/lib/styles/index.css";
+
+@source "../";
+
+:root[data-theme="ocean"] {
+	--primary: oklch(0.6 0.15 180);
+	--ring: var(--primary);
+}
+
+:root[data-theme="ocean"].dark {
+	--primary: oklch(0.73 0.13 180);
+}

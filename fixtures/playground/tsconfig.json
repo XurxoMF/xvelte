@@ -1,0 +1,9 @@
+{
+	"extends": "$app/tsconfig",
+	"compilerOptions": {
+		"strict": true,
+		"skipLibCheck": true,
+		"paths": { "$xvelte/*": ["../../src/lib/*"] }
+	},
+	"include": ["src", "vite.config.ts", "../../src/lib/virtual-icons.d.ts"]
+}

@@ -79,6 +79,20 @@ it("reports the initial pane layout and updates it with keyboard resizing", asyn
 	expect(element(panes, "output").textContent).toBe("45,55");
 });
 
+it("exposes the PaneGroup ID and layout API through bind:this", async () => {
+	const target = mountFixture(LayoutControls);
+	const panes = element(target, "#panes-test");
+	const snapshot = element(panes, "[data-pane-snapshot]");
+	await vi.waitFor(() => expect(element(panes, "output").textContent).toBe("40,60"));
+
+	await click(panes, "#read-pane-layout");
+	expect(snapshot.textContent).toBe("test-panes:40,60");
+	await click(panes, "#set-pane-layout");
+	await click(panes, "#read-pane-layout");
+	expect(snapshot.textContent).toBe("test-panes:65,35");
+	expect([...panes.querySelectorAll<HTMLElement>('[data-slot="resizable-pane"]')].map((pane) => Number(pane.style.flexGrow))).toEqual([65, 35]);
+});
+
 it("restores saved sortable IDs and publishes provisional and committed drag orders", async () => {
 	const target = mountFixture(LayoutControls);
 	const sortable = element(target, "#sortable-test");

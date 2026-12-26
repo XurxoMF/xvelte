@@ -15,6 +15,8 @@
 	const ordered = $derived(Sortable.orderItems(tasks, order, (task) => task.id));
 	let api = $state<Carousel.CarouselAPI>();
 	let layout = $state<number[]>([]);
+	let paneGroup = $state<Resizable.PaneGroupProps["this"]>();
+	let paneSnapshot = $state("");
 	let nodeX = $state(10);
 	let nodeY = $state(20);
 	let zoom = $state(1);
@@ -55,6 +57,8 @@
 
 <section id="panes-test">
 	<Resizable.PaneGroup
+		id="test-panes"
+		bind:this={paneGroup}
 		direction="horizontal"
 		keyboardResizeBy={5}
 		onLayoutChange={(sizes) => {
@@ -66,6 +70,17 @@
 		<Resizable.Pane defaultSize={60} minSize={20}>Right pane</Resizable.Pane>
 	</Resizable.PaneGroup>
 	<output>{layout.join(",")}</output>
+	<button id="set-pane-layout" type="button" onclick={() => paneGroup?.setLayout([65, 35])}>Set layout</button>
+	<button
+		id="read-pane-layout"
+		type="button"
+		onclick={() => {
+			if (paneGroup) paneSnapshot = `${paneGroup.getId()}:${paneGroup.getLayout().join(",")}`;
+		}}
+	>
+		Read layout
+	</button>
+	<span data-pane-snapshot>{paneSnapshot}</span>
 </section>
 
 <section id="sortable-test">

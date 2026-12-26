@@ -51,7 +51,7 @@
 {/snippet}
 
 {#snippet YearSelect()}
-	<YearSelect {years} {yearFormat} value={month.year} />
+	<Calendar.YearSelect {years} {yearFormat} value={month.year} />
 {/snippet}
 
 {#if captionLayout === "dropdown"}

@@ -133,6 +133,40 @@ it("moves the knob and point picker by their configured steps and clamps keyboar
 	expect(element(target, "#point output").textContent).toBe("10,10");
 });
 
+it("removes the mouse listeners when a knob unmounts mid-drag", async () => {
+	const target = mountFixture(ValueControls);
+	const section = element(target, "#knob");
+	const knob = element(section, '[role="slider"]');
+	const changes = element(section, "[data-knob-changes]");
+	await tick();
+	const add = vi.spyOn(window, "addEventListener");
+	const remove = vi.spyOn(window, "removeEventListener");
+	onTestFinished(() => {
+		window.dispatchEvent(new MouseEvent("mouseup"));
+		add.mockRestore();
+		remove.mockRestore();
+	});
+
+	knob.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientY: 100 }));
+	window.dispatchEvent(new MouseEvent("mousemove", { clientY: 80 }));
+	await tick();
+	expect(element(section, "output").textContent).toBe("25");
+	expect(changes.textContent).toBe("1");
+	const mouseMove = add.mock.calls.find(([type]) => type === "mousemove")?.[1];
+	const mouseUp = add.mock.calls.find(([type]) => type === "mouseup")?.[1];
+	expect(mouseMove).toBeTypeOf("function");
+	expect(mouseUp).toBeTypeOf("function");
+
+	await click(section, "#remove-knob");
+	expect(knob.isConnected).toBe(false);
+	window.dispatchEvent(new MouseEvent("mousemove", { clientY: 40 }));
+	await tick();
+	expect(element(section, "output").textContent).toBe("25");
+	expect(changes.textContent).toBe("1");
+	expect(remove).toHaveBeenCalledWith("mousemove", mouseMove);
+	expect(remove).toHaveBeenCalledWith("mouseup", mouseUp);
+});
+
 it("updates the comparison boundary and rating from the keyboard", async () => {
 	const target = mountFixture(ValueControls);
 	const compare = element(target, '#compare [role="slider"]');

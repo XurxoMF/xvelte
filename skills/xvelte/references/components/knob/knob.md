@@ -156,6 +156,8 @@ Externally assigned values are not rewritten. The arc and rotation clamp their v
 
 Dragging changes half of the complete range for each vertical distance equal to `size`. A full-range change therefore takes approximately twice the configured size in vertical pixels. The callback may run repeatedly with the same snapped value during a drag.
 
+A mouse drag ends on release or when the component unmounts. Unmounting removes the window listeners immediately, so later mouse movement cannot change the value or call `onValueChange`.
+
 Each enabled vertical wheel event changes exactly one `step`, regardless of its `deltaY` magnitude or `deltaMode`: a negative delta increases and a positive delta decreases. The component prevents the handled event's default behavior even at `min` or `max`, so the page does not begin scrolling while the pointer remains over an enabled Knob. Purely horizontal wheel events and every wheel event over a disabled Knob remain native browser behavior.
 
 ---

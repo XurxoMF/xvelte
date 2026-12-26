@@ -24,6 +24,8 @@
 	let phoneDisabled = $state(false);
 	let validPhone = $state(false);
 	let knob = $state(20);
+	let showKnob = $state(true);
+	let knobChanges = $state(0);
 	let point = $state({ x: 4, y: 6 });
 	let compare = $state(50);
 	let rating = $state(2);
@@ -76,8 +78,12 @@
 	<button id="disable-phone" type="button" onclick={() => (phoneDisabled = true)}>Disable phone</button>
 </section>
 <section id="knob">
-	<Knob.Root bind:value={knob} min={10} max={40} step={5} label="Volume" />
+	{#if showKnob}
+		<Knob.Root bind:value={knob} min={10} max={40} step={5} label="Volume" onValueChange={() => knobChanges++} />
+	{/if}
 	<output>{knob}</output>
+	<span data-knob-changes>{knobChanges}</span>
+	<button id="remove-knob" type="button" onclick={() => (showKnob = false)}>Remove knob</button>
 </section>
 <section id="point">
 	<PointPicker.Root bind:value={point} minX={0} maxX={10} minY={0} maxY={10} stepX={2} stepY={2} showValue label="Coordinates" />

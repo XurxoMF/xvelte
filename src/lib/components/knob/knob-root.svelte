@@ -28,6 +28,8 @@
 </script>
 
 <script lang="ts">
+	import { onDestroy } from "svelte";
+
 	import { cn } from "../../utils.js";
 	import { getLocalization } from "../../localization/context.js";
 
@@ -80,9 +82,12 @@
 	/** Ends dragging and removes window-level mouse listeners. */
 	function stopDragging() {
 		isDragging = false;
+		if (typeof window === "undefined") return;
 		window.removeEventListener("mousemove", handleMouseMove);
 		window.removeEventListener("mouseup", stopDragging);
 	}
+
+	onDestroy(stopDragging);
 
 	/** @param clientY - Initial vertical coordinate used as the drag origin. */
 	function startDragging(clientY: number) {
@@ -136,6 +141,7 @@
 		class={cn("relative flex items-center justify-center rounded-full", disabled ? "cursor-not-allowed touch-auto" : "cursor-ns-resize touch-none")}
 		style="width: {size}px; height: {size}px;"
 		onmousedown={(event) => {
+			if (disabled) return;
 			startDragging(event.clientY);
 			window.addEventListener("mousemove", handleMouseMove);
 			window.addEventListener("mouseup", stopDragging);

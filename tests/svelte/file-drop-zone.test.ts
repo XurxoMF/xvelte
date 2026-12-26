@@ -14,6 +14,33 @@ async function transfer(target: EventTarget, name: string, files: File[] = [], t
 	return event;
 }
 
+it("clears the native file input after an asynchronous upload so the same file can be selected again", async () => {
+	const target = mountFixture(FileDropZoneHarness);
+	const input = element<HTMLInputElement>(target, "#test-files");
+	await tick();
+	const file = new File(["note"], "note.txt", { type: "text/plain" });
+	Object.defineProperty(input, "files", { value: [file] });
+	const setValue = vi.spyOn(input, "value", "set");
+
+	const event = new Event("change", { bubbles: true });
+	input.dispatchEvent(event);
+	await tick();
+	expect(event.currentTarget).toBeNull();
+	expect(input.disabled).toBe(true);
+	expect(element(target, "output").textContent).toBe("note.txt");
+	expect(setValue).not.toHaveBeenCalled();
+
+	await click(target, "#finish-upload");
+	await vi.waitFor(() => expect(setValue).toHaveBeenCalledExactlyOnceWith(""));
+	expect(input.disabled).toBe(false);
+
+	input.dispatchEvent(new Event("change", { bubbles: true }));
+	await tick();
+	expect(element(target, "output").textContent).toBe("note.txt,note.txt");
+	await click(target, "#finish-upload");
+	await vi.waitFor(() => expect(setValue).toHaveBeenCalledTimes(2));
+});
+
 it("keeps the overlay open through nested file drags and resets it when a drag ends", async () => {
 	const target = mountFixture(FileDropZoneHarness);
 	const overlay = () => target.querySelector('[data-slot="file-drop-zone-drag-overlay"]');

@@ -55,13 +55,15 @@ export class FileDropZoneContext {
 	onchange = async (event: Event & { currentTarget: EventTarget & HTMLInputElement }) => {
 		if (this.options.disabled) return;
 
-		const files = event.currentTarget.files;
+		// currentTarget is only available while the native change event is being dispatched.
+		const input = event.currentTarget;
+		const files = input.files;
 		if (!files) return;
 
 		await this.upload(Array.from(files));
 
-		// Reset the input so selecting the same rejected file emits another change event.
-		event.currentTarget.value = "";
+		// Reset the input so selecting the same file emits another change event.
+		input.value = "";
 	};
 
 	/**

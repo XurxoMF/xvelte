@@ -147,6 +147,51 @@ it("updates the comparison boundary and rating from the keyboard", async () => {
 	expect(element(target, "#rating output").textContent).toBe("3");
 });
 
+it.each(["pointercancel", "lostpointercapture"])("ends the comparison drag on %s and accepts the next gesture", async (endEvent) => {
+	const target = mountFixture(ValueControls);
+	await tick();
+	const compare = element(target, '#compare [role="slider"]');
+	const item = element(compare, '[data-slot="compare-slider-item"]');
+	const captured = new Set<number>();
+	const release = vi.fn((id: number) => {
+		captured.delete(id);
+	});
+
+	vi.spyOn(compare, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 100, 100));
+	// jsdom can dispatch pointer events but does not implement pointer capture.
+	Object.defineProperties(compare, {
+		setPointerCapture: { value: (id: number) => captured.add(id) },
+		hasPointerCapture: { value: (id: number) => captured.has(id) },
+		releasePointerCapture: { value: release }
+	});
+
+	const send = async (type: string, pointerId: number, clientX: number, source = compare) => {
+		source.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", pointerId, clientX }));
+		await tick();
+	};
+	const value = () => element(target, "#compare output").textContent;
+
+	await send("pointerdown", 1, 25, item);
+	await send("pointermove", 1, 40);
+	expect(value()).toBe("40");
+	await send("pointerdown", 2, 95);
+	await send("pointermove", 2, 95);
+	expect(value()).toBe("40");
+
+	if (endEvent === "lostpointercapture") captured.delete(1);
+	await send(endEvent, 1, 90);
+	await send("pointermove", 1, 90);
+	expect(value()).toBe("40");
+	expect(captured.size).toBe(0);
+	expect(release).toHaveBeenCalledTimes(endEvent === "pointercancel" ? 1 : 0);
+
+	await send("pointerdown", 2, 70);
+	await send("pointerup", 2, 70);
+	await send("pointermove", 2, 20);
+	expect(value()).toBe("70");
+	expect(captured.size).toBe(0);
+});
+
 it("cancels a released hold and fires once when the full hold duration elapses", async () => {
 	vi.useFakeTimers();
 	onTestFinished(() => {

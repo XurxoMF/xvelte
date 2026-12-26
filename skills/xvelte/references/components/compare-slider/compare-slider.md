@@ -151,9 +151,8 @@ Pointer behavior:
 
 - Only the primary mouse button starts a mouse drag; touch and pen pointer types are accepted.
 - Pressing anywhere within Root immediately updates `value` and captures that pointer.
-- Captured movement updates the position along the configured axis and clamps it to the Root bounds.
-- Pointer release ends dragging and releases capture.
-- The current implementation does not handle `pointercancel` or `lostpointercapture` explicitly.
+- Movement from the captured pointer updates the position along the configured axis and clamps it to the Root bounds.
+- Pointer release, cancellation, or capture loss ends the drag at its last value. The next pointer press can start a new drag.
 
 Keyboard behavior:
 
@@ -225,7 +224,6 @@ The current public API has important limitations:
 - Root does not expose `aria-valuetext`, so assistive technology receives only the numeric percentage.
 - Arrow Up decreases and Arrow Down increases, which is opposite the usual vertical-slider expectation.
 - Root has no disabled or read-only mode.
-- `pointercancel` and lost pointer capture are not handled explicitly.
 
 Do not describe this implementation as fully accessible without addressing those gaps. For production use, add public accessible-name props, forward the required ARIA attributes, set orientation, and align vertical keyboard direction with the intended value model.
 

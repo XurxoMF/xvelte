@@ -13,28 +13,29 @@
 	let { value = $bindable(50), orientation = "horizontal", class: className, children }: RootProps = $props();
 
 	let container: HTMLDivElement | undefined = $state();
-	let isDragging = $state(false);
+	let activePointerId = $state<number | null>(null);
 
 	/** @param e - Primary pointer event beginning a drag and capturing the pointer. */
 	function handleDown(e: PointerEvent) {
+		if (!container || activePointerId !== null) return;
 		if (e.button !== 0 && e.pointerType === "mouse") return;
 
-		isDragging = true;
+		container.setPointerCapture(e.pointerId);
+		activePointerId = e.pointerId;
 		updatePosition(e.clientX, e.clientY);
-
-		(e.target as Element).setPointerCapture(e.pointerId);
 	}
 
 	/** @param e - Captured pointer event used to update an active drag. */
 	function handleMove(e: PointerEvent) {
-		if (!isDragging) return;
+		if (activePointerId !== e.pointerId) return;
 		updatePosition(e.clientX, e.clientY);
 	}
 
-	/** @param e - Pointer event ending the drag and releasing capture. */
-	function handleUp(e: PointerEvent) {
-		isDragging = false;
-		(e.target as Element).releasePointerCapture(e.pointerId);
+	/** @param e - Release, cancellation, or capture loss ending the active drag. */
+	function endDrag(e: PointerEvent) {
+		if (activePointerId !== e.pointerId) return;
+		activePointerId = null;
+		if (container?.hasPointerCapture(e.pointerId)) container.releasePointerCapture(e.pointerId);
 	}
 
 	/**
@@ -83,7 +84,7 @@
 			return orientation;
 		},
 		get isDragging() {
-			return isDragging;
+			return activePointerId !== null;
 		}
 	});
 </script>
@@ -98,7 +99,9 @@
 	tabindex="0"
 	onpointerdown={handleDown}
 	onpointermove={handleMove}
-	onpointerup={handleUp}
+	onpointerup={endDrag}
+	onpointercancel={endDrag}
+	onlostpointercapture={endDrag}
 	onkeydown={handleKeyDown}
 	class={cn(
 		"group relative touch-none overflow-hidden rounded-[inherit] select-none",

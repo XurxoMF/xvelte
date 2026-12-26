@@ -51,7 +51,29 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 
 	const canvas = page.locator("#canvas-flow");
 	await drag(canvas.locator('[data-slot="canvas-node"]'), 70, 30);
-	await canvas.locator("output").filter({ hasText: "80,40" }).waitFor();
+	await canvas.locator("[data-node-position]").filter({ hasText: "80,40" }).waitFor();
+
+	const panTarget = canvas.locator("[data-pan-target]");
+	await panTarget.hover();
+	for (const field of [page.getByRole("textbox", { name: "Palette JSON" }), canvas.getByRole("textbox", { name: "Canvas note" })]) {
+		await field.fill("a");
+		await field.press("Space");
+		await field.press("b");
+		assert.equal(await field.inputValue(), "a b");
+	}
+
+	const canvasPosition = canvas.locator("[data-canvas-position]");
+	await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+	await panTarget.hover();
+	await page.keyboard.down("Space");
+	try {
+		await drag(panTarget, 25, 16);
+	} finally {
+		await page.keyboard.up("Space");
+	}
+	await canvasPosition.filter({ hasText: "25,16" }).waitFor();
+	await drag(panTarget, 15, 8);
+	assert.equal(await canvasPosition.textContent(), "25,16");
 
 	const carousel = page.locator("#carousel-flow");
 	const next = carousel.locator('[data-slot="carousel-next"]');

@@ -14,6 +14,8 @@
 	let widgetMove = $state("");
 	let x = $state(10);
 	let y = $state(10);
+	let canvasX = $state(0);
+	let canvasY = $state(0);
 	let rows = $state(Array.from({ length: 12 }, (_, index) => index + 10));
 	let committedPoint = $state("");
 	let comparison = $state(50);
@@ -47,10 +49,13 @@
 	</section>
 
 	<section id="canvas-flow">
-		<Canvas.Root snap={10} class="h-40 w-[360px] border">
+		<Canvas.Root bind:x={canvasX} bind:y={canvasY} snap={10} class="h-40 w-[360px] border">
 			<Canvas.Node id="drag-node" bind:x bind:y width={60} height={36} class="border">Node</Canvas.Node>
+			<div data-pan-target class="pointer-events-auto absolute top-24 left-28 h-8 w-20 border">Pan target</div>
+			<input aria-label="Canvas note" class="pointer-events-auto absolute top-4 left-48 w-36 border" />
 		</Canvas.Root>
-		<output>{x},{y}</output>
+		<output data-node-position>{x},{y}</output>
+		<output data-canvas-position>{canvasX},{canvasY}</output>
 	</section>
 
 	<section id="carousel-flow" class="w-[320px]">

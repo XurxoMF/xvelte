@@ -294,7 +294,7 @@ Use `index.ts` and the exported props types as the source of truth for the local
 - `toCanvas(clientX, clientY)` accepts browser client coordinates and accounts for the root's page position, pan, and zoom.
 - `toScreen(point)` returns a point relative to the Canvas viewport; add the viewport's bounding rectangle when browser client coordinates are needed.
 - Wheel zoom stays centered beneath the pointer. Button and programmatic zoom defaults to the viewport center.
-- Primary-button dragging pans only when the pointer starts on the empty root background. Holding Space allows primary-button panning over descendants; middle-button panning can also start over descendants when enabled.
+- Primary-button dragging pans when the pointer starts on the empty root background. Holding Space allows panning over descendants that let the drag reach the viewport. The shortcut is available when focus is inside the canvas or when hovering it with no focused control. Text fields and native controls keep their normal Space behavior. Middle-button panning can also start over descendants when enabled.
 - `fitView(padding)` measures registered nodes, clamps the calculated zoom, and centers their combined boundary. It does nothing when there are no measurable nodes.
 - `reset()` restores `x = 0`, `y = 0`, and `zoom = 1`.
 

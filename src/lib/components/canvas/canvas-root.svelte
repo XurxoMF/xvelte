@@ -223,12 +223,22 @@
 		(event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
 	}
 
-	/** Enables space-modified panning. */
+	/** Enables space-modified panning without interrupting text entry or native controls. */
 	function handleKeydown(event: KeyboardEvent) {
-		if (event.code === "Space" && !spaceHeld) {
-			spaceHeld = true;
-			event.preventDefault();
-		}
+		if (event.code !== "Space" || !pannable || !ref || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey)
+			return;
+
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		if (target.closest('input, textarea, select, button, a[href], summary, [role="textbox"], [contenteditable]:not([contenteditable="false"])'))
+			return;
+
+		const focusedInCanvas = ref.contains(target);
+		const hoveringWithoutFocus = target === ref.ownerDocument.body && ref.matches(":hover");
+		if (!focusedInCanvas && !hoveringWithoutFocus) return;
+
+		spaceHeld = true;
+		event.preventDefault();
 	}
 
 	const gridStyle = $derived.by(() => {
@@ -258,6 +268,7 @@
 	onkeyup={(event) => {
 		if (event.code === "Space") spaceHeld = false;
 	}}
+	onblur={() => (spaceHeld = false)}
 />
 
 <div

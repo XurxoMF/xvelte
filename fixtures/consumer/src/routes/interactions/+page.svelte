@@ -42,7 +42,7 @@
 	</section>
 
 	<section id="grid-flow">
-		<WidgetGrid.Root columns={6} gap={0} class="w-[360px]" onMoveEnd={(item) => (widgetMove = `${item.x},${item.y}`)}>
+		<WidgetGrid.Root columns={6} gap={0} class="w-90" onMoveEnd={(item) => (widgetMove = `${item.x},${item.y}`)}>
 			<WidgetGrid.Item id="movable" x={0} y={0} width={2} height={1}>
 				<WidgetGrid.DragHandle aria-label="Move widget" />
 			</WidgetGrid.Item>
@@ -51,7 +51,7 @@
 	</section>
 
 	<section id="canvas-flow">
-		<Canvas.Root bind:x={canvasX} bind:y={canvasY} snap={10} class="h-40 w-[360px] border">
+		<Canvas.Root bind:x={canvasX} bind:y={canvasY} snap={10} class="h-40 w-90 border">
 			<Canvas.Node id="drag-node" bind:x bind:y width={60} height={36} class="border">Node</Canvas.Node>
 			<div data-pan-target class="pointer-events-auto absolute top-24 left-28 h-8 w-20 border">Pan target</div>
 			<input aria-label="Canvas note" class="pointer-events-auto absolute top-4 left-48 w-36 border" />
@@ -95,7 +95,7 @@
 			origin="bottom-right"
 			stepX={10}
 			stepY={10}
-			class="w-[200px] border"
+			class="w-50 border"
 			showValue
 			onValueCommit={({ x, y }) => (committedPoint = `${x},${y}`)}
 		/>
@@ -103,7 +103,7 @@
 	</section>
 
 	<section id="compare-flow">
-		<Compare.Root orientation="vertical" bind:value={comparison} class="h-[160px] w-[200px]">
+		<Compare.Root orientation="vertical" bind:value={comparison} class="h-40 w-50">
 			<Compare.Item target="first">Original</Compare.Item>
 			<Compare.Item target="second">Updated</Compare.Item>
 			<Compare.Handle />

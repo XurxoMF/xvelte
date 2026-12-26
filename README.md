@@ -148,7 +148,7 @@ Use `codex` or `claude` for one agent directory only. The command creates a refe
 
 ## Development and migration
 
-Use Bun and an up-to-date Node 24 release, as in CI.
+Use Bun and an up-to-date Node 24 release, as in CI. Run `bun dev` to open the [interactive playground](fixtures/playground/README.md) with live updates from the library source.
 
 ```sh
 bun install

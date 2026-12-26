@@ -82,6 +82,29 @@ it("names all video controls and updates playback and fullscreen names from nati
 	expect(fullscreen.getAttribute("aria-label")).toBe("Enter fullscreen");
 });
 
+it("offers video playback before canplay and clears the buffering overlay after a media error", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const player = element(target, '[data-slot="video-player"]');
+	const video = element<HTMLVideoElement>(player, "video");
+	const play = vi.spyOn(video, "play").mockResolvedValue(undefined);
+	const playButton = 'button[aria-label="Play video"]';
+
+	expect(player.querySelectorAll(playButton)).toHaveLength(2);
+	await click(player, playButton);
+	expect(play).toHaveBeenCalledOnce();
+
+	Object.defineProperty(video, "paused", { value: false, configurable: true });
+	video.dispatchEvent(new Event("waiting"));
+	await tick();
+	expect(player.querySelector(".animate-spin")).toBeTruthy();
+
+	video.dispatchEvent(new Event("error"));
+	await tick();
+	expect(player.querySelector(".animate-spin")).toBeNull();
+	expect(player.querySelectorAll(playButton)).toHaveLength(2);
+});
+
 it("updates media names from the localization provider and retains English fallback messages", async () => {
 	const target = mountFixture(MediaAndScroll);
 	await click(target, "#localize-media");
@@ -116,6 +139,26 @@ it("delegates audio playback to the native element and reflects time and mute", 
 	expect(element(target, "#audio-volume").getAttribute("aria-pressed")).toBe("true");
 	await click(target, "#audio-volume");
 	expect(audio.muted).toBe(false);
+});
+
+it("keeps the audio time and seek range valid until the duration is known", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const audio = element<HTMLAudioElement>(target, "audio");
+	const time = element(target, '[data-slot="audio-player-time"]');
+	const seek = element<HTMLInputElement>(target, '[data-slot="audio-player-slider"] input');
+
+	Object.defineProperty(audio, "duration", { value: NaN, configurable: true });
+	audio.dispatchEvent(new Event("durationchange"));
+	await tick();
+	expect(time.textContent?.trim()).toBe("0:00 / 0:00");
+	expect(seek.max).toBe("0");
+
+	Object.defineProperty(audio, "duration", { value: 5, configurable: true });
+	audio.dispatchEvent(new Event("durationchange"));
+	await tick();
+	expect(time.textContent?.trim()).toBe("0:00 / 0:05");
+	expect(seek.max).toBe("5");
 });
 
 it("renders native video source and captions and seeks through the timeline control", async () => {

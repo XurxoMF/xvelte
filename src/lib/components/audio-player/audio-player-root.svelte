@@ -26,7 +26,7 @@
 		{src}
 		bind:paused={player.paused}
 		bind:currentTime={player.currentTime}
-		bind:duration={player.duration}
+		bind:duration={null, (duration) => (player.duration = Number.isFinite(duration) ? duration : 0)}
 		bind:volume={player.volume}
 		bind:muted={player.muted}
 	></audio>

@@ -90,7 +90,7 @@ The component does not expose `ref`, `children`, `controls`, `preload`, `playsin
 - While the mute button is focused, `ArrowUp` and `ArrowDown` change volume by one percentage point; raising it from mute starts at 1%.
 - The time display uses `m:ss` and does not show hours.
 - The fullscreen button requests fullscreen on the root container. The icon follows the browser's `fullscreenchange` event.
-- There is no media error state; a failed source can leave the loading overlay visible.
+- Playback can be requested while the source is loading. The loading overlay appears when playback is waiting for data and clears when playback can continue or the browser reports an error. The player has no built-in source fallback.
 
 ## Styling and DOM contract
 

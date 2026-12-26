@@ -40,14 +40,14 @@
 	let isFullscreen = $state(false);
 	let showControls = $state(false);
 	let controlsTimeout: ReturnType<typeof setTimeout>;
-	let isLoading = $state(true);
+	let isLoading = $state(false);
 	let lastVolume = $state(1);
 	let effectiveVolume = $derived(isMuted ? 0 : volume);
 
 	/** Toggles playback on the native video element. */
 	function togglePlay() {
 		if (video.paused) {
-			video.play();
+			void video.play().catch(handleMediaError);
 		} else {
 			video.pause();
 		}
@@ -151,11 +151,17 @@
 
 	/** Shows the loading indicator while playback is buffering. */
 	function handleWaiting() {
-		isLoading = true;
+		isLoading = !video.paused;
 	}
 
 	/** Hides the loading indicator once playback can continue. */
 	function handleCanPlay() {
+		isLoading = false;
+	}
+
+	/** Clears buffering feedback when the browser cannot continue playback. */
+	function handleMediaError() {
+		isPlaying = false;
 		isLoading = false;
 	}
 
@@ -164,12 +170,14 @@
 		video.muted = isMuted;
 
 		if (autoplay) {
-			video.play().catch(() => {
+			void video.play().catch(() => {
 				isMuted = true;
 				video.muted = true;
-				video.play();
+				return video.play().catch(handleMediaError);
 			});
 		}
+
+		return () => clearTimeout(controlsTimeout);
 	});
 </script>
 
@@ -194,6 +202,7 @@
 		ondurationchange={handleDurationChange}
 		onwaiting={handleWaiting}
 		oncanplay={handleCanPlay}
+		onerror={handleMediaError}
 		onclick={togglePlay}
 	>
 		<track kind="captions" src={captions} default />

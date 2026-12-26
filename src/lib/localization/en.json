@@ -158,5 +158,17 @@
 	"xvelte_amber_crane_hue": "Hue",
 	"xvelte_silver_crane_opacity": "Opacity",
 	"xvelte_lucid_crane_format": "Color format",
-	"xvelte_misty_crane_value": "Color value"
+	"xvelte_misty_crane_value": "Color value",
+	"xvelte_audio_play": "Play audio",
+	"xvelte_audio_pause": "Pause audio",
+	"xvelte_audio_seek": "Audio playback position",
+	"xvelte_audio_mute": "Mute audio",
+	"xvelte_audio_volume": "Audio volume",
+	"xvelte_video_play": "Play video",
+	"xvelte_video_pause": "Pause video",
+	"xvelte_video_seek": "Video playback position",
+	"xvelte_video_mute": "Mute video",
+	"xvelte_video_volume": "Video volume",
+	"xvelte_video_fullscreen_enter": "Enter fullscreen",
+	"xvelte_video_fullscreen_exit": "Exit fullscreen"
 }

@@ -13,11 +13,13 @@
 	import { VolumeIcon, VolumeLowIcon, VolumeMutedIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { getLocalization } from "../../localization/context.js";
 
 	import * as Slider from "../slider/index.js";
 
-	let { ref = $bindable(null), class: className, onclick, onkeydown, ...restProps }: VolumeProps = $props();
+	let { ref = $bindable(null), class: className, onclick, onkeydown, "aria-label": ariaLabel, ...restProps }: VolumeProps = $props();
 	const ctx = getAudioPlayerContext();
+	const { messages } = getLocalization();
 	const effectiveVolume = $derived(ctx.muted ? 0 : ctx.volume);
 
 	/** @param value - Next volume percentage between 0 and 100. */
@@ -55,16 +57,17 @@
 		size="icon"
 		class={cn("size-8 text-muted-foreground hover:text-foreground", className)}
 		data-slot="audio-player-volume"
+		aria-label={ariaLabel ?? messages.xvelte_audio_mute()}
 		aria-pressed={ctx.muted}
 		onclick={handleClick}
 		onkeydown={handleKeydown}
 	>
 		{#if effectiveVolume === 0}
-			<VolumeMutedIcon class="size-4" />
+			<VolumeMutedIcon class="size-4" aria-hidden="true" />
 		{:else if effectiveVolume < 0.5}
-			<VolumeLowIcon class="size-4" />
+			<VolumeLowIcon class="size-4" aria-hidden="true" />
 		{:else}
-			<VolumeIcon class="size-4" />
+			<VolumeIcon class="size-4" aria-hidden="true" />
 		{/if}
 	</Button.Root>
 
@@ -75,6 +78,7 @@
 			type="single"
 			value={effectiveVolume * 100}
 			onValueChange={handleVolumeChange}
+			thumbLabel={messages.xvelte_audio_volume()}
 			orientation="vertical"
 			min={0}
 			max={100}

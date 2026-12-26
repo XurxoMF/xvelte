@@ -6,6 +6,8 @@
 	export type RootProps = WithoutChildrenOrChild<SliderPrimitive.RootProps> & {
 		/** Buffered value in the same scale as `min` and `max`. */
 		bufferValue?: number | undefined;
+		/** Accessible thumb name, or a name for each zero-based thumb index. */
+		thumbLabel?: string | ((index: number) => string) | undefined;
 	};
 </script>
 
@@ -16,6 +18,7 @@
 		ref = $bindable(null),
 		value = $bindable(),
 		bufferValue,
+		thumbLabel,
 		min = 0,
 		max = 100,
 		orientation = "horizontal",
@@ -65,6 +68,7 @@ get along, so we shut typescript up by casting `value` to `never`.
 			<SliderPrimitive.Thumb
 				data-slot="slider-thumb"
 				index={thumb.index}
+				aria-label={typeof thumbLabel === "function" ? thumbLabel(thumb.index) : thumbLabel}
 				class="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 active:ring-3 disabled:pointer-events-none disabled:opacity-50"
 			/>
 		{/each}

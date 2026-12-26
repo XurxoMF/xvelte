@@ -1,6 +1,6 @@
 # Video Player
 
-A self-contained video player with a poster, WebVTT captions, custom playback and volume controls, buffering feedback, autoplay handling, and fullscreen support. Use it when the local visual treatment and compact API fit the experience. Prefer a native `<video controls>` element or a more complete player when you need broad media-format handling, keyboard shortcuts, configurable tracks, or production-ready accessible controls without modifying this component.
+A self-contained video player with a poster, WebVTT captions, custom playback and volume controls, buffering feedback, autoplay handling, and fullscreen support. Use it when the local visual treatment and compact API fit the experience. Prefer a native `<video controls>` element or a more complete player when you need broad media-format handling, media keyboard shortcuts, or configurable tracks.
 
 ## Import
 
@@ -79,7 +79,7 @@ Type: `RootProps`. This is a purpose-built API and is not based on native video 
 | `muted`    | `boolean` | `false`     | Sets the initial muted state. Later prop changes are not observed because controls own the state after mounting.   |
 | `class`    | `string`  | `undefined` | Merged after the root container's built-in classes with `cn`, so conflicting Tailwind utilities can override them. |
 
-The component does not expose `ref`, `children`, `controls`, `preload`, `playsinline`, multiple sources or tracks, native video events, control labels, or arbitrary HTML attributes. Its `index.ts` and exported types are the source of truth.
+The component does not expose `ref`, `children`, `controls`, `preload`, `playsinline`, multiple sources or tracks, native video events, or arbitrary HTML attributes. Use localization to customize its control names. Its `index.ts` and exported types are the source of truth.
 
 ### Built-in behavior
 
@@ -89,7 +89,7 @@ The component does not expose `ref`, `children`, `controls`, `preload`, `playsin
 - Unmuting restores the last non-zero volume. Moving the Slider above zero also unmutes playback.
 - While the mute button is focused, `ArrowUp` and `ArrowDown` change volume by one percentage point; raising it from mute starts at 1%.
 - The time display uses `m:ss` and does not show hours.
-- The fullscreen button requests fullscreen on the root container. Fullscreen state is not synchronized through a `fullscreenchange` listener, so browser- or keyboard-initiated exits can leave its icon stale.
+- The fullscreen button requests fullscreen on the root container. The icon follows the browser's `fullscreenchange` event.
 - There is no media error state; a failed source can leave the loading overlay visible.
 
 ## Styling and DOM contract
@@ -112,21 +112,19 @@ The player uses `cn`, so later conflicting Tailwind utilities passed through `cl
 
 The captions URL is required and rendered as a default captions track, but the local API does not expose the track's `srclang` or `label`. Supply a valid WebVTT file whose language matches the media; multilingual tracks are not supported.
 
-The current component has significant accessibility limitations:
+Control accessibility:
 
 - The root uses `role="application"`, which can change a screen reader's normal browsing behavior.
-- Play, mute, and fullscreen buttons are icon-only and have no built-in accessible names.
-- The progress range has no label. The volume Slider is keyboard operable, but the current Slider wrapper does not expose thumb props for an accessible name.
+- The play, mute, and fullscreen buttons, the playback position range, and the volume thumb have localized accessible names.
+- Play and fullscreen names indicate the next available action. The fullscreen name follows browser fullscreen changes, including when leaving fullscreen with Escape. The mute button uses a stable name and communicates its state through `aria-pressed`.
 - The volume button supports `ArrowUp` and `ArrowDown` while focused. The progress range retains its native keyboard behavior; there are no player-wide media shortcuts.
 - The native `controls` attribute is not exposed.
 
-Because the purpose-built API cannot add the missing labels or native video attributes, do not use the current component as the only production media control for an accessibility-critical experience without updating its implementation. Decorative icons should remain hidden from assistive technology once accessible button names are added.
-
 ## Localization
 
-The component contains no translatable built-in words. Its visible time is numeric and formatted as `m:ss`.
+Use `LocalizationProvider` to translate control names. Visible time is numeric and formatted as `m:ss`.
 
-Captions are external content and must be translated in their WebVTT files. The local API accepts only one captions URL and does not expose language selection. The unlabeled controls described in Accessibility are an implementation limitation, not text that can currently be overridden or translated.
+Captions are external content and must be translated in their WebVTT files. The local API accepts only one captions URL and does not expose language selection.
 
 ## Credits
 

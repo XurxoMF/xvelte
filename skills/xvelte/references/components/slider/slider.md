@@ -37,11 +37,11 @@ The local wrapper removes Bits UI's `children` and `child` snippets, so callers 
 	let volume = $state(40);
 </script>
 
-<label for="volume">Volume: {volume}%</label>
-<Slider.Root id="volume" type="single" bind:value={volume} min={0} max={100} step={1} aria-label="Volume" />
+<p>Volume: {volume}%</p>
+<Slider.Root type="single" bind:value={volume} min={0} max={100} step={1} thumbLabel="Volume" />
 ```
 
-`type="single"` uses a number. The label and `aria-label` describe the control because Slider does not render its own text.
+`type="single"` uses a number. `thumbLabel` gives the focusable slider thumb a name.
 
 ## Examples
 
@@ -55,7 +55,14 @@ The local wrapper removes Bits UI's `children` and `child` snippets, so callers 
 </script>
 
 <p id="price-range-label">Price range: €{priceRange[0]} to €{priceRange[1]}</p>
-<Slider.Root type="multiple" bind:value={priceRange} min={0} max={100} step={5} aria-labelledby="price-range-label" />
+<Slider.Root
+	type="multiple"
+	bind:value={priceRange}
+	min={0}
+	max={100}
+	step={5}
+	thumbLabel={(index) => (index === 0 ? "Minimum price" : "Maximum price")}
+/>
 ```
 
 Bits UI renders one thumb for every array entry and sorts values by default when thumbs cross.
@@ -70,7 +77,7 @@ Bits UI renders one thumb for every array entry and sorts values by default when
 	let buffered = $state(68);
 </script>
 
-<Slider.Root type="single" bind:value={position} bufferValue={buffered} min={0} max={100} aria-label="Playback position" />
+<Slider.Root type="single" bind:value={position} bufferValue={buffered} min={0} max={100} thumbLabel="Playback position" />
 ```
 
 `bufferValue` is visual only and does not constrain or change `value`. Values below `min` or above `max` are clamped to the track ends; when `min === max`, the indicator remains at 0%.
@@ -79,7 +86,7 @@ Bits UI renders one thumb for every array entry and sorts values by default when
 
 ```svelte
 <div class="h-52">
-	<Slider.Root type="single" value={65} orientation="vertical" aria-label="Zoom" />
+	<Slider.Root type="single" value={65} orientation="vertical" thumbLabel="Zoom" />
 </div>
 ```
 
@@ -94,7 +101,7 @@ The vertical root uses the available parent height and has a local minimum heigh
 	step={[25, 50, 75, 100]}
 	onValueChange={(value) => previewQuality(value)}
 	onValueCommit={(value) => saveQuality(value)}
-	aria-label="Export quality"
+	thumbLabel="Export quality"
 />
 ```
 
@@ -102,25 +109,26 @@ Use `onValueChange` for responsive previews and `onValueCommit` for persistence 
 
 ## Public API
 
-`RootProps` is based on the installed stable `bits-ui@2.18.1` `Slider.RootProps`, removes `children` and `child`, and adds `bufferValue`. The table covers every local option and important inherited behavior; see the complete [Bits UI Slider API](https://bits-ui.com/docs/components/slider#api-reference). The component's `index.ts`, exported type, and source are the source of truth.
+`RootProps` is based on Bits UI's `Slider.RootProps`. It adds `bufferValue` and `thumbLabel` and owns the internal composition. See the [Bits UI Slider API](https://bits-ui.com/docs/components/slider#api-reference) for inherited behavior.
 
-| Prop               | Type                         | Default          | Behavior                                                                  |
-| ------------------ | ---------------------------- | ---------------- | ------------------------------------------------------------------------- |
-| `type`             | `"single" \| "multiple"`     | Required         | Selects a number value or number-array value.                             |
-| `value`            | `number \| number[]`         | `min` for single | Bindable current value matching `type`.                                   |
-| `bufferValue`      | `number`                     | —                | Local visual buffered value in the same scale as `min` and `max`.         |
-| `min`              | `number`                     | `0`              | Minimum value. Also used as the buffer baseline.                          |
-| `max`              | `number`                     | `100`            | Maximum value.                                                            |
-| `step`             | `number \| number[]`         | `1`              | Increment or allowed discrete values.                                     |
-| `orientation`      | `"horizontal" \| "vertical"` | `"horizontal"`   | Changes layout, range, buffer, and thumb interaction axis.                |
-| `dir`              | `"ltr" \| "rtl"`             | `"ltr"`          | Controls value direction for horizontal and vertical layouts.             |
-| `disabled`         | `boolean`                    | `false`          | Disables all thumbs and reduces local opacity.                            |
-| `autoSort`         | `boolean`                    | `true`           | Sorts multi-value arrays when thumbs cross.                               |
-| `thumbPositioning` | `"contain" \| "overflow"`    | `"contain"`      | Controls whether thumb centers remain inside the track bounds.            |
-| `trackPadding`     | `number`                     | —                | Percentage padding for ticks and an SSR-friendly positioning alternative. |
-| `onValueChange`    | `(value) => void`            | —                | Runs as interaction updates the value.                                    |
-| `onValueCommit`    | `(value) => void`            | —                | Runs when pointer or keyboard interaction commits.                        |
-| `ref`              | `HTMLSpanElement \| null`    | `null`           | Bindable root span.                                                       |
+| Prop               | Type                                    | Default          | Behavior                                                                                              |
+| ------------------ | --------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `type`             | `"single" \| "multiple"`                | Required         | Selects a number value or number-array value.                                                         |
+| `value`            | `number \| number[]`                    | `min` for single | Bindable current value matching `type`.                                                               |
+| `bufferValue`      | `number`                                | —                | Local visual buffered value in the same scale as `min` and `max`.                                     |
+| `thumbLabel`       | `string \| ((index: number) => string)` | —                | Accessible name applied to each thumb. Use the zero-based index to name multiple thumbs individually. |
+| `min`              | `number`                                | `0`              | Minimum value. Also used as the buffer baseline.                                                      |
+| `max`              | `number`                                | `100`            | Maximum value.                                                                                        |
+| `step`             | `number \| number[]`                    | `1`              | Increment or allowed discrete values.                                                                 |
+| `orientation`      | `"horizontal" \| "vertical"`            | `"horizontal"`   | Changes layout, range, buffer, and thumb interaction axis.                                            |
+| `dir`              | `"ltr" \| "rtl"`                        | `"ltr"`          | Controls value direction for horizontal and vertical layouts.                                         |
+| `disabled`         | `boolean`                               | `false`          | Disables all thumbs and reduces local opacity.                                                        |
+| `autoSort`         | `boolean`                               | `true`           | Sorts multi-value arrays when thumbs cross.                                                           |
+| `thumbPositioning` | `"contain" \| "overflow"`               | `"contain"`      | Controls whether thumb centers remain inside the track bounds.                                        |
+| `trackPadding`     | `number`                                | —                | Percentage padding for ticks and an SSR-friendly positioning alternative.                             |
+| `onValueChange`    | `(value) => void`                       | —                | Runs as interaction updates the value.                                                                |
+| `onValueCommit`    | `(value) => void`                       | —                | Runs when pointer or keyboard interaction commits.                                                    |
+| `ref`              | `HTMLSpanElement \| null`               | `null`           | Bindable root span.                                                                                   |
 
 Native `<span>` attributes and ARIA attributes are forwarded to the Bits UI Root. Custom internal children are unsupported.
 
@@ -138,7 +146,7 @@ Bits UI supplies `data-orientation`, `data-disabled`, values, ARIA range attribu
 
 ## Accessibility
 
-Bits UI gives every thumb slider semantics, current/minimum/maximum values, pointer and keyboard behavior, focus management, orientation, and disabled state. Supply an accessible name with a visible `<label>`, `aria-label`, or `aria-labelledby`; multi-thumb sliders need context that makes each boundary understandable.
+Bits UI gives every thumb slider semantics, current/minimum/maximum values, pointer and keyboard behavior, focus management, orientation, and disabled state. Use `thumbLabel` to name the focusable control itself. With multiple thumbs, supply a function that names each boundary.
 
 Arrow keys adjust by the configured step, while the underlying primitive supports standard slider keyboard controls such as Home, End, Page Up, and Page Down. Keep visible focus rings and adequate surrounding space for the enlarged thumb hit area. `bufferValue` is not announced; expose buffered progress separately if users need that information.
 

@@ -6,6 +6,92 @@ import { mountFixture } from "./mount-fixture.js";
 
 beforeEach(stubResizeObserver);
 
+it("names the audio controls, updates the play action and preserves caller-provided names", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const audio = element<HTMLAudioElement>(target, "audio");
+	const play = element(target, "#audio-play");
+	const seek = element(target, '[data-slot="audio-player-slider"] input');
+	const mute = element(target, "#audio-volume");
+	const volume = element(target, '[data-slot="audio-player-volume-control"] [role="slider"]');
+
+	expect(play.getAttribute("aria-label")).toBe("Play audio");
+	expect(seek.getAttribute("aria-label")).toBe("Audio playback position");
+	expect(mute.getAttribute("aria-label")).toBe("Mute audio");
+	expect(volume.getAttribute("aria-label")).toBe("Audio volume");
+
+	Object.defineProperty(audio, "paused", { value: false, configurable: true });
+	audio.dispatchEvent(new Event("play"));
+	await tick();
+	expect(play.getAttribute("aria-label")).toBe("Pause audio");
+	await click(target, "#audio-volume");
+	expect(mute.getAttribute("aria-pressed")).toBe("true");
+	expect(mute.getAttribute("aria-label")).toBe("Mute audio");
+
+	await click(target, "#custom-audio-labels");
+	expect(play.getAttribute("aria-label")).toBe("Toggle recording playback");
+	expect(seek.getAttribute("aria-label")).toBe("Recording position");
+	expect(seek.getAttribute("aria-labelledby")).toBe("recording-heading");
+	expect(mute.getAttribute("aria-label")).toBe("Mute recording");
+});
+
+it("names all video controls and updates playback and fullscreen names from native events", async () => {
+	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const player = element(target, '[data-slot="video-player"]');
+	const video = element<HTMLVideoElement>(player, "video");
+	const seek = element(player, 'input[type="range"]');
+	const mute = element(player, 'button[aria-label="Mute video"]');
+	const volume = element(player, '[data-slot="slider-thumb"]');
+	const fullscreen = element(player, 'button[aria-label="Enter fullscreen"]');
+
+	video.dispatchEvent(new Event("canplay"));
+	await tick();
+	expect(player.querySelectorAll('button[aria-label="Play video"]')).toHaveLength(2);
+	expect(seek.getAttribute("aria-label")).toBe("Video playback position");
+	expect(volume.getAttribute("aria-label")).toBe("Video volume");
+	await click(player, 'button[aria-label="Mute video"]');
+	expect(mute.getAttribute("aria-pressed")).toBe("true");
+	expect(mute.getAttribute("aria-label")).toBe("Mute video");
+
+	video.dispatchEvent(new Event("play"));
+	await tick();
+	expect(player.querySelector('button[aria-label="Play video"]')).toBeNull();
+	expect(element(player, 'button[aria-label="Pause video"]')).toBeTruthy();
+	video.dispatchEvent(new Event("pause"));
+	await tick();
+	expect(player.querySelectorAll('button[aria-label="Play video"]')).toHaveLength(2);
+
+	const previous = Object.getOwnPropertyDescriptor(document, "fullscreenElement");
+	let fullscreenElement: Element | null = player;
+	Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => fullscreenElement });
+	onTestFinished(() => {
+		if (previous) Object.defineProperty(document, "fullscreenElement", previous);
+		else Reflect.deleteProperty(document, "fullscreenElement");
+	});
+	document.dispatchEvent(new Event("fullscreenchange"));
+	await tick();
+	expect(fullscreen.getAttribute("aria-label")).toBe("Exit fullscreen");
+	fullscreenElement = null;
+	document.dispatchEvent(new Event("fullscreenchange"));
+	await tick();
+	expect(fullscreen.getAttribute("aria-label")).toBe("Enter fullscreen");
+});
+
+it("updates media names from the localization provider and retains English fallback messages", async () => {
+	const target = mountFixture(MediaAndScroll);
+	await click(target, "#localize-media");
+	expect(element(target, "#audio-play").getAttribute("aria-label")).toBe("Reproducir audio");
+	expect(element(target, '[data-slot="audio-player-slider"] input').getAttribute("aria-label")).toBe("Posición do audio");
+	expect(element(target, '[data-slot="video-player"] button[aria-pressed]').getAttribute("aria-label")).toBe("Silenciar vídeo");
+	expect(element(target, 'button[aria-label="Abrir a pantalla completa"]')).toBeTruthy();
+	expect(element(target, '[data-slot="video-player"] input[type="range"]').getAttribute("aria-label")).toBe("Video playback position");
+});
+
 it("delegates audio playback to the native element and reflects time and mute", async () => {
 	const target = mountFixture(MediaAndScroll);
 	await tick();

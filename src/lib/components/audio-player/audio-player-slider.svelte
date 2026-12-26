@@ -9,9 +9,11 @@
 	import { getAudioPlayerContext } from "./audio-player-context.svelte.js";
 
 	import { cn } from "../../utils.js";
+	import { getLocalization } from "../../localization/context.js";
 
-	let { ref = $bindable(null), class: className, ...restProps }: SliderProps = $props();
+	let { ref = $bindable(null), class: className, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...restProps }: SliderProps = $props();
 	const ctx = getAudioPlayerContext();
+	const { messages } = getLocalization();
 
 	let progress = $derived(ctx.duration > 0 ? (ctx.currentTime / ctx.duration) * 100 : 0);
 </script>
@@ -25,6 +27,8 @@
 	<div class="absolute top-0 left-0 h-full bg-primary" style="width: {progress}%"></div>
 	<input
 		type="range"
+		aria-label={ariaLabel ?? messages.xvelte_audio_seek()}
+		aria-labelledby={labelledBy}
 		min="0"
 		max={ctx.duration}
 		step="0.01"

@@ -635,3 +635,51 @@ export function xvelte_lucid_crane_format() {
 export function xvelte_misty_crane_value() {
 	return "Color value";
 }
+
+export function xvelte_audio_play() {
+	return "Play audio";
+}
+
+export function xvelte_audio_pause() {
+	return "Pause audio";
+}
+
+export function xvelte_audio_seek() {
+	return "Audio playback position";
+}
+
+export function xvelte_audio_mute() {
+	return "Mute audio";
+}
+
+export function xvelte_audio_volume() {
+	return "Audio volume";
+}
+
+export function xvelte_video_play() {
+	return "Play video";
+}
+
+export function xvelte_video_pause() {
+	return "Pause video";
+}
+
+export function xvelte_video_seek() {
+	return "Video playback position";
+}
+
+export function xvelte_video_mute() {
+	return "Mute video";
+}
+
+export function xvelte_video_volume() {
+	return "Video volume";
+}
+
+export function xvelte_video_fullscreen_enter() {
+	return "Enter fullscreen";
+}
+
+export function xvelte_video_fullscreen_exit() {
+	return "Exit fullscreen";
+}

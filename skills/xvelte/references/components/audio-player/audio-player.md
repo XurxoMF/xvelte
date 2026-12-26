@@ -2,7 +2,7 @@
 
 A composable audio player built around the native HTML audio element. It provides shared playback state, play/pause control, a seek track, elapsed and total time, mute control, and a vertical volume panel while letting your app arrange the controls.
 
-Use Audio Player for finite audio files that need a compact, custom interface. Do not use it when native browser controls are sufficient or when the product requires playlists, buffering/error states, captions or transcripts managed by the player, playback-rate controls, live-stream duration formatting, Media Session integration, or a fully accessible range-control API without extending the component.
+Use Audio Player for finite audio files that need a compact, custom interface. Do not use it when native browser controls are sufficient or when the product requires playlists, buffering/error states, captions or transcripts managed by the player, playback-rate controls, live-stream duration formatting, or Media Session integration.
 
 ## Import
 
@@ -53,7 +53,7 @@ Compose the controls as descendants of `Root` so they can read its audio-player 
 </AudioPlayer.Root>
 ```
 
-The root supplies only its card surface; the example's flex and grid classes define the actual player layout. See [Accessibility](#accessibility) before using the current range controls in production.
+The root supplies only its card surface; the example's flex and grid classes define the actual player layout.
 
 ## Examples
 
@@ -154,7 +154,7 @@ Type: `PlayButtonProps`, the xvelte Button root props without `children`.
 
 The component renders its own play or pause icon according to native playback state and therefore accepts no `children`. It forwards remaining Button and native button props. It owns the `onclick` behavior; overriding `onclick` or `data-slot` through forwarded props can break the public control or its stable DOM hook.
 
-No accessible name is built in. You must provide an `aria-label`; because the playback state is not public, the current API cannot expose a state-specific “Play” versus “Pause” label without modifying the component.
+The default accessible name switches between “Play audio” and “Pause audio” as native playback changes. Use `aria-label` or `aria-labelledby` to provide a track-specific name.
 
 ### `AudioPlayer.Slider`
 
@@ -165,7 +165,7 @@ Type: `SliderProps`, based on native outer-`div` attributes with a bindable refe
 | `ref`   | `HTMLDivElement \| null` | `null`      | Bindable reference to the visual track wrapper, not the internal range input.               |
 | `class` | `string`                 | `undefined` | Merged with the local track height, width, overflow, positioning, and secondary background. |
 
-`Slider` displays current progress as a primary-colored inner bar and overlays an invisible `input type="range"`. Its range is `0` to the native duration, with a `0.01`-second step; input seeks immediately. Native outer-`div` attributes are forwarded, but children are not rendered and there are no public props or refs for the range input, progress bar, min, max, step, accessible name, or seek callback.
+`Slider` displays current progress as a primary-colored inner bar and overlays an invisible `input type="range"`. Its range is `0` to the native duration, with a `0.01`-second step; input seeks immediately. The range uses the localized “Audio playback position” name. An `aria-label` or `aria-labelledby` passed to `Slider` names the range itself. Other native attributes are forwarded to the outer `div`.
 
 ### `AudioPlayer.Time`
 
@@ -193,7 +193,7 @@ Clicking toggles the native muted state without discarding the selected volume. 
 
 While the mute button has focus, `ArrowUp` raises volume and `ArrowDown` lowers it by one percentage point. Raising volume from mute starts at 1%; lowering it to zero mutes playback. The button exposes `aria-pressed` for the current mute state and composes caller-provided `onclick` and `onkeydown` callbacks after its internal behavior.
 
-The component accepts no `children`, built-in accessible label, panel props, Slider props, or Slider ref beyond the forwarded Button attributes. Its stable button slot and internal event behavior take precedence over forwarded props.
+The default mute button name is “Mute audio”, and its volume slider is named “Audio volume”. Use the forwarded Button attributes to customize the mute button's name. Its stable button slot and internal event behavior take precedence over forwarded props.
 
 Use `index.ts` and the exported props types as the source of truth for the public API. Button's exported types define the inherited control props.
 
@@ -223,18 +223,15 @@ Classes passed to the component parts are merged after their local classes with 
 The native audio element is not exposed with browser controls, so the custom controls are responsible for the complete interaction.
 
 - Give `Root` an appropriate group or region label that identifies the track, podcast, or recording.
-- `PlayButton` and `Volume` are icon-only buttons without built-in accessible names. Always provide `aria-label`. The current public state does not let your app switch the play button label between “Play” and “Pause”, so a combined label such as “Play or pause [track]” is the available fallback without changing the component.
-- The seek range input currently has no accessible name, and its props are not public. An `aria-label` placed on the public `AudioPlayer.Slider` labels only its outer `div`, not the input. This cannot be corrected through the current API.
-- The volume Slider is in the normal tab sequence and the local panel remains open while focus moves from the mute button to its thumb. The current Slider wrapper does not expose thumb props, so the thumb cannot yet receive its own accessible name through `Volume`.
+- Play, mute, seek, and volume controls have localized accessible names. The play button name reflects the next available action.
+- The volume Slider is in the normal tab sequence and the local panel remains open while focus moves from the mute button to its thumb.
 - The focused mute button also supports `ArrowUp` and `ArrowDown`, and its `aria-pressed` state communicates whether mute is active.
-- Because the seek control remains unnamed, extend it or use native `<audio controls>` before treating this player as WCAG-complete in production.
 - `Time` updates frequently. Avoid `aria-live` on it unless announcements are intentionally throttled; continuous elapsed-time announcements are disruptive.
 - Provide a transcript for spoken content and captions or an equivalent synchronized alternative when the audio accompanies visual media. The current `Root` cannot render `<track>` inside its internal audio element.
-- Do not communicate playing, muted, or progress state only through color. The icons change visually, but accessible state text is not currently exposed.
 
 ## Localization
 
-Audio Player has no built-in translatable strings or localization messages. Your app supplies the player label, track metadata, button labels, transcript links, error messages, and other accessible text.
+Use `LocalizationProvider` to translate the default control names. The app supplies the player label, track metadata, transcript links, and error messages.
 
 `Time` always uses the locale-independent `m:ss / m:ss` format with ASCII digits and a slash separator; it has no locale or formatter prop. Icon names, `data-slot` values, and media-state identifiers are implementation details and must not be translated.
 

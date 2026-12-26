@@ -24,10 +24,12 @@
 	import { ExitFullscreenIcon, FullscreenIcon, LoadingIcon, PauseIcon, PlayIcon, VolumeIcon, VolumeLowIcon, VolumeMutedIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { getLocalization } from "../../localization/context.js";
 
 	import * as Slider from "../slider/index.js";
 
 	let { src, poster, class: className, autoplay = false, loop = false, muted = false, captions }: RootProps = $props();
+	const { messages } = getLocalization();
 
 	let video: HTMLVideoElement;
 	let isPlaying = $state(false);
@@ -115,11 +117,15 @@
 	function toggleFullscreen() {
 		if (!document.fullscreenElement) {
 			video.parentElement?.requestFullscreen();
-			isFullscreen = true;
 		} else {
 			document.exitFullscreen();
-			isFullscreen = false;
 		}
+	}
+
+	/** Keeps the fullscreen action in sync with browser controls, including Escape. */
+	function syncFullscreen() {
+		const fullscreenElement = document.fullscreenElement;
+		isFullscreen = !!fullscreenElement && fullscreenElement === video?.parentElement;
 	}
 
 	/** @param seconds - Duration to format as zero-padded minutes and seconds. */
@@ -167,6 +173,8 @@
 	});
 </script>
 
+<svelte:document onfullscreenchange={syncFullscreen} />
+
 <div
 	data-slot="video-player"
 	class={cn("group relative flex aspect-video w-full min-w-75 items-center justify-center overflow-hidden rounded-xl bg-black shadow-lg", className)}
@@ -200,13 +208,14 @@
 	{#if !isPlaying && !isLoading}
 		<button
 			type="button"
+			aria-label={messages.xvelte_video_play()}
 			onclick={togglePlay}
 			class="group/play absolute inset-0 flex items-center justify-center bg-black/10 transition-opacity hover:bg-black/20 focus-visible:rounded-none focus-visible:ring-0"
 		>
 			<div
 				class="flex size-16 items-center justify-center rounded-full bg-white/10 text-white ring-white/50 backdrop-blur-sm transition-[transform,box-shadow] group-hover/play:scale-110 group-focus-visible/play:ring-3"
 			>
-				<PlayIcon class="ml-1 h-8 w-8 fill-white" />
+				<PlayIcon class="ml-1 h-8 w-8 fill-white" aria-hidden="true" />
 			</div>
 		</button>
 	{/if}
@@ -221,6 +230,7 @@
 		<div class="group/slider relative mb-4 flex h-4 w-full items-center rounded-sm has-focus-visible:ring-3 has-focus-visible:ring-white/50">
 			<input
 				type="range"
+				aria-label={messages.xvelte_video_seek()}
 				min="0"
 				max={duration || 0}
 				bind:value={currentTime}
@@ -248,13 +258,14 @@
 			<div class="flex items-center gap-4">
 				<button
 					type="button"
+					aria-label={isPlaying ? messages.xvelte_video_pause() : messages.xvelte_video_play()}
 					onclick={togglePlay}
 					class="flex size-8 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/10 focus-visible:ring-white/50"
 				>
 					{#if isPlaying}
-						<PauseIcon class="h-5 w-5 fill-white/90" />
+						<PauseIcon class="h-5 w-5 fill-white/90" aria-hidden="true" />
 					{:else}
-						<PlayIcon class="h-5 w-5 fill-white/90" />
+						<PlayIcon class="h-5 w-5 fill-white/90" aria-hidden="true" />
 					{/if}
 				</button>
 
@@ -263,15 +274,16 @@
 						type="button"
 						onclick={toggleMute}
 						onkeydown={handleVolumeKeydown}
+						aria-label={messages.xvelte_video_mute()}
 						aria-pressed={isMuted}
 						class="flex size-8 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/10 focus-visible:ring-white/50"
 					>
 						{#if effectiveVolume === 0}
-							<VolumeMutedIcon class="h-5 w-5" />
+							<VolumeMutedIcon class="h-5 w-5" aria-hidden="true" />
 						{:else if effectiveVolume < 0.5}
-							<VolumeLowIcon class="h-5 w-5" />
+							<VolumeLowIcon class="h-5 w-5" aria-hidden="true" />
 						{:else}
-							<VolumeIcon class="h-5 w-5" />
+							<VolumeIcon class="h-5 w-5" aria-hidden="true" />
 						{/if}
 					</button>
 
@@ -282,6 +294,7 @@
 							type="single"
 							value={effectiveVolume * 100}
 							onValueChange={handleVolumeChange}
+							thumbLabel={messages.xvelte_video_volume()}
 							min={0}
 							max={100}
 							step={1}
@@ -297,13 +310,14 @@
 
 			<button
 				type="button"
+				aria-label={isFullscreen ? messages.xvelte_video_fullscreen_exit() : messages.xvelte_video_fullscreen_enter()}
 				onclick={toggleFullscreen}
 				class="flex size-8 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/10 focus-visible:ring-white/50"
 			>
 				{#if isFullscreen}
-					<ExitFullscreenIcon class="h-5 w-5" />
+					<ExitFullscreenIcon class="h-5 w-5" aria-hidden="true" />
 				{:else}
-					<FullscreenIcon class="h-5 w-5" />
+					<FullscreenIcon class="h-5 w-5" aria-hidden="true" />
 				{/if}
 			</button>
 		</div>

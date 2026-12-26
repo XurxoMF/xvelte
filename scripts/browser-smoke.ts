@@ -4,11 +4,11 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
-// Use an installed Chromium binary and start the consumer's Bun adapter on a local port.
+// Prefer a configured or system browser, then let Playwright use its installed Chromium.
 const root = resolve("fixtures/consumer");
-const chrome =
-	process.env.CHROME_PATH ?? (process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "/usr/bin/chromium");
-assert(existsSync(chrome), "Set CHROME_PATH to an installed Chromium browser");
+const systemChrome = process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : "/usr/bin/chromium";
+const chrome = process.env.CHROME_PATH ?? (existsSync(systemChrome) ? systemChrome : undefined);
+if (chrome) assert(existsSync(chrome), "Set CHROME_PATH to an installed Chromium browser");
 const port = 5189;
 const url = `http://127.0.0.1:${port}`;
 const server = Bun.spawn([process.execPath, "build/ssr-bun/index.js"], {
@@ -54,43 +54,58 @@ try {
 	await page.goto(url);
 	await page.getByRole("button", { name: "Light mode" }).click();
 	await page.waitForFunction(() => !document.documentElement.classList.contains("dark"));
-	const primary = () =>
-		page.evaluate(() => {
+	const waitForPrimary = (expected: string) =>
+		page.waitForFunction((color) => {
 			const node = document.createElement("span");
 			node.style.color = "var(--primary)";
 			document.body.append(node);
-			const color = getComputedStyle(node).color;
+			const actual = getComputedStyle(node).color;
 			node.remove();
-			return color;
-		});
-	assert.equal(await primary(), "oklch(0.65 0.2 240)");
+			return actual === color;
+		}, expected);
+	await waitForPrimary("oklch(0.65 0.2 240)");
 	const family = await page.locator("html").evaluate((el) => getComputedStyle(el).fontFamily);
 	assert(family.includes("Georgia"), `Font override missing: ${family}`);
 
 	// Apply the consumer's preset, then save a custom palette and check that it survives a reload.
 	await page.getByRole("button", { name: "Ocean preset" }).click();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "ocean");
-	assert.equal(await primary(), "oklch(0.6 0.15 180)");
+	await waitForPrimary("oklch(0.6 0.15 180)");
 	await page.getByRole("button", { name: "Custom palette" }).click();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
-	assert.equal(await primary(), "oklch(0.5 0.1 30)");
+	await waitForPrimary("oklch(0.5 0.1 30)");
 	await page.reload();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
-	assert.equal(await primary(), "oklch(0.5 0.1 30)");
+	await waitForPrimary("oklch(0.5 0.1 30)");
 
 	// Reset the custom token, then switch to dark mode to check the default token for each mode.
 	await page.getByRole("button", { name: "Reset primary" }).click();
-	await page.waitForFunction(() => {
-		const node = document.createElement("span");
-		node.style.color = "var(--primary)";
-		document.body.append(node);
-		const color = getComputedStyle(node).color;
-		node.remove();
-		return color === "oklch(0.65 0.2 240)";
-	});
+	await waitForPrimary("oklch(0.65 0.2 240)");
 	await page.getByRole("button", { name: "Dark mode" }).click();
 	await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
-	assert.equal(await primary(), "oklch(0.75 0.2 240)");
+	await waitForPrimary("oklch(0.75 0.2 240)");
+
+	// Import distinct palettes through the installed package and check both modes after a full reload.
+	const imported = { light: { primary: "oklch(0.55 0.1 30)" }, dark: { primary: "oklch(0.7 0.1 250)" } };
+	await page.getByRole("button", { name: "Default preset" }).click();
+	await page.waitForFunction(() => document.documentElement.dataset.theme === "default");
+	await page.getByRole("textbox", { name: "Palette JSON" }).fill(JSON.stringify(imported));
+	await page.getByRole("button", { name: "Import palette" }).click();
+	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
+	await waitForPrimary(imported.dark.primary);
+
+	await page.reload();
+	await waitForPrimary(imported.dark.primary);
+	await page.getByRole("button", { name: "Light mode" }).click();
+	await waitForPrimary(imported.light.primary);
+
+	// Reset only the light primary token and reload again to verify that the dark override survives.
+	await page.getByRole("button", { name: "Reset primary" }).click();
+	await waitForPrimary("oklch(0.65 0.2 240)");
+	await page.reload();
+	await waitForPrimary("oklch(0.65 0.2 240)");
+	await page.getByRole("button", { name: "Dark mode" }).click();
+	await waitForPrimary(imported.dark.primary);
 
 	// Switch locale to check the English fallback, then verify the dialog can be dismissed with Escape.
 	await page.getByRole("button", { name: "Toggle locale" }).click();
@@ -138,7 +153,7 @@ try {
 	assert.equal(await page.locator("[data-xvelte-custom-check]").count(), 1);
 	assert.deepEqual(errors, []);
 	console.log(
-		"SSR response, hydration, custom icons, localized fallback, theme and font CSS overrides, persistence/reset, dialog and modular color picker verified."
+		"SSR response, hydration, custom icons, localized fallback, theme and font CSS overrides, palette import, persistence/reset, dialog and modular color picker verified."
 	);
 } finally {
 	// Close Chromium and release the test port even if a check fails.

@@ -67,5 +67,13 @@ jobs:
         working-directory: fixtures/consumer
       - run: ${{ matrix.manager }} run build:ssr-bun
         working-directory: fixtures/consumer
+        env:
+          XVELTE_CUSTOM_ICONS: ${{ matrix.manager == 'bun' && '1' || '' }}
       - run: bun scripts/ssr-smoke.ts node
       - run: bun scripts/ssr-smoke.ts bun
+      - name: Run Chromium smoke test
+        if: matrix.manager == 'bun'
+        run: |
+          bun install --frozen-lockfile
+          bun run playwright-core install --with-deps chromium --only-shell
+          bun run test:browser

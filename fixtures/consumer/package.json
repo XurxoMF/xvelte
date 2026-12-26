@@ -6,7 +6,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig tsconfig.json",
 		"dev": "vite dev",
 		"build:ssr-node": "vite build --mode ssr-node",
-		"build:ssr-bun": "vite build --mode ssr-bun",
+		"build:ssr-bun": "bun run --bun vite build --mode ssr-bun",
 		"build:ssg": "vite build --mode ssg",
 		"build:spa": "vite build --mode spa"
 	},

@@ -148,10 +148,18 @@ Use `codex` or `claude` for one agent directory only. The command creates a refe
 
 ## Development and migration
 
+Use Bun and Node 24, as in CI.
+
 ```sh
 bun install
 bun run check
+bun run lint
 bun run pack
+bun run audit
 ```
 
-Install the tarball in a consumer project to verify the real exports. The test fixture builds all application modes and exercises CSS, localization, theme management and icons. See [the migration notes](MIGRATION.md) for breaking changes.
+`bun run pack` builds the library and writes `build/xvelte.tgz`. Use the [consumer fixture](fixtures/consumer/README.md) to verify the installed package in each application mode.
+
+Each component's `src/lib/components/<slug>/index.ts` defines its public namespace. When adding or removing a component, run `bun run generate:catalog-fixture` to refresh the fixture's import list. See [the migration notes](MIGRATION.md) for breaking changes.
+
+Add public attachments as `src/lib/attachments/<slug>.ts` and public hooks as `src/lib/hooks/<slug>.svelte.ts`. Put shared helpers in the corresponding `utils/` subfolder and import them by relative path. Stylesheets use `@xurxomf/xvelte/styles/<name>.css`. The theme API is available at `@xurxomf/xvelte/theme`.

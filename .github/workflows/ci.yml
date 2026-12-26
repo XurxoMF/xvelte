@@ -18,6 +18,9 @@ jobs:
       - run: bun run lint
       - run: bun run pack
       - run: bun run audit
+      - run: |
+          bun run generate:catalog-fixture
+          git diff --exit-code -- fixtures/consumer/src/routes/catalog/+page.svelte
       - uses: actions/upload-artifact@v7
         with:
           name: xvelte-package

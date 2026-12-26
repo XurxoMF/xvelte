@@ -1,11 +1,16 @@
+/** Generates the consumer route that imports every component namespace through the installed package. */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
+// Each component directory with an index.ts supplies a public slug. Sort them for stable output in CI.
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-const entries = Object.keys(manifest.exports)
-	.filter((key) => key.startsWith("./components/"))
-	.sort();
-const imports = entries.map((key, index) => `import * as C${index} from "${manifest.name}/${key.slice(2)}";`).join("\n\t");
-const items = entries.map((key, index) => `{name: ${JSON.stringify(key.slice(13))}, exports: Object.keys(C${index}).length}`).join(",\n\t\t");
+const slugs = [...new Bun.Glob("*/index.ts").scanSync("src/lib/components")].map((path) => dirname(path)).sort();
+
+// Emit static imports for Vite to resolve and use their runtime exports to populate the route.
+const imports = slugs.map((slug, index) => `import * as C${index} from "${manifest.name}/components/${slug}";`).join("\n\t");
+const items = slugs.map((slug, index) => `{ name: ${JSON.stringify(slug)}, exports: Object.keys(C${index}).length }`).join(",\n\t\t");
+
+// Write the generated Svelte route that CI checks against the committed copy.
 mkdirSync("fixtures/consumer/src/routes/catalog", { recursive: true });
 writeFileSync(
 	"fixtures/consumer/src/routes/catalog/+page.svelte",

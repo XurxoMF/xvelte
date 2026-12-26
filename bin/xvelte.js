@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** Entry point for the installed CLI that exports catalogs and activates agent skill references. */
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -13,6 +14,7 @@ function help() {
 
 /** Copies the installed package's catalog without overwriting application customizations by default. */
 function generate(args, source, defaultOutput) {
+	// Parse catalog generation options shared by the locale and icon commands.
 	let output = defaultOutput;
 	let force = false;
 	for (let index = 0; index < args.length; index++) {
@@ -24,10 +26,13 @@ function generate(args, source, defaultOutput) {
 			output = path;
 		} else throw new Error(`Unknown option: ${arg}`);
 	}
+
+	// Read from the installed package and resolve the output path from the consumer's working directory.
 	const target = resolve(process.cwd(), output);
 	const content = readFileSync(new URL(source, import.meta.url), "utf8");
 	mkdirSync(dirname(target), { recursive: true });
 	try {
+		// Exclusive creation protects existing edits in the same operation that writes the new file.
 		writeFileSync(target, content, { flag: force ? "w" : "wx" });
 	} catch (error) {
 		if (error.code === "EEXIST")
@@ -37,6 +42,7 @@ function generate(args, source, defaultOutput) {
 	console.log(`Generated ${target}`);
 }
 
+// Register a small per-agent reference that follows the version installed in the app.
 function installSkill(agent = "both") {
 	if (!["codex", "claude", "both"].includes(agent)) throw new Error("Choose codex, claude or both.");
 	const root = process.cwd();
@@ -47,12 +53,14 @@ function installSkill(agent = "both") {
 	for (const folder of folders) {
 		const directory = join(root, folder, "skills", "xvelte");
 		const target = join(directory, "SKILL.md");
+		// The marker identifies an existing reference this CLI can safely refresh.
 		if (existsSync(target) && !readFileSync(target, "utf8").includes(marker)) {
 			console.error(`Existing skill at ${target}; move it out of the way before activating the npm reference.`);
 			process.exitCode = 1;
 			continue;
 		}
 		mkdirSync(directory, { recursive: true });
+		// Use a relative Markdown link with forward slashes so the reference works across platforms.
 		const link = relative(directory, packageSkill).replaceAll("\\", "/");
 		writeFileSync(
 			target,
@@ -62,6 +70,7 @@ function installSkill(agent = "both") {
 	}
 }
 
+// Dispatch the command and report failures as a message with a nonzero exit status.
 const [command, ...args] = process.argv.slice(2);
 try {
 	if (!command || command === "--help" || command === "-h" || args.includes("--help")) help();

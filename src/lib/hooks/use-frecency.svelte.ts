@@ -22,11 +22,46 @@ export class UseFrecency {
 
 	/**
 	 * @param key - Storage key used by `PersistedState`.
-	 * @param initialValue - Usage metadata used when no persisted value exists.
+	 * @param initialValue - Usage metadata used when persisted data is missing or invalid.
 	 * @param options - Persistence options plus an optional result limit.
 	 */
-	constructor(key: string, initialValue: FrecencyMap = {}, { maxItems, ...persistedOptions }: UseFrecencyOptions = {}) {
-		this.#items = new PersistedState<FrecencyMap>(key, initialValue, persistedOptions);
+	constructor(
+		key: string,
+		initialValue: FrecencyMap = {},
+		{ maxItems, serializer = { serialize: JSON.stringify, deserialize: JSON.parse }, ...persistedOptions }: UseFrecencyOptions = {}
+	) {
+		let warned = false;
+		const deserialize = (stored: string): FrecencyMap => {
+			let value: unknown;
+			try {
+				value = serializer.deserialize(stored);
+			} catch {
+				// Handle decoding here so PersistedState does not log the stored data.
+			}
+
+			if (isFrecencyMap(value)) {
+				warned = false;
+				return value;
+			}
+
+			if (!warned) {
+				console.warn(`[xvelte/use-frecency] Invalid saved data for ${JSON.stringify(key)}. Using initial values.`);
+				warned = true;
+			}
+			return { ...initialValue };
+		};
+
+		this.#items = new PersistedState<FrecencyMap>(
+			key,
+			{ ...initialValue },
+			{
+				...persistedOptions,
+				serializer: {
+					serialize: (value) => serializer.serialize(value),
+					deserialize
+				}
+			}
+		);
 		this.#maxItems = maxItems;
 		this.use = this.use.bind(this);
 	}
@@ -37,10 +72,9 @@ export class UseFrecency {
 	 * @param key - Item identifier whose usage should be recorded.
 	 */
 	use(key: string) {
-		const item = this.#items.current[key];
-
-		this.#items.current[key] = {
-			uses: 1 + (item?.uses ?? 0),
+		const items = this.#items.current;
+		items[key] = {
+			uses: 1 + (items[key]?.uses ?? 0),
 			lastUsage: Date.now()
 		};
 	}
@@ -64,6 +98,15 @@ export class UseFrecency {
 	clear() {
 		this.#items.current = {};
 	}
+}
+
+/** Checks persisted data before using its entries to calculate a score. */
+function isFrecencyMap(value: unknown): value is FrecencyMap {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+	return Object.values(value).every((item: unknown) => {
+		if (typeof item !== "object" || item === null || Array.isArray(item)) return false;
+		return "uses" in item && Number.isFinite(item.uses) && "lastUsage" in item && Number.isFinite(item.lastUsage);
+	});
 }
 
 /**

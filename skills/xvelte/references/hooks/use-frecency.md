@@ -84,7 +84,7 @@ Persist stable IDs rather than translated labels. The `use` method is bound in t
 </script>
 ```
 
-The initial map is used only when the selected storage has no persisted value for that key.
+When the saved value is missing or cannot be decoded into a frecency map, the instance uses the initial map. Invalid data triggers one warning per instance until valid saved data is read again. The warning identifies the storage key and omits the saved contents. The next successful `use()` writes a repaired map. A saved empty map is a valid result of `clear()`.
 
 ### Session-only ranking
 

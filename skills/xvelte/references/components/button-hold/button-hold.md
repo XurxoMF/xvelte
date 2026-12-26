@@ -51,7 +51,7 @@ The app supplies the label and performs the guarded action in `onComplete`. Do n
 {/if}
 ```
 
-Press and hold with the mouse or touch. Releasing early cancels the timer and retracts the fill. Completion calls `onComplete` once, keeps the full overlay visible for approximately 200 ms, then resets it for another hold.
+Press and hold with the mouse or touch. Releasing early or receiving a touch cancellation cancels the timer and retracts the fill. Completion calls `onComplete` once, keeps the full overlay visible for approximately 200 ms, then resets it for another hold.
 
 ## Examples
 
@@ -167,12 +167,13 @@ Mouse and touch handlers can observe the gesture without replacing its main inte
 	onmouseup={() => console.info("Mouse released")}
 	ontouchstart={() => console.info("Hold started with touch")}
 	ontouchend={() => console.info("Touch ended")}
+	ontouchcancel={() => console.info("Touch cancelled")}
 >
 	Hold to confirm
 </ButtonHold.Root>
 ```
 
-The four handlers above run after Hold Button's corresponding internal logic. Do not pass `onmouseleave`: because of the current native-prop forwarding order, it replaces the internal mouse-leave cancellation handler instead of composing with it.
+These handlers run after Hold Button's corresponding internal logic. Do not pass `onmouseleave`: because of the current native-prop forwarding order, it replaces the internal mouse-leave cancellation handler instead of composing with it.
 
 ## Public API
 
@@ -208,23 +209,24 @@ type HoldDirection = "top" | "bottom" | "left" | "right";
 
 ### Gesture lifecycle
 
-| Input/event              | Local behavior                                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `mousedown`              | Starts the hold unless the component is in its 200 ms completed state. Every mouse button is accepted; there is no primary-button filter. |
-| `mouseup`                | Cancels an incomplete mouse hold.                                                                                                         |
-| `mouseleave`             | Cancels an incomplete mouse hold unless a forwarded consumer handler has replaced this internal handler.                                  |
-| `touchstart`             | Calls `preventDefault()` when cancelable, then starts the hold.                                                                           |
-| `touchend`               | Cancels an incomplete touch hold.                                                                                                         |
-| Timer reaches `duration` | Marks completion, calls `onComplete`, waits 200 ms, and begins the reset.                                                                 |
-| Incomplete cancellation  | Changes the fill transition to 100 ms and retracts it.                                                                                    |
+| Input/event              | Local behavior                                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `mousedown`              | Starts an idle hold. Every mouse button is accepted; there is no primary-button filter.                  |
+| `mouseup`                | Cancels an incomplete mouse hold.                                                                        |
+| `mouseleave`             | Cancels an incomplete mouse hold unless a forwarded consumer handler has replaced this internal handler. |
+| `touchstart`             | Calls `preventDefault()` when cancelable, then starts the hold.                                          |
+| `touchend`               | Cancels an incomplete touch hold.                                                                        |
+| `touchcancel`            | Cancels an incomplete touch hold and forwards the event to the consumer handler.                         |
+| Timer reaches `duration` | Marks completion, calls `onComplete`, waits 200 ms, and begins the reset.                                |
+| Incomplete cancellation  | Changes the fill transition to 100 ms and retracts it.                                                   |
 
-`onmousedown`, `onmouseup`, `ontouchstart`, and `ontouchend` are composed: internal logic runs first and the supplied handler runs afterward. `onmouseleave` is not composed because it remains in the final forwarded prop object and can override the internal handler.
+`onmousedown`, `onmouseup`, `ontouchstart`, `ontouchend`, and `ontouchcancel` are composed: internal logic runs first and the supplied handler runs afterward. `onmouseleave` is not composed because it remains in the final forwarded prop object and can override the internal handler.
 
-The component does not handle `touchcancel`, `pointercancel`, `pointerleave`, loss of focus, page visibility changes, or pointer capture. A touch moving outside the element is not equivalent to mouse leave. Use `onComplete` as the only guarded action callback and test the intended devices.
+The component does not handle `pointercancel`, `pointerleave`, loss of focus, page visibility changes, or pointer capture. A touch moving outside the element is not equivalent to mouse leave. Use `onComplete` as the only guarded action callback and test the intended devices.
 
-### Completion and cleanup limitations
+### Completion and cleanup
 
-The component stores its timers internally but does not clear them when it is destroyed. If a held button is conditionally removed before its timer fires, `onComplete` can still run after unmount. Cancel or prevent the surrounding removal while a hold may be active, or adapt the component before using it in a lifecycle where that guarantee is required.
+Unmounting clears the pending timer, including the visual reset timer after completion. Removing the button during an incomplete hold cancels the action.
 
 After completion, further starts and cancellations are ignored for about 200 ms. The visual reset then uses a 100 ms transition. No public prop, binding, event, or data attribute exposes holding percentage, active state, or completed state.
 
@@ -258,7 +260,7 @@ The rendered element retains native button semantics, focus, disabled behavior, 
 - Space and Enter can produce a native `click` but never start the hold or call `onComplete`.
 - The visual fill has no progressbar semantics, live announcement, textual percentage, or exposed active state.
 - The inline transition does not respond to `prefers-reduced-motion`.
-- Touch cancellation and assistive-technology gesture behavior are not handled comprehensively.
+- Assistive-technology gesture behavior depends on the device.
 
 Always provide a keyboard-accessible alternative for the same essential action, such as an ordinary button that opens an accessible confirmation dialog. Do not place the alternative inside Hold Button. A hold-only dangerous action can prevent keyboard and assistive-technology users from completing the task.
 

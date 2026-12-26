@@ -23,6 +23,8 @@
 </script>
 
 <script lang="ts">
+	import { onDestroy } from "svelte";
+
 	import { cn } from "../../utils.js";
 
 	let {
@@ -36,39 +38,39 @@
 		onmouseup,
 		ontouchstart,
 		ontouchend,
+		ontouchcancel,
 		...restProps
 	}: RootProps = $props();
 
 	let isHolding = $state(false);
 	let completed = $state(false);
-	let timer: ReturnType<typeof setTimeout> | null = null;
+	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	/** Starts the visual fill and schedules completion after the configured duration. */
 	function startHold() {
-		if (completed) return;
+		if (isHolding) return;
 		isHolding = true;
 
 		timer = setTimeout(() => {
-			if (isHolding) {
-				completed = true;
-				onComplete?.();
-				setTimeout(() => {
-					isHolding = false;
-					completed = false;
-				}, 200);
-			}
+			completed = true;
+			timer = setTimeout(() => {
+				timer = undefined;
+				isHolding = false;
+				completed = false;
+			}, 200);
+			onComplete?.();
 		}, duration);
 	}
 
 	/** Cancels an incomplete hold and clears its completion timer. */
 	function cancelHold() {
 		if (completed) return;
+		clearTimeout(timer);
+		timer = undefined;
 		isHolding = false;
-		if (timer) {
-			clearTimeout(timer);
-			timer = null;
-		}
 	}
+
+	onDestroy(() => clearTimeout(timer));
 
 	const transformStyles = $derived.by(() => {
 		switch (from) {
@@ -117,6 +119,10 @@
 	ontouchend={(e) => {
 		cancelHold();
 		ontouchend?.(e);
+	}}
+	ontouchcancel={(e) => {
+		cancelHold();
+		ontouchcancel?.(e);
 	}}
 	{...restProps}
 >

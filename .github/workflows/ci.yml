@@ -3,6 +3,15 @@ name: Package CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version to publish (must match package.json)
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   package:
@@ -77,3 +86,36 @@ jobs:
           bun install --frozen-lockfile
           bun run playwright-core install --with-deps chromium --only-shell
           bun run test:browser
+
+  publish:
+    name: Publish tested tarball to npm
+    needs: [package, web]
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: xvelte-package
+          path: build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Verify the requested version against the tested tarball
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          tar -xOzf build/xvelte.tgz package/package.json | node -e '
+            const { name, version } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            if (name !== "@xurxomf/xvelte" || version !== process.env.RELEASE_VERSION) {
+              throw new Error(`Expected @xurxomf/xvelte@${process.env.RELEASE_VERSION}, got ${name}@${version}`);
+            }
+          '
+      - name: Publish to npm
+        run: npm publish ./build/xvelte.tgz

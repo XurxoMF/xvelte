@@ -4,6 +4,10 @@
 	"type": "module",
 	"description": "Reusable Svelte components, hooks, styles and utilities",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/XurxoMF/xvelte.git"
+	},
 	"files": [
 		"dist",
 		"skills",

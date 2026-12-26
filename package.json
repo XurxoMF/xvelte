@@ -69,12 +69,15 @@
 	"scripts": {
 		"build": "svelte-package",
 		"check": "svelte-check --config svelte.config.js --tsconfig tsconfig.json && tsc --project scripts/tsconfig.json",
-		"lint": "prettier --check src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js && eslint src bin scripts",
-		"format": "prettier --write src skills scripts fixtures README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js",
+		"lint": "prettier --check src skills scripts fixtures tests README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js vitest.config.ts && eslint src bin scripts tests vitest.config.ts",
+		"format": "prettier --write src skills scripts fixtures tests README.md MIGRATION.md AGENTS.md package.json bin eslint.config.js vitest.config.ts",
 		"pack": "bun run build && mkdir -p build && bun pm pack --filename build/xvelte.tgz --quiet",
 		"audit": "bun scripts/audit-package.ts",
 		"generate:messages": "bun scripts/generate-messages.ts",
 		"generate:catalog-fixture": "bun scripts/generate-catalog-fixture.ts",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
 		"test:browser": "bun scripts/browser-smoke.ts",
 		"test:cli": "bun scripts/cli-smoke.ts"
 	},
@@ -126,10 +129,12 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/bun": "^1.5.0",
 		"@types/node": "^24.19.5",
+		"@vitest/coverage-v8": "^5.1.2",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.0",
+		"jsdom": "^31.3.0",
 		"mode-watcher": "^1.1.0",
 		"playwright-core": "^1.66.1",
 		"prettier": "^3.10.3",
@@ -140,7 +145,8 @@
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.76.0",
-		"vite": "^8.4.4"
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2"
 	},
 	"bin": {
 		"xvelte": "./bin/xvelte.js"

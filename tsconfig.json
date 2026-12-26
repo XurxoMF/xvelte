@@ -12,5 +12,5 @@
 		"resolveJsonModule": true,
 		"types": ["node"]
 	},
-	"include": ["src/lib/**/*"]
+	"include": ["src/lib/**/*", "tests/**/*", "vitest.config.ts"]
 }

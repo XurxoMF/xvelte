@@ -148,17 +148,20 @@ Use `codex` or `claude` for one agent directory only. The command creates a refe
 
 ## Development and migration
 
-Use Bun and Node 24, as in CI.
+Use Bun and an up-to-date Node 24 release, as in CI.
 
 ```sh
 bun install
 bun run check
 bun run lint
+bun run test
 bun run pack
 bun run audit
 ```
 
 `bun run pack` builds the library and writes `build/xvelte.tgz`. Use the [consumer fixture](fixtures/consumer/README.md) to verify the installed package in each application mode.
+
+Put logic that runs without a DOM in `tests/unit`. Put context, component and browser-dependent rune tests in `tests/svelte`, where Vitest uses jsdom. Use `bun run test:watch` while editing or `bun run test:coverage` to generate an HTML coverage report in `coverage/`. CI runs the suite before creating the tarball and uses the installed tarball for the consumer builds.
 
 Each component's `src/lib/components/<slug>/index.ts` defines its public namespace. When adding or removing a component, run `bun run generate:catalog-fixture` to refresh the fixture's import list. See [the migration notes](MIGRATION.md) for breaking changes.
 

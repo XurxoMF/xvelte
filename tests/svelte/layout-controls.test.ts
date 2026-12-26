@@ -1,0 +1,119 @@
+import { tick } from "svelte";
+import { SOURCES, TRIGGERS } from "svelte-dnd-action";
+import { beforeEach, expect, it, vi } from "vitest";
+import { edgePath, nodeBounds, snapTo } from "../../src/lib/components/canvas/index.js";
+import { click, element, press, stubResizeObserver } from "./component-dom.js";
+import LayoutControls from "./fixtures/LayoutControls.svelte";
+import { mountFixture } from "./mount-fixture.js";
+
+beforeEach(() => {
+	stubResizeObserver();
+	// Embla can register an observer in jsdom while these tests stay independent of viewport geometry.
+	vi.stubGlobal(
+		"IntersectionObserver",
+		class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		}
+	);
+});
+
+it("initializes the carousel API and exposes the configured orientation and navigation controls", async () => {
+	const target = mountFixture(LayoutControls);
+	const carousel = element(target, "#carousel-test");
+	await vi.waitFor(() => expect(element(carousel, "output").textContent).toBe("2"));
+	expect(element(carousel, '[data-slot="carousel"]').getAttribute("aria-roledescription")).toBe("carousel");
+	expect([...carousel.querySelectorAll('[data-slot="carousel-item"]')].map((slide) => slide.textContent?.trim())).toEqual(["Floor one", "Floor two"]);
+	expect(element<HTMLButtonElement>(carousel, '[data-slot="carousel-previous"]').disabled).toBe(true);
+	expect(element(carousel, '[data-slot="carousel-next"]').textContent?.trim()).not.toBe("");
+});
+
+it("moves canvas nodes by their snap step, updates the connecting edge and clamps zoom", async () => {
+	const target = mountFixture(LayoutControls);
+	await tick();
+	const canvas = element(target, "#canvas-test");
+	const node = element(canvas, '[data-test-node="start"]');
+	const path = element(canvas, '[data-slot="canvas-edge"] > path');
+	const before = path.getAttribute("d");
+	await press(node, "ArrowRight");
+	expect(element(canvas, "output").textContent).toBe("15,20:1");
+	expect(path.getAttribute("d")).not.toBe(before);
+	await click(canvas, 'button[aria-label="Zoom in"]');
+	await click(canvas, 'button[aria-label="Zoom in"]');
+	expect(element(canvas, "output").textContent).toBe("15,20:1.2");
+});
+
+it("computes canvas geometry from supplied nodes and supports a straight edge", () => {
+	expect(nodeBounds({})).toBeNull();
+	expect(nodeBounds({ a: { x: -5, y: 1, width: 10, height: 5 }, b: { x: 8, y: -3, width: 2, height: 4 } })).toEqual({
+		x: -5,
+		y: -3,
+		width: 15,
+		height: 9
+	});
+	expect(snapTo(13, 5)).toBe(15);
+	expect(edgePath({ x: 0, y: 0 }, { x: 10, y: 20 }, "straight")).toBe("M0 0 L10 20");
+});
+
+it("emits separate light and dark chart variables and updates them with the series config", async () => {
+	const target = mountFixture(LayoutControls);
+	const chart = element(target, '[data-chart="chart-results"]');
+	const style = element(chart, '[data-slot="chart-style"]');
+	expect(style.textContent).toContain("--color-score: #123456;");
+	expect(style.textContent).toContain(".dark [data-chart=chart-results]");
+	expect(style.textContent).toContain("--color-score: #abcdef;");
+	expect(style.textContent).not.toContain("--color-label");
+	await click(target, "#change-chart");
+	expect(style.textContent).toContain("--color-score: #fedcba;");
+});
+
+it("reports the initial pane layout and updates it with keyboard resizing", async () => {
+	const target = mountFixture(LayoutControls);
+	const panes = element(target, "#panes-test");
+	await vi.waitFor(() => expect(element(panes, "output").textContent).toBe("40,60"));
+	const handle = element(panes, '[data-slot="resizable-handle"]');
+	expect(handle.getAttribute("role")).toBe("separator");
+	handle.focus();
+	await press(handle, "ArrowRight");
+	expect(element(panes, "output").textContent).toBe("45,55");
+});
+
+it("restores saved sortable IDs and publishes provisional and committed drag orders", async () => {
+	const target = mountFixture(LayoutControls);
+	const sortable = element(target, "#sortable-test");
+	const ids = () => [...sortable.querySelectorAll<HTMLElement>("[data-task]")].map((item) => item.dataset.task);
+	await tick();
+	expect(ids()).toEqual(["b", "a", "c"]);
+	const root = element(sortable, '[data-slot="sortable"]');
+	const items = [{ id: "c" }, { id: "a" }, { id: "b" }];
+	root.dispatchEvent(new CustomEvent("consider", { detail: { items, info: { trigger: TRIGGERS.DRAG_STARTED, id: "c", source: SOURCES.POINTER } } }));
+	await tick();
+	expect(ids()).toEqual(["c", "a", "b"]);
+	expect(root.getAttribute("data-dragging")).toBe("true");
+	root.dispatchEvent(
+		new CustomEvent("finalize", { detail: { items, info: { trigger: TRIGGERS.DROPPED_INTO_ZONE, id: "c", source: SOURCES.POINTER } } })
+	);
+	await tick();
+	expect(element(sortable, 'button[aria-label="Move Gamma"]')).toBeTruthy();
+	expect(element(sortable, "output").textContent).toBe("c,a,b");
+	expect(root.hasAttribute("data-dragging")).toBe(false);
+});
+
+it("moves a widget by keyboard, announces the session and disables handles when locked", async () => {
+	const target = mountFixture(LayoutControls);
+	const widget = element(target, "#widget-test");
+	const drag = element(widget, '[data-slot="widget-grid-drag-handle"]');
+	await import("gridstack");
+	await tick();
+	expect(drag.getAttribute("aria-disabled")).toBe("false");
+	await press(drag, "Enter");
+	expect(drag.getAttribute("aria-pressed")).toBe("true");
+	await press(drag, "ArrowRight");
+	await press(drag, "Enter");
+	expect(drag.getAttribute("aria-pressed")).toBe("false");
+	expect(element(widget, "output").textContent).toBe("1,0");
+	await click(widget, "#disable-grid");
+	expect(drag.getAttribute("aria-disabled")).toBe("true");
+	expect(element(widget, '[data-slot="widget-grid-resize-handle"]').getAttribute("aria-disabled")).toBe("true");
+});

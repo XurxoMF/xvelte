@@ -1,6 +1,6 @@
 import { tick } from "svelte";
 import { SOURCES, TRIGGERS } from "svelte-dnd-action";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { edgePath, nodeBounds, snapTo } from "../../src/lib/components/canvas/index.js";
 import { click, element, press, stubResizeObserver } from "./component-dom.js";
 import LayoutControls from "./fixtures/LayoutControls.svelte";
@@ -93,6 +93,27 @@ it("exposes the PaneGroup ID and layout API through bind:this", async () => {
 	expect([...panes.querySelectorAll<HTMLElement>('[data-slot="resizable-pane"]')].map((pane) => Number(pane.style.flexGrow))).toEqual([65, 35]);
 });
 
+it("restores the latest saved pane layout when the pane group mounts again", async () => {
+	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+	const target = mountFixture(LayoutControls);
+	const panes = element(target, "#panes-test");
+	const handle = element(panes, '[data-slot="resizable-handle"]');
+	await tick();
+	handle.focus();
+	await press(handle, "ArrowRight");
+	await press(handle, "ArrowRight");
+	expect(element(panes, "output").textContent).toBe("50,50");
+	await vi.runOnlyPendingTimersAsync();
+
+	await click(panes, "#remount-panes");
+	expect(element(panes, '[data-slot="resizable-handle"]')).not.toBe(handle);
+	await click(panes, "#read-pane-layout");
+	expect(element(panes, "[data-pane-snapshot]").textContent).toBe("test-panes:50,50");
+});
+
 it("restores saved sortable IDs and publishes provisional and committed drag orders", async () => {
 	const target = mountFixture(LayoutControls);
 	const sortable = element(target, "#sortable-test");
@@ -130,4 +151,46 @@ it("moves a widget by keyboard, announces the session and disables handles when 
 	await click(widget, "#disable-grid");
 	expect(drag.getAttribute("aria-disabled")).toBe("true");
 	expect(element(widget, '[data-slot="widget-grid-resize-handle"]').getAttribute("aria-disabled")).toBe("true");
+});
+
+it("restores the previous widget position when a keyboard move is cancelled", async () => {
+	const target = mountFixture(LayoutControls);
+	const widget = element(target, "#widget-test");
+	const handle = element(widget, '[data-slot="widget-grid-drag-handle"]');
+	await import("gridstack");
+	await tick();
+	handle.focus();
+
+	await press(handle, "Enter");
+	await press(handle, "ArrowRight");
+	expect(element(widget, "[data-provisional-move]").textContent).toBe("1,0");
+	expect(element(widget, "output").textContent).toBe("");
+	await press(handle, "Escape");
+
+	expect(handle.getAttribute("aria-pressed")).toBe("false");
+	expect(element(widget, "output").textContent).toBe("0,0");
+	expect(document.activeElement).toBe(handle);
+	expect(element(widget, '[aria-live="polite"]').textContent).toContain("Widget layout change cancelled.");
+});
+
+it("restores dimensions on Escape and commits a later keyboard resize when the handle loses focus", async () => {
+	const target = mountFixture(LayoutControls);
+	const widget = element(target, "#widget-test");
+	const handle = element(widget, '[data-slot="widget-grid-resize-handle"]');
+	await import("gridstack");
+	await tick();
+	handle.focus();
+
+	await press(handle, "Enter");
+	await press(handle, "ArrowRight");
+	expect(element(widget, "[data-provisional-resize]").textContent).toBe("3,1");
+	await press(handle, "Escape");
+	expect(element(widget, "[data-resize-result]").textContent).toBe("2,1");
+
+	await press(handle, "Enter");
+	await press(handle, "ArrowDown");
+	element(widget, '[data-slot="widget-grid-drag-handle"]').focus();
+	await tick();
+	expect(handle.getAttribute("aria-pressed")).toBe("false");
+	expect(element(widget, "[data-resize-result]").textContent).toBe("2,2");
 });

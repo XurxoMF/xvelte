@@ -5,6 +5,15 @@ import { mountFixture } from "./mount-fixture.js";
 
 beforeEach(stubResizeObserver);
 
+function installClipboard(writeText: (value: string) => Promise<void>) {
+	const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+	Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+	onTestFinished(() => {
+		if (previous) Object.defineProperty(navigator, "clipboard", previous);
+		else Reflect.deleteProperty(navigator, "clipboard");
+	});
+}
+
 it("renders Markdown headings, lists, alerts and footnotes with safe markup", () => {
 	const target = mountFixture(ContentComponents);
 	const markdown = element(target, "#markdown-test");
@@ -116,12 +125,7 @@ it("copies code, announces success and resets the status after the timeout", asy
 		vi.useRealTimers();
 	});
 	const writeText = vi.fn().mockResolvedValue(undefined);
-	const previous = Object.getOwnPropertyDescriptor(navigator, "clipboard");
-	Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-	onTestFinished(() => {
-		if (previous) Object.defineProperty(navigator, "clipboard", previous);
-		else Reflect.deleteProperty(navigator, "clipboard");
-	});
+	installClipboard(writeText);
 	const target = mountFixture(ContentComponents);
 	const copy = element(target, "#copy-code");
 	expect(copy.getAttribute("aria-label")).toBe("Copy code");
@@ -131,4 +135,22 @@ it("copies code, announces success and resets the status after the timeout", asy
 	expect(element(target, '[data-slot="code-block"] [aria-live]').textContent?.trim()).toBe("Code copied");
 	await vi.advanceTimersByTimeAsync(2000);
 	expect(copy.hasAttribute("data-copied")).toBe(false);
+});
+
+it("keeps the copy button available after a clipboard failure and announces a successful retry", async () => {
+	const writeText = vi.fn().mockRejectedValueOnce(new DOMException("Clipboard denied", "NotAllowedError")).mockResolvedValueOnce(undefined);
+	installClipboard(writeText);
+	const target = mountFixture(ContentComponents);
+	const copy = element(target, "#copy-code");
+	const status = element(target, '[data-slot="code-block"] [aria-live]');
+
+	await click(target, "#copy-code");
+	expect(writeText).toHaveBeenCalledOnce();
+	expect(copy.hasAttribute("data-copied")).toBe(false);
+	expect(status.textContent?.trim()).toBe("");
+
+	await click(target, "#copy-code");
+	expect(writeText).toHaveBeenCalledTimes(2);
+	expect(copy.hasAttribute("data-copied")).toBe(true);
+	expect(status.textContent?.trim()).toBe("Code copied");
 });

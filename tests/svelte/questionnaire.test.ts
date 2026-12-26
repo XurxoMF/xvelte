@@ -9,7 +9,7 @@ it("blocks a required unanswered step and retains the selected answer when movin
 	await tick();
 	await click(target, "#next");
 	expect(element(target, "#now").closest("fieldset")?.hidden).toBe(true);
-	expect(element(target, '[data-slot="questionnaire-error"]').textContent?.trim()).not.toBe("");
+	expect(element(target, '[data-slot="questionnaire-error"]').getAttribute("role")).toBe("alert");
 
 	await click(target, "#incremental");
 	await click(target, "#next");
@@ -45,4 +45,41 @@ it("resets the active step and clears answers across the form", async () => {
 	for (const id of ["incremental", "summary", "later"]) {
 		expect(element<HTMLInputElement>(target, `#${id} input`).checked).toBe(false);
 	}
+});
+
+it("blocks submitting the last required step, focuses the missing answer and preserves earlier choices", async () => {
+	const target = mountFixture(QuestionnaireHarness);
+	await tick();
+	await click(target, "#incremental");
+	await click(target, "#next");
+	await click(target, "#summary");
+	await click(target, "#next");
+	await click(target, "#submit-answers");
+
+	const firstTimingChoice = element<HTMLInputElement>(target, "#now input");
+	const timing = element(target, "fieldset:has(#now)");
+	expect(element(target, "output").textContent).toBe("");
+	expect(element(timing, '[data-slot="questionnaire-error"]').getAttribute("role")).toBe("alert");
+	expect(document.activeElement).toBe(firstTimingChoice);
+	expect(element<HTMLInputElement>(target, "#incremental input").checked).toBe(true);
+	expect(element<HTMLInputElement>(target, "#summary input").checked).toBe(true);
+
+	await click(target, "#later");
+	await click(target, "#submit-answers");
+	expect(element(target, "output").textContent).toBe("incremental:later:summary");
+});
+
+it("clears validation errors on reset and blocks a new unanswered attempt", async () => {
+	const target = mountFixture(QuestionnaireHarness);
+	const approach = element<HTMLFieldSetElement>(target, "fieldset:has(#incremental)");
+	const error = element(approach, '[data-slot="questionnaire-error"]');
+	await tick();
+	await click(target, "#next");
+	expect(error.getAttribute("role")).toBe("alert");
+	await click(target, "#reset-answers");
+	expect(error.hidden).toBe(true);
+	expect(error.hasAttribute("role")).toBe(false);
+	await click(target, "#next");
+	expect(error.getAttribute("role")).toBe("alert");
+	expect(approach.hidden).toBe(false);
 });

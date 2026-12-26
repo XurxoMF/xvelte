@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, onTestFinished } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { ThemeManager } from "../../src/lib/styles/theme/index.js";
 import type { CustomThemePalettes, ThemeResetOptions } from "../../src/lib/styles/theme/index.js";
 
@@ -70,6 +70,81 @@ describe("ThemeManager", () => {
 		const css = document.getElementById("xvelte-custom-theme")?.textContent;
 		expect(css).toContain(':root[data-theme="custom"]:not(.dark) { --primary: oklch(0.55 0.1 30)');
 		expect(css).toContain(':root[data-theme="custom"].dark { --primary: oklch(0.7 0.1 250)');
+	});
+
+	it("falls back to the base theme when the stored JSON is malformed", () => {
+		localStorage.setItem(storageKey, "{broken");
+		const manager = new ThemeManager({ storageKey });
+		onTestFinished(manager.connect());
+
+		expect(manager.customPalettes).toEqual({ light: {}, dark: {} });
+		expect(document.getElementById("xvelte-custom-theme")?.textContent).not.toContain("--primary:");
+		expect(manager.setColor("primary", "#345678", "light")).toBe(true);
+		expect(storedPalettes()).toEqual({ light: { primary: "#345678" }, dark: {} });
+	});
+
+	it("restores valid saved colors alongside stale tokens and invalid values", () => {
+		localStorage.setItem(
+			storageKey,
+			JSON.stringify({ light: { accent: "#345678", primary: "invalid-color", obsolete: "#000000" }, dark: { primary: 4, accent: "#abcdef" } })
+		);
+		const manager = new ThemeManager({ storageKey, nonce: "theme-nonce" });
+		onTestFinished(manager.connect());
+
+		expect(manager.customPalettes).toEqual({ light: { accent: "#345678" }, dark: { accent: "#abcdef" } });
+		const style = document.querySelector<HTMLStyleElement>("#xvelte-custom-theme");
+		expect(style?.nonce).toBe("theme-nonce");
+		expect(style?.textContent).toContain("--accent: #345678");
+		expect(style?.textContent).not.toMatch(/--primary:|--obsolete:/);
+	});
+
+	it("keeps editing and resetting usable when custom palette storage is blocked", () => {
+		const getItem = Storage.prototype.getItem;
+		const setItem = Storage.prototype.setItem;
+		const restoreRead = vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (this: Storage, key) {
+			if (key === storageKey) throw new DOMException("Storage blocked", "SecurityError");
+			return getItem.call(this, key);
+		});
+		const restoreWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key, value) {
+			if (key === storageKey) throw new DOMException("Storage full", "QuotaExceededError");
+			setItem.call(this, key, value);
+		});
+		onTestFinished(() => {
+			restoreRead.mockRestore();
+			restoreWrite.mockRestore();
+		});
+		const manager = new ThemeManager({ storageKey });
+		onTestFinished(manager.connect());
+
+		expect(manager.customPalettes).toEqual({ light: {}, dark: {} });
+		expect(manager.importCustomPalettes(palettes)).toBe(true);
+		expect(manager.customPalettes).toEqual(palettes);
+		expect(document.getElementById("xvelte-custom-theme")?.textContent).toContain("--accent: #abcdef");
+		manager.reset({ mode: "light" });
+		expect(manager.customPalettes).toEqual({ light: {}, dark: palettes.dark });
+		expect(getItem.call(localStorage, storageKey)).toBeNull();
+	});
+
+	it("syncs palette changes from other tabs and stops observing on disconnect", () => {
+		const manager = new ThemeManager({ storageKey });
+		const disconnect = manager.connect();
+		onTestFinished(disconnect);
+		const notify = (key: string | null) => window.dispatchEvent(new StorageEvent("storage", { key, storageArea: localStorage }));
+
+		localStorage.setItem(storageKey, JSON.stringify(palettes));
+		notify("unrelated");
+		expect(manager.customPalettes).toEqual({ light: {}, dark: {} });
+		notify(storageKey);
+		expect(manager.customPalettes).toEqual(palettes);
+
+		localStorage.removeItem(storageKey);
+		notify(null);
+		expect(manager.customPalettes).toEqual({ light: {}, dark: {} });
+
+		disconnect();
+		localStorage.setItem(storageKey, JSON.stringify(palettes));
+		notify(storageKey);
+		expect(manager.customPalettes).toEqual({ light: {}, dark: {} });
 	});
 
 	it.each<{ scope: string; options?: ThemeResetOptions; expected: CustomThemePalettes }>([

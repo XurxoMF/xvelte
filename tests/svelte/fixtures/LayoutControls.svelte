@@ -17,10 +17,21 @@
 	let layout = $state<number[]>([]);
 	let paneGroup = $state<Resizable.PaneGroupProps["this"]>();
 	let paneSnapshot = $state("");
+	let paneVersion = $state(0);
+	const savedPaneLayouts: Record<string, string> = {};
+	const paneStorage = {
+		getItem: (key: string) => savedPaneLayouts[key] ?? null,
+		setItem: (key: string, value: string) => {
+			savedPaneLayouts[key] = value;
+		}
+	};
 	let nodeX = $state(10);
 	let nodeY = $state(20);
 	let zoom = $state(1);
 	let widgetMove = $state("");
+	let widgetResize = $state("");
+	let provisionalMove = $state("");
+	let provisionalResize = $state("");
 	let gridDisabled = $state(false);
 	let themeColor = $state("#123456");
 </script>
@@ -56,19 +67,23 @@
 </section>
 
 <section id="panes-test">
-	<Resizable.PaneGroup
-		id="test-panes"
-		bind:this={paneGroup}
-		direction="horizontal"
-		keyboardResizeBy={5}
-		onLayoutChange={(sizes) => {
-			layout = sizes;
-		}}
-	>
-		<Resizable.Pane defaultSize={40} minSize={20}>Left pane</Resizable.Pane>
-		<Resizable.Handle withHandle />
-		<Resizable.Pane defaultSize={60} minSize={20}>Right pane</Resizable.Pane>
-	</Resizable.PaneGroup>
+	{#key paneVersion}
+		<Resizable.PaneGroup
+			id="test-panes"
+			bind:this={paneGroup}
+			direction="horizontal"
+			keyboardResizeBy={5}
+			autoSaveId="pane-fixture"
+			storage={paneStorage}
+			onLayoutChange={(sizes) => {
+				layout = sizes;
+			}}
+		>
+			<Resizable.Pane id="left-pane" order={1} defaultSize={40} minSize={20}>Left pane</Resizable.Pane>
+			<Resizable.Handle withHandle />
+			<Resizable.Pane id="right-pane" order={2} defaultSize={60} minSize={20}>Right pane</Resizable.Pane>
+		</Resizable.PaneGroup>
+	{/key}
 	<output>{layout.join(",")}</output>
 	<button id="set-pane-layout" type="button" onclick={() => paneGroup?.setLayout([65, 35])}>Set layout</button>
 	<button
@@ -81,6 +96,7 @@
 		Read layout
 	</button>
 	<span data-pane-snapshot>{paneSnapshot}</span>
+	<button id="remount-panes" type="button" onclick={() => paneVersion++}>Reopen panes</button>
 </section>
 
 <section id="sortable-test">
@@ -96,7 +112,15 @@
 </section>
 
 <section id="widget-test">
-	<WidgetGrid.Root columns={6} gap={8} disabled={gridDisabled} onMoveEnd={(item) => (widgetMove = `${item.x},${item.y}`)}>
+	<WidgetGrid.Root
+		columns={6}
+		gap={8}
+		disabled={gridDisabled}
+		onMoving={(item) => (provisionalMove = `${item.x},${item.y}`)}
+		onMoveEnd={(item) => (widgetMove = `${item.x},${item.y}`)}
+		onResizing={(item) => (provisionalResize = `${item.width},${item.height}`)}
+		onResizeEnd={(item) => (widgetResize = `${item.width},${item.height}`)}
+	>
 		<WidgetGrid.Item id="widget" x={0} y={0} width={2} height={1}>
 			<WidgetGrid.DragHandle aria-label="Move widget" />
 			<WidgetGrid.ResizeHandle aria-label="Resize widget" />
@@ -105,4 +129,7 @@
 	</WidgetGrid.Root>
 	<button id="disable-grid" type="button" onclick={() => (gridDisabled = true)}>Lock layout</button>
 	<output>{widgetMove}</output>
+	<span data-provisional-move>{provisionalMove}</span>
+	<span data-provisional-resize>{provisionalResize}</span>
+	<span data-resize-result>{widgetResize}</span>
 </section>

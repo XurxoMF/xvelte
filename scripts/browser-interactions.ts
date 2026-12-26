@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright-core";
 
-/** Checks pointer movement and scrolling against the installed package in Chromium. */
+/** Checks pointer movement, scrolling, focus and persisted UI state in Chromium. */
 export async function verifyBrowserInteractions(page: Page, url: string) {
 	await page.goto(`${url}/interactions`);
 	await page.getByRole("heading", { name: "Browser interactions" }).waitFor();
@@ -80,4 +80,61 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	await page.keyboard.press("Escape");
 	await menuItem.waitFor({ state: "hidden" });
 	await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Browser actions");
+
+	await verifyBrowserState(page, url);
+}
+
+/** Covers state restoration and focus with native cookies and a real viewport. */
+async function verifyBrowserState(page: Page, url: string) {
+	const response = await page.goto(`${url}/state`);
+	assert.equal(response?.status(), 200);
+	const start = page.getByRole("button", { name: "Start tour" });
+	const completions = page.locator("#tour-completions");
+	await start.click();
+	const first = page.getByRole("dialog", { name: "Your library" });
+	await first.getByRole("button", { name: "Next" }).click();
+	const second = page.getByRole("dialog", { name: "Your settings" });
+	await second.getByRole("button", { name: "Back" }).click();
+	await first.getByRole("button", { name: "Next" }).click();
+	await page.keyboard.press("Escape");
+	await second.waitFor({ state: "hidden" });
+	await page.locator("#start-tour:focus").waitFor();
+	assert.equal(await completions.textContent(), "0");
+
+	await start.click();
+	await second.getByRole("button", { name: "Finish" }).click();
+	await completions.filter({ hasText: "1" }).waitFor();
+	await start.click();
+	await first.getByRole("button", { name: "Close walkthrough" }).click();
+	await first.waitFor({ state: "hidden" });
+	assert.equal(await completions.textContent(), "1");
+
+	const toggleSidebar = page.getByRole("button", { name: "Toggle Sidebar" });
+	const savedCookie = () =>
+		page
+			.context()
+			.cookies(url)
+			.then((cookies) => cookies.find(({ name }) => name === "sidebar_state")?.value);
+	const collapsed = page.locator('[data-slot="sidebar"][data-state="collapsed"]');
+	await toggleSidebar.press("Control+b");
+	await collapsed.waitFor();
+	assert.equal(await savedCookie(), "false");
+	await page.reload();
+	await collapsed.waitFor();
+
+	const desktop = page.viewportSize();
+	assert(desktop);
+	try {
+		await page.setViewportSize({ width: 500, height: desktop.height });
+		await collapsed.waitFor({ state: "detached" });
+		await toggleSidebar.click();
+		const mobile = page.getByRole("dialog", { name: "Sidebar" });
+		await mobile.getByText("Saved navigation").waitFor();
+		await page.keyboard.press("Escape");
+		await mobile.waitFor({ state: "hidden" });
+		assert.equal(await savedCookie(), "false");
+	} finally {
+		await page.setViewportSize(desktop);
+	}
+	await collapsed.waitFor();
 }

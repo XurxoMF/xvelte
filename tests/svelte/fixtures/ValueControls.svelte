@@ -18,6 +18,7 @@
 	let range = $state<DateRange>({ start, end: start.add({ days: 2 }) });
 	let strip = $state<DateValue>();
 	let phone = $state("");
+	let country = $state<InputPhone.RootProps["country"]>("ES");
 	let validPhone = $state(false);
 	let knob = $state(20);
 	let point = $state({ x: 4, y: 6 });
@@ -29,7 +30,15 @@
 </script>
 
 <section id="date">
-	<Calendar.Root type="single" bind:value={selected} calendarLabel="Booking date" locale="en-US" isDateDisabled={(date) => date.day === 13} />
+	<Calendar.Root
+		type="single"
+		bind:value={selected}
+		calendarLabel="Booking date"
+		locale="en-US"
+		minValue={start}
+		maxValue={parseDate("2026-04-15")}
+		isDateDisabled={(date) => date.day === 13}
+	/>
 	<output>{selected?.toString()}</output>
 </section>
 <section id="range">
@@ -43,11 +52,13 @@
 	<output>{strip?.toString()}</output>
 </section>
 <section id="phone">
-	<InputPhone.Root defaultCountry="ES" bind:value={phone} bind:valid={validPhone}>
+	<InputPhone.Root bind:country allowedCountries={["ES", "GB"]} bind:value={phone} bind:valid={validPhone}>
 		<InputPhone.CountrySelector />
 		<InputPhone.Input id="phone-input" aria-label="Phone number" />
 	</InputPhone.Root>
 	<output>{phone}:{validPhone}</output>
+	<span data-country>{country}</span>
+	<button id="use-spain" type="button" onclick={() => (country = "ES")}>Select Spain</button>
 </section>
 <section id="knob">
 	<Knob.Root bind:value={knob} min={10} max={40} step={5} label="Volume" />

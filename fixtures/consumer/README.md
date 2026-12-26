@@ -22,4 +22,6 @@ bun run test:browser
 
 CI runs the Chromium smoke test in the Bun matrix job. It checks the computed theme colors after importing separate light and dark palettes, reloading the page and resetting a single mode's token.
 
+The `/interactions` route checks keyboard focus restoration, pointer dragging in Sortable, WidgetGrid and Canvas, Carousel movement and scroll position when earlier messages are loaded.
+
 For SSR production, `bun build/ssr-bun/index.js` starts the Bun adapter and `node build/ssr-node/index.js` starts the Node adapter. For static modes use a suitable static host with the required fallback.

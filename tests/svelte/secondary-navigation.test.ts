@@ -67,6 +67,31 @@ it("opens a menubar item from the keyboard and selects an action", async () => {
 	expect(element(target, '[data-value="menu"]').textContent).toBe("menubar");
 });
 
+it("opens a context submenu by keyboard and activates its nested item", async () => {
+	const target = mountFixture(SecondaryNavigation);
+	element(target, "#context-trigger").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+	await vi.waitFor(() => expect(document.getElementById("context-export")).not.toBeNull());
+	const trigger = element(document.body, "#context-export");
+	trigger.focus();
+	await press(trigger, "ArrowRight");
+	await vi.waitFor(() => expect(document.getElementById("context-export-text")).not.toBeNull());
+	await press(element(document.body, "#context-export-text"), "Enter");
+	expect(element(target, '[data-value="menu"]').textContent).toBe("text");
+});
+
+it("preserves the menubar radio selection when reopening the menu", async () => {
+	const target = mountFixture(SecondaryNavigation);
+	const trigger = element(target, "#menubar-file");
+	await press(trigger, "ArrowDown");
+	await vi.waitFor(() => expect(document.getElementById("menubar-wide")).not.toBeNull());
+	await press(element(document.body, "#menubar-wide"), "Enter");
+	expect(element(target, '[data-value="menu-mode"]').textContent).toBe("wide");
+	await vi.waitFor(() => expect(document.getElementById("menubar-wide")).toBeNull());
+	await press(trigger, "ArrowDown");
+	await vi.waitFor(() => expect(element(document.body, "#menubar-wide").getAttribute("aria-checked")).toBe("true"));
+	expect(element(document.body, "#menubar-compact").getAttribute("aria-checked")).toBe("false");
+});
+
 it("renders the drawer title and description and dismisses it through Close", async () => {
 	const target = mountFixture(SecondaryNavigation);
 	await tick();

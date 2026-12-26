@@ -33,6 +33,7 @@
 	let tour = $state(false);
 	let completed = $state(0);
 	let menu = $state("");
+	let menuMode = $state("compact");
 	let hover = $state(false);
 	let tip = $state(false);
 	let drawer = $state(false);
@@ -58,15 +59,30 @@
 
 <ContextMenu.Root>
 	<ContextMenu.Trigger id="context-trigger">Context target</ContextMenu.Trigger>
-	<ContextMenu.Content><ContextMenu.Item id="context-rename" onSelect={() => (menu = "context")}>Rename</ContextMenu.Item></ContextMenu.Content>
+	<ContextMenu.Content>
+		<ContextMenu.Item id="context-rename" onSelect={() => (menu = "context")}>Rename</ContextMenu.Item>
+		<ContextMenu.Sub>
+			<ContextMenu.SubTrigger id="context-export">Export</ContextMenu.SubTrigger>
+			<ContextMenu.SubContent>
+				<ContextMenu.Item id="context-export-text" onSelect={() => (menu = "text")}>Text file</ContextMenu.Item>
+			</ContextMenu.SubContent>
+		</ContextMenu.Sub>
+	</ContextMenu.Content>
 </ContextMenu.Root>
 <Menubar.Root>
 	<Menubar.Menu value="file">
 		<Menubar.Trigger id="menubar-file">File</Menubar.Trigger>
-		<Menubar.Content><Menubar.Item id="menubar-save" onSelect={() => (menu = "menubar")}>Save</Menubar.Item></Menubar.Content>
+		<Menubar.Content>
+			<Menubar.Item id="menubar-save" onSelect={() => (menu = "menubar")}>Save</Menubar.Item>
+			<Menubar.RadioGroup bind:value={menuMode}>
+				<Menubar.RadioItem id="menubar-compact" value="compact">Compact</Menubar.RadioItem>
+				<Menubar.RadioItem id="menubar-wide" value="wide">Wide</Menubar.RadioItem>
+			</Menubar.RadioGroup>
+		</Menubar.Content>
 	</Menubar.Menu>
 </Menubar.Root>
 <output data-value="menu">{menu}</output>
+<output data-value="menu-mode">{menuMode}</output>
 
 <Drawer.Root shouldScaleBackground={false} bind:open={drawer}>
 	<Drawer.Trigger id="open-drawer">Open drawer</Drawer.Trigger>

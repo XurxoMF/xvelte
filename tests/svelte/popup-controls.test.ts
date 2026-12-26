@@ -21,6 +21,12 @@ async function open(target: HTMLElement, trigger: string, popup: string) {
 	return element(document.body, popup);
 }
 
+async function chooseOption(option: HTMLElement) {
+	option.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "mouse", bubbles: true, cancelable: true }));
+	option.dispatchEvent(new PointerEvent("pointerup", { pointerType: "mouse", bubbles: true, cancelable: true }));
+	await tick();
+}
+
 it("labels a portal dialog and dismisses it with Escape", async () => {
 	const target = mountFixture(PopupControls);
 	const dialog = await open(target, "#open-dialog", '[data-slot="dialog-content"]');
@@ -64,12 +70,39 @@ it("binds the selected option and closes the select after choosing it", async ()
 	const select = await open(target, "#open-select", '[data-slot="select-content"]');
 	expect(element(select, "#select-apple").getAttribute("aria-selected")).toBe("true");
 	expect(element(select, "#select-peach").getAttribute("aria-disabled")).toBe("true");
-	const pear = element(select, "#select-pear");
-	pear.dispatchEvent(new PointerEvent("pointerdown", { pointerType: "mouse", bubbles: true, cancelable: true }));
-	pear.dispatchEvent(new PointerEvent("pointerup", { pointerType: "mouse", bubbles: true, cancelable: true }));
-	await tick();
+	await chooseOption(element(select, "#select-pear"));
 	expect(element(target, "#open-select").textContent?.trim()).toBe("pear");
 	await vi.waitFor(() => expect(document.body.querySelector('[role="listbox"][data-slot="select-content"]')).toBeNull());
+});
+
+it("updates multiple selected options independently and leaves a disabled option unchanged", async () => {
+	const target = mountFixture(PopupControls);
+	const select = await open(target, "#open-multi-select", '[data-slot="select-content"]');
+	const trigger = element(target, "#open-multi-select");
+	await chooseOption(element(select, "#multi-peach"));
+	expect(trigger.textContent?.trim()).toBe("apple");
+	await chooseOption(element(select, "#multi-pear"));
+	expect(trigger.textContent?.trim()).toBe("apple,pear");
+	expect(element(select, "#multi-pear").getAttribute("aria-selected")).toBe("true");
+	await chooseOption(element(select, "#multi-apple"));
+	expect(trigger.textContent?.trim()).toBe("pear");
+});
+
+it("skips disabled dropdown items, toggles checkbox choices and dismisses on Escape", async () => {
+	const target = mountFixture(PopupControls);
+	const menu = await open(target, "#open-menu", '[data-slot="dropdown-menu-content"]');
+	const pinned = element(menu, "#menu-pinned");
+	const read = element(menu, "#menu-read");
+	pinned.focus();
+	await press(pinned, "ArrowDown");
+	expect(document.activeElement).toBe(read);
+	await press(read, "Enter");
+	await press(pinned, "Enter");
+	expect(element(target, '[data-value="checked-actions"]').textContent).toBe("read,pinned");
+	expect(read.getAttribute("aria-checked")).toBe("true");
+	expect(element(menu, "#menu-archived").getAttribute("aria-checked")).toBe("false");
+	await press(read, "Escape");
+	await vi.waitFor(() => expect(document.body.querySelector('[data-slot="dropdown-menu-content"]')).toBeNull());
 });
 
 it("dispatches a dropdown action and closes the menu", async () => {

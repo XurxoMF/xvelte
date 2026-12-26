@@ -10,12 +10,17 @@ it("selects available calendar days and keeps the selected day when paging", asy
 	const target = mountFixture(ValueControls);
 	const calendar = element(target, "#date");
 	const day = (date: string) => element(calendar, `[data-slot="calendar-day"][data-value="${date}"]`);
+	expect(element<HTMLButtonElement>(calendar, '[data-slot="calendar-prev-button"]').disabled).toBe(true);
 	expect(day("2026-03-13").getAttribute("aria-disabled")).toBe("true");
 	await click(calendar, '[data-slot="calendar-day"][data-value="2026-03-12"]');
 	expect(element(calendar, "output").textContent).toBe("2026-03-12");
 	await click(calendar, '[data-slot="calendar-next-button"]');
-	expect(calendar.querySelector('[data-slot="calendar-day"][data-value="2026-04-15"]')).not.toBeNull();
+	expect(element<HTMLButtonElement>(calendar, '[data-slot="calendar-next-button"]').disabled).toBe(true);
+	expect(day("2026-04-16").getAttribute("aria-disabled")).toBe("true");
+	await click(calendar, '[data-slot="calendar-day"][data-value="2026-04-16"]');
 	expect(element(calendar, "output").textContent).toBe("2026-03-12");
+	await click(calendar, '[data-slot="calendar-day"][data-value="2026-04-15"]');
+	expect(element(calendar, "output").textContent).toBe("2026-04-15");
 });
 
 it("publishes both endpoints of a calendar range chosen through the day controls", async () => {
@@ -24,6 +29,15 @@ it("publishes both endpoints of a calendar range chosen through the day controls
 	await click(range, '[data-slot="calendar-range-day"][data-value="2026-03-16"]');
 	await click(range, '[data-slot="calendar-range-day"][data-value="2026-03-19"]');
 	expect(element(range, "output").textContent).toBe("2026-03-16:2026-03-19");
+});
+
+it("keeps the start date when selecting a range that crosses into the next month", async () => {
+	const target = mountFixture(ValueControls);
+	const range = element(target, "#range");
+	await click(range, '[data-slot="calendar-range-day"][data-value="2026-03-27"]');
+	await click(range, '[data-slot="calendar-range-next-button"]');
+	await click(range, '[data-slot="calendar-range-day"][data-value="2026-04-03"]');
+	expect(element(range, "output").textContent).toBe("2026-03-27:2026-04-03");
 });
 
 it("pages the date strip without changing the existing selection", async () => {
@@ -54,6 +68,22 @@ it("binds normalized phone values and reports incomplete numbers", async () => {
 	expect(element(target, "#phone output").textContent).toBe("+34612345678:true");
 	await edit(input, "61");
 	expect(element(target, "#phone output").textContent).toBe("+3461:false");
+});
+
+it("detects the country of an international number and responds to a bound country change", async () => {
+	const target = mountFixture(ValueControls);
+	const phone = element(target, "#phone");
+	const input = element<HTMLInputElement>(phone, "#phone-input");
+	await edit(input, "+44 20 7946 0018");
+	expect(element(phone, "output").textContent).toBe("+442079460018:true");
+	expect(element(phone, "[data-country]").textContent).toBe("GB");
+	expect(element(phone, "[data-input-phone-country-selector]").textContent).toContain("+44");
+
+	await edit(input, "");
+	await click(phone, "#use-spain");
+	expect(element(phone, "[data-input-phone-country-selector]").textContent).toContain("+34");
+	await edit(input, "612345678");
+	expect(element(phone, "output").textContent).toBe("+34612345678:true");
 });
 
 it("moves the knob and point picker by their configured steps and clamps keyboard boundaries", async () => {

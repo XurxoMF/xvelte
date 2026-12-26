@@ -22,6 +22,34 @@ it("renders Markdown headings, lists, alerts and footnotes with safe markup", ()
 	expect(backReference.hash).toBe(`#${reference.id}`);
 });
 
+it("resolves Markdown references and renders GFM tasks, aligned tables and repeated footnotes", () => {
+	const target = mountFixture(ContentComponents);
+	const markdown = element(target, "#markdown-references");
+	expect(element(markdown, 'a[href="/handbook"]').textContent).toBe("the handbook");
+	expect(element(markdown, 'img[src="/map.png"]').getAttribute("alt")).toBe("Map");
+	const references = [...markdown.querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-reference-link"]')];
+	const backReferences = [...markdown.querySelectorAll<HTMLAnchorElement>('[data-slot="footnote-back-reference"]')];
+	expect(references).toHaveLength(2);
+	expect(new Set(references.map((reference) => reference.id)).size).toBe(2);
+	expect(backReferences.map((reference) => reference.hash)).toEqual(references.map((reference) => `#${reference.id}`));
+	for (const reference of references) expect(element(markdown, reference.hash).textContent).toContain("Shared note.");
+
+	const prepared = element<HTMLButtonElement>(markdown, '[role="checkbox"][aria-label="Prepared"]');
+	const reviewed = element<HTMLButtonElement>(markdown, '[role="checkbox"][aria-label="Reviewed"]');
+	expect(prepared.getAttribute("aria-checked")).toBe("true");
+	expect(reviewed.getAttribute("aria-checked")).toBe("false");
+	expect(prepared.disabled && reviewed.disabled).toBe(true);
+	const total = element(markdown, "tbody td:last-child");
+	expect(total.textContent?.trim()).toBe("3");
+	expect(total.style.textAlign).toBe("right");
+});
+
+it("preserves custom HTML attributes only in trusted mode", () => {
+	const target = mountFixture(ContentComponents);
+	expect(element(target, "#markdown-references").querySelector("[data-example]")).toBeNull();
+	expect(element(target, '#markdown-trusted [data-example="enabled"]').textContent).toBe("Example markup");
+});
+
 it("exposes progress, loading, status and placeholder semantics", () => {
 	const target = mountFixture(ContentComponents);
 	const determinate = element(target, '[aria-label="Upload"]');

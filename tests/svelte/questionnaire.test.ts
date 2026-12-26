@@ -13,17 +13,36 @@ it("blocks a required unanswered step and retains the selected answer when movin
 
 	await click(target, "#incremental");
 	await click(target, "#next");
+	await click(target, "#skip-note");
 	expect(element(target, "#now").textContent?.trim()).toBe("Now");
+	await click(target, "#previous");
 	await click(target, "#previous");
 	expect(element<HTMLInputElement>(target, "#incremental input").checked).toBe(true);
 });
 
-it("submits both answers via the real form when all required steps are complete", async () => {
+it("skips an optional step and submits the completed required answers", async () => {
 	const target = mountFixture(QuestionnaireHarness);
 	await tick();
 	await click(target, "#incremental");
 	await click(target, "#next");
+	await click(target, "#skip-note");
 	await click(target, "#later");
 	await click(target, "#submit-answers");
-	expect(element(target, "output").textContent).toBe("incremental:later");
+	expect(element(target, "output").textContent).toBe("incremental:later:skipped");
+});
+
+it("resets the active step and clears answers across the form", async () => {
+	const target = mountFixture(QuestionnaireHarness);
+	await tick();
+	await click(target, "#incremental");
+	await click(target, "#next");
+	await click(target, "#summary");
+	await click(target, "#next");
+	await click(target, "#later");
+	await click(target, "#reset-answers");
+
+	expect(element<HTMLFieldSetElement>(target, "fieldset:has(#incremental)").hidden).toBe(false);
+	for (const id of ["incremental", "summary", "later"]) {
+		expect(element<HTMLInputElement>(target, `#${id} input`).checked).toBe(false);
+	}
 });

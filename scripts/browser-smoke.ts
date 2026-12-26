@@ -3,6 +3,7 @@ import { chromium } from "playwright-core";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+import { verifyBrowserInteractions } from "./browser-interactions.js";
 
 // Prefer a configured or system browser, then let Playwright use its installed Chromium.
 const root = resolve("fixtures/consumer");
@@ -151,10 +152,12 @@ try {
 
 	// The custom icon should still render after hydration and the browser log should be clear of errors.
 	assert.equal(await page.locator("[data-xvelte-custom-check]").count(), 1);
+	await verifyBrowserInteractions(page, url);
 	assert.deepEqual(errors, []);
 	console.log(
 		"SSR response, hydration, custom icons, localized fallback, theme and font CSS overrides, palette import, persistence/reset, dialog and modular color picker verified."
 	);
+	console.log("Pointer drag, carousel navigation and transcript anchoring verified.");
 } finally {
 	// Close Chromium and release the test port even if a check fails.
 	await browser?.close();

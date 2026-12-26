@@ -8,6 +8,8 @@
 	import * as Sheet from "../../../src/lib/components/sheet/index.js";
 
 	let select = $state("apple");
+	let selectedFruit = $state<string[]>(["apple"]);
+	let checkedActions = $state<string[]>([]);
 	let confirm = $state(0);
 	let command = $state("");
 	let menu = $state("");
@@ -61,11 +63,25 @@
 	</Select.Content>
 </Select.Root>
 
+<Select.Root type="multiple" bind:value={selectedFruit}>
+	<Select.Trigger id="open-multi-select" aria-label="Fruits">{selectedFruit.join(",")}</Select.Trigger>
+	<Select.Content>
+		<Select.Item id="multi-apple" value="apple" label="Apple" />
+		<Select.Item id="multi-pear" value="pear" label="Pear" />
+		<Select.Item id="multi-peach" value="peach" label="Peach" disabled />
+	</Select.Content>
+</Select.Root>
+
 <Dropdown.Root>
 	<Dropdown.Trigger id="open-menu">Actions</Dropdown.Trigger>
 	<Dropdown.Content>
 		<Dropdown.Item id="menu-rename" onSelect={() => (menu = "rename")}>Rename</Dropdown.Item>
 		<Dropdown.Item disabled>Unavailable</Dropdown.Item>
+		<Dropdown.CheckboxGroup bind:value={checkedActions}>
+			<Dropdown.CheckboxItem id="menu-pinned" value="pinned" closeOnSelect={false}>Pinned</Dropdown.CheckboxItem>
+			<Dropdown.CheckboxItem id="menu-archived" value="archived" disabled>Archived</Dropdown.CheckboxItem>
+			<Dropdown.CheckboxItem id="menu-read" value="read" closeOnSelect={false}>Read</Dropdown.CheckboxItem>
+		</Dropdown.CheckboxGroup>
 	</Dropdown.Content>
 </Dropdown.Root>
 
@@ -83,3 +99,4 @@
 <output data-value="confirm">{confirm}</output>
 <output data-value="command">{command}</output>
 <output data-value="menu">{menu}</output>
+<output data-value="checked-actions">{checkedActions.join(",")}</output>

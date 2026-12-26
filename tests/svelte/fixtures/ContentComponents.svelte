@@ -47,6 +47,26 @@
 			'<div onclick="alert(1)"><script>alert(1)</scr' + "ipt><b>Allowed bold</b></div>"
 		].join("\n")
 	);
+	const referenceAst = parseMarkdown(
+		[
+			"Read [the handbook][guide] and see ![Map][map].",
+			"",
+			"First note[^shared], second note[^shared].",
+			"",
+			"- [x] Prepared",
+			"- [ ] Reviewed",
+			"",
+			"| Stage | Total |",
+			"| :---- | ----: |",
+			"| Build |     3 |",
+			"",
+			"[guide]: /handbook",
+			"[map]: /map.png",
+			"[^shared]: Shared note.",
+			"",
+			'<div data-example="enabled">Example markup</div>'
+		].join("\n")
+	);
 	let calls = $state(0);
 </script>
 
@@ -144,3 +164,6 @@
 	<CodeBlock.Content><CodeBlock.Line code="const n = 1;" /></CodeBlock.Content>
 </CodeBlock.Root>
 <output>{calls}</output>
+
+<section id="markdown-references"><Markdown.Root ast={referenceAst} /></section>
+<section id="markdown-trusted"><Markdown.Root ast={referenceAst} html="trusted" leadingIntroduction={false} /></section>

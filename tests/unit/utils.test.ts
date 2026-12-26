@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanForPath, cn, formatTime, sleep, someInSet } from "../../src/lib/utils.js";
+import { cleanForPath, cn, formatTime, padCenter, padSides, sleep, someInSet } from "../../src/lib/utils.js";
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -16,6 +16,28 @@ describe("shared utilities", () => {
 
 	it("formats milliseconds in the requested unit", () => {
 		expect(formatTime(90_000, { to: "minutes", decimals: 2 })).toBe("1.50");
+	});
+
+	it("pads on either side or between strings and leaves overlong content intact", () => {
+		expect(padSides("x", 3)).toBe("x  ");
+		expect(padSides("7", 3, { padChar: "0", position: "left" })).toBe("007");
+		expect(padSides("wide", 2)).toBe("wide");
+		expect(padCenter("a", "z", 5, { padChar: "." })).toBe("a...z");
+		expect(padCenter("long", "end", 2)).toBe("longend");
+	});
+
+	it("formats default seconds, fractional hours and fractional days", () => {
+		expect(formatTime(1_500)).toBe("2");
+		expect(formatTime(1_500, { to: "seconds", decimals: 1 })).toBe("1.5");
+		expect(formatTime(5_400_000, { to: "hours", decimals: 1 })).toBe("1.5");
+		expect(formatTime(129_600_000, { to: "days", decimals: 1 })).toBe("1.5");
+	});
+
+	it("returns an empty path for reserved characters and handles an empty set", () => {
+		expect(cleanForPath(" ?* / ")).toBe("");
+		const predicate = vi.fn();
+		expect(someInSet(new Set<number>(), predicate)).toBe(false);
+		expect(predicate).not.toHaveBeenCalled();
 	});
 
 	it("stops checking a set as soon as its predicate matches", () => {

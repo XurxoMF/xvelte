@@ -6,6 +6,26 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	await page.goto(`${url}/interactions`);
 	await page.getByRole("heading", { name: "Browser interactions" }).waitFor();
 
+	await page.getByRole("button", { name: "Choose a date" }).click();
+	const calendar = page.locator('[data-slot="calendar"]');
+	const monthTrigger = calendar.getByRole("combobox", { name: "Select a month" });
+	await monthTrigger.click();
+	await page.getByRole("listbox", { name: "Select a month" }).getByRole("option", { name: "Jul", exact: true }).click();
+	assert.equal((await monthTrigger.textContent())?.trim(), "Jul");
+
+	const yearTrigger = calendar.getByRole("combobox", { name: "Select a year" });
+	await yearTrigger.press("Enter");
+	const yearList = page.getByRole("listbox", { name: "Select a year" });
+	await yearList.locator('[data-value="2026"][data-highlighted]').waitFor();
+	await yearTrigger.press("ArrowDown");
+	await yearTrigger.press("Enter");
+	await yearList.waitFor({ state: "hidden" });
+	assert.equal((await yearTrigger.textContent())?.trim(), "2027");
+	assert(await yearTrigger.evaluate((trigger) => trigger === document.activeElement));
+	await calendar.locator('[data-slot="calendar-day"][data-value="2027-07-10"]').waitFor();
+	await page.keyboard.press("Escape");
+	await calendar.waitFor({ state: "hidden" });
+
 	const scrollArea = page.locator("#scroll-area-flow");
 	const corner = scrollArea.locator('[data-slot="scroll-area-corner"]');
 	await corner.waitFor();

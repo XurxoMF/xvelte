@@ -1,31 +1,21 @@
 <script lang="ts">
-	import { RangeCalendar as Primitive } from "bits-ui";
 	import { CalendarDate, type DateValue } from "@internationalized/date";
 	import * as CalendarRange from "$xvelte/components/calendar-range/index.js";
 
 	let placeholder = $state<DateValue>(new CalendarDate(2026, 8, 13));
 </script>
 
-<Primitive.Root
-	bind:placeholder
-	calendarLabel="Custom calendar"
-	weekdayFormat="short"
-	class="group/calendar w-fit [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)]"
->
-	{#snippet children({ months, weekdays })}
+<CalendarRange.Root bind:placeholder captionLayout="dropdown" calendarLabel="Custom calendar">
+	{#snippet children({ months, weekdays, caption })}
 		<CalendarRange.Months>
 			<CalendarRange.Nav>
 				<CalendarRange.PrevButton />
 				<CalendarRange.NextButton />
 			</CalendarRange.Nav>
-			{#each months as month (month)}
+			{#each months as month, monthIndex (monthIndex)}
 				<CalendarRange.Month>
 					<CalendarRange.Header>
-						<CalendarRange.Heading />
-						<div class="flex gap-2">
-							<CalendarRange.MonthSelect />
-							<CalendarRange.YearSelect />
-						</div>
+						{@render caption(month.value, monthIndex)}
 					</CalendarRange.Header>
 
 					<CalendarRange.Grid>
@@ -54,4 +44,4 @@
 			{/each}
 		</CalendarRange.Months>
 	{/snippet}
-</Primitive.Root>
+</CalendarRange.Root>

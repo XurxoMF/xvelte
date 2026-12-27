@@ -170,5 +170,7 @@
 	"xvelte_video_mute": "Mute video",
 	"xvelte_video_volume": "Video volume",
 	"xvelte_video_fullscreen_enter": "Enter fullscreen",
-	"xvelte_video_fullscreen_exit": "Exit fullscreen"
+	"xvelte_video_fullscreen_exit": "Exit fullscreen",
+	"xvelte_calendar_select_month": "Select a month",
+	"xvelte_calendar_select_year": "Select a year"
 }

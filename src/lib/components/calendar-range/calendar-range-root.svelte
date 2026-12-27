@@ -14,6 +14,16 @@
 		years?: RangeCalendarPrimitive.YearSelectProps["years"] | undefined;
 		monthFormat?: RangeCalendarPrimitive.MonthSelectProps["monthFormat"] | undefined;
 		yearFormat?: RangeCalendarPrimitive.YearSelectProps["yearFormat"] | undefined;
+		/** Replaces the built-in layout with a composition using this root's calendar state. */
+		children?:
+			| Snippet<
+					[
+						state: Parameters<NonNullable<RangeCalendarPrimitive.RootProps["children"]>>[0] & {
+							caption: Snippet<[month: DateValue, monthIndex: number]>;
+						}
+					]
+			  >
+			| undefined;
 		day?: Snippet<[{ day: DateValue; outsideMonth: boolean }]> | undefined;
 	};
 </script>
@@ -43,6 +53,7 @@
 		monthFormat: monthFormatProp,
 		yearFormat = "numeric",
 		day,
+		children: layout,
 		disableDaysOutsideMonth = false,
 		...restProps
 	}: RootProps = $props();
@@ -56,6 +67,10 @@
 		return "long";
 	});
 </script>
+
+{#snippet caption(month: DateValue, monthIndex: number)}
+	<CalendarRange.Caption {captionLayout} months={monthsProp} {monthFormat} {years} {yearFormat} {month} bind:placeholder {locale} {monthIndex} />
+{/snippet}
 
 <RangeCalendarPrimitive.Root
 	bind:ref
@@ -74,58 +89,52 @@
 	{...restProps}
 >
 	{#snippet children({ months, weekdays })}
-		<CalendarRange.Months>
-			<CalendarRange.Nav>
-				<CalendarRange.PrevButton variant={buttonVariant} />
-				<CalendarRange.NextButton variant={buttonVariant} />
-			</CalendarRange.Nav>
-			{#each months as month, monthIndex (month)}
-				<CalendarRange.Month>
-					<CalendarRange.Header>
-						<CalendarRange.Caption
-							{captionLayout}
-							months={monthsProp}
-							{monthFormat}
-							{years}
-							{yearFormat}
-							month={month.value}
-							bind:placeholder
-							{locale}
-							{monthIndex}
-						/>
-					</CalendarRange.Header>
+		{#if layout}
+			{@render layout({ months, weekdays, caption })}
+		{:else}
+			<CalendarRange.Months>
+				<CalendarRange.Nav>
+					<CalendarRange.PrevButton variant={buttonVariant} />
+					<CalendarRange.NextButton variant={buttonVariant} />
+				</CalendarRange.Nav>
+				{#each months as month, monthIndex (monthIndex)}
+					<CalendarRange.Month>
+						<CalendarRange.Header>
+							{@render caption(month.value, monthIndex)}
+						</CalendarRange.Header>
 
-					<CalendarRange.Grid>
-						<CalendarRange.GridHead>
-							<CalendarRange.GridRow class="select-none">
-								{#each weekdays as weekday (weekday)}
-									<CalendarRange.HeadCell>
-										{weekday.slice(0, 2)}
-									</CalendarRange.HeadCell>
-								{/each}
-							</CalendarRange.GridRow>
-						</CalendarRange.GridHead>
-						<CalendarRange.GridBody>
-							{#each month.weeks as weekDates (weekDates)}
-								<CalendarRange.GridRow>
-									{#each weekDates as date (date)}
-										<CalendarRange.Cell {date} month={month.value}>
-											{#if day}
-												{@render day({
-													day: date,
-													outsideMonth: !isEqualMonth(date, month.value)
-												})}
-											{:else}
-												<CalendarRange.Day />
-											{/if}
-										</CalendarRange.Cell>
+						<CalendarRange.Grid>
+							<CalendarRange.GridHead>
+								<CalendarRange.GridRow class="select-none">
+									{#each weekdays as weekday (weekday)}
+										<CalendarRange.HeadCell>
+											{weekday.slice(0, 2)}
+										</CalendarRange.HeadCell>
 									{/each}
 								</CalendarRange.GridRow>
-							{/each}
-						</CalendarRange.GridBody>
-					</CalendarRange.Grid>
-				</CalendarRange.Month>
-			{/each}
-		</CalendarRange.Months>
+							</CalendarRange.GridHead>
+							<CalendarRange.GridBody>
+								{#each month.weeks as weekDates (weekDates)}
+									<CalendarRange.GridRow>
+										{#each weekDates as date (date)}
+											<CalendarRange.Cell {date} month={month.value}>
+												{#if day}
+													{@render day({
+														day: date,
+														outsideMonth: !isEqualMonth(date, month.value)
+													})}
+												{:else}
+													<CalendarRange.Day />
+												{/if}
+											</CalendarRange.Cell>
+										{/each}
+									</CalendarRange.GridRow>
+								{/each}
+							</CalendarRange.GridBody>
+						</CalendarRange.Grid>
+					</CalendarRange.Month>
+				{/each}
+			</CalendarRange.Months>
+		{/if}
 	{/snippet}
 </RangeCalendarPrimitive.Root>

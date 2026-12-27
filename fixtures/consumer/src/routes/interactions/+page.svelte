@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { parseDate } from "@internationalized/date";
+	import * as Calendar from "@xurxomf/xvelte/components/calendar";
 	import * as Canvas from "@xurxomf/xvelte/components/canvas";
 	import * as Carousel from "@xurxomf/xvelte/components/carousel";
 	import * as Compare from "@xurxomf/xvelte/components/compare-slider";
@@ -6,6 +8,7 @@
 	import * as IPv4 from "@xurxomf/xvelte/components/input-ipv4";
 	import * as MessageScroller from "@xurxomf/xvelte/components/message-scroller";
 	import * as PointPicker from "@xurxomf/xvelte/components/point-picker";
+	import * as Popover from "@xurxomf/xvelte/components/popover";
 	import * as ScrollArea from "@xurxomf/xvelte/components/scroll-area";
 	import * as Sortable from "@xurxomf/xvelte/components/sortable";
 	import * as Stepper from "@xurxomf/xvelte/components/stepper";
@@ -28,6 +31,7 @@
 	let committedPoint = $state("");
 	let comparison = $state(50);
 	let address = $state<string | null>("192.168.0.1");
+	let calendarMonth = $state(parseDate("2026-03-10"));
 </script>
 
 <main class="mx-auto max-w-xl space-y-8 p-6">
@@ -102,6 +106,34 @@
 				{/each}
 			</Stepper.Nav>
 		</Stepper.Root>
+	</section>
+
+	<section id="calendar-flow">
+		<Popover.Root>
+			<Popover.Trigger>Choose a date</Popover.Trigger>
+			<Popover.Content>
+				<Calendar.Root type="single" captionLayout="dropdown" bind:placeholder={calendarMonth} years={[2025, 2026, 2027]} locale="en-US">
+					{#snippet children({ months, caption })}
+						{#each months as month, monthIndex (monthIndex)}
+							<Calendar.Month>
+								<Calendar.Header>{@render caption(month.value, monthIndex)}</Calendar.Header>
+								<Calendar.Grid>
+									<Calendar.GridBody>
+										{#each month.weeks as week (week)}
+											<Calendar.GridRow>
+												{#each week as date (date)}
+													<Calendar.Cell {date} month={month.value}><Calendar.Day /></Calendar.Cell>
+												{/each}
+											</Calendar.GridRow>
+										{/each}
+									</Calendar.GridBody>
+								</Calendar.Grid>
+							</Calendar.Month>
+						{/each}
+					{/snippet}
+				</Calendar.Root>
+			</Popover.Content>
+		</Popover.Root>
 	</section>
 
 	<section id="history-flow">

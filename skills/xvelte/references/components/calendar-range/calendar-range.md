@@ -42,7 +42,7 @@ Root
             └── GridBody → GridRow → Cell → Day
 ```
 
-Unlike the underlying Bits UI Root, the local Root does not accept `children` or `child`; it owns this composition. Use the `day` snippet for supported day-content customization. The remaining exports support the built-in implementation and advanced composition with a Bits UI Range Calendar root.
+Root renders this layout by default. Pass a `day` snippet to customize day content or a `children` snippet to compose the entire layout with xvelte parts.
 
 ## Basic usage
 
@@ -134,7 +134,7 @@ Disabled dates cannot be focused or selected. With `excludeDisabled`, Bits UI al
 <CalendarRange.Root captionLayout="dropdown" years={Array.from({ length: 11 }, (_, index) => 2026 + index)} calendarLabel="Project period" />
 ```
 
-`dropdown` shows both native selects. Use `dropdown-months` or `dropdown-years` for only one. Dropdown captions use short month names by default; label captions use long month names.
+`dropdown` shows both xvelte Select menus. Use `dropdown-months` or `dropdown-years` for only one. Dropdown captions use short month names by default; label captions use long month names.
 
 ### Multiple visible months
 
@@ -151,7 +151,7 @@ With `pagedNavigation`, previous/next moves by the number of visible months. Wit
 ```
 
 `locale` formats month, year, weekday, day accessibility text, and dropdown options. The built-in header displays the first two characters of each formatted weekday, so verify narrow and non-Latin labels in every supported locale.
-When `locale` is omitted, Root uses the active Paraglide locale.
+When `locale` is omitted, Root uses the locale from xvelte localization.
 
 ### Custom day content
 
@@ -180,26 +180,30 @@ Render `CalendarRange.Day` inside the snippet to preserve Bits UI's roles, focus
 
 `readonly` keeps navigation and focus available but prevents selection changes. `disabled` prevents calendar focus and selection.
 
+### Custom composition
+
+Define `children({ months, weekdays, caption })` on `CalendarRange.Root`. Render `caption(month.value, monthIndex)` in each month header to use the root's `captionLayout`, locale, and configured choices. Key the month containers by their position so the caption controls retain focus while the visible dates change. Render the weeks and days of each month with the matching grid parts.
+
 ## Public API
 
 Calendar Range wraps the installed stable `bits-ui@2.18.1` primitive. The tables document the local options and important inherited behavior; use the complete [Bits UI Range Calendar API](https://bits-ui.com/docs/components/range-calendar#api-reference) for native attributes and advanced primitive details. The component's `index.ts`, exported types, and source are the source of truth.
 
 ### `CalendarRange.Root`
 
-Type: `RootProps`, based on Bits UI `RangeCalendar.RootProps` with `children` and `child` removed, plus local caption, navigation, and day options.
+Type: `RootProps`, based on Bits UI `RangeCalendar.RootProps` with a xvelte `children` snippet and local caption, navigation, and day options.
 
 | Prop                      | Type                                                             | Default                                | Behavior                                                                                                       |
 | ------------------------- | ---------------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `value`                   | `DateRange`                                                      | `{ start: undefined, end: undefined }` | Bindable range. Each endpoint is a `DateValue \| undefined`; start is always ordered before end when complete. |
 | `placeholder`             | `DateValue`                                                      | Current date                           | Bindable focused/view date; selection, navigation, and caption dropdowns update it.                            |
 | `buttonVariant`           | `Button.RootVariants`                                            | `"ghost"`                              | Applies any local Button variant to previous and next controls.                                                |
-| `captionLayout`           | `"label" \| "dropdown" \| "dropdown-months" \| "dropdown-years"` | `"label"`                              | Chooses plain formatted text or month/year native selects.                                                     |
+| `captionLayout`           | `"label" \| "dropdown" \| "dropdown-months" \| "dropdown-years"` | `"label"`                              | Chooses plain formatted text or month/year xvelte Select menus.                                                |
 | `months`                  | `number[]`                                                       | All months                             | Limits month values shown by MonthSelect.                                                                      |
 | `years`                   | `number[]`                                                       | Bits UI-derived range                  | Sets year values shown by YearSelect.                                                                          |
 | `monthFormat`             | `Intl...['month'] \| (month: number) => string`                  | Contextual                             | Defaults to `"short"` for dropdown captions and `"long"` for label captions.                                   |
 | `yearFormat`              | `Intl...['year'] \| (year: number) => string`                    | `"numeric"`                            | Formats year captions and options.                                                                             |
 | `weekdayFormat`           | `Intl.DateTimeFormatOptions["weekday"]`                          | `"short"`                              | Formats weekday data; the built-in header displays its first two characters.                                   |
-| `locale`                  | `string`                                                         | Paraglide                              | Locale used for visible and accessible date text.                                                              |
+| `locale`                  | `string`                                                         | App locale                             | Locale used for visible and accessible date text.                                                              |
 | `day`                     | `Snippet<[{ day: DateValue; outsideMonth: boolean }]>`           | —                                      | Replaces the default Day; render `CalendarRange.Day` inside to preserve behavior.                              |
 | `minDays` / `maxDays`     | `number`                                                         | `undefined`                            | Inclusive minimum and maximum number of days in a completed range.                                             |
 | `minValue` / `maxValue`   | `DateValue`                                                      | `undefined`                            | Constrains selectable dates and caption navigation/options.                                                    |
@@ -222,7 +226,7 @@ Type: `RootProps`, based on Bits UI `RangeCalendar.RootProps` with `children` an
 | `ref`                     | `HTMLDivElement \| null`                                         | `null`                                 | Bindable reference to the Bits UI root element.                                                                |
 | `class`                   | `string`                                                         | `undefined`                            | Merged with the local surface, padding, cell variables, and composition-aware backgrounds.                     |
 
-Root forwards compatible native `div` and ARIA attributes. `children` and `child` are intentionally unavailable because xvelte renders the complete calendar body.
+Root forwards compatible native `div` and ARIA attributes. The optional `children({ months, weekdays, caption })` snippet replaces the built-in layout.
 
 The installed Bits UI source defaults `disableDaysOutsideMonth` to `true`, while local Root explicitly defaults it to `false`. The local behavior documented above takes precedence. Pass `disableDaysOutsideMonth` when adjacent-month dates should be shown but unavailable.
 
@@ -239,7 +243,7 @@ After the first valid selection, only `start` is set. Selecting a valid second e
 
 ### Navigation and caption components
 
-These exports support the built-in structure and advanced composition. Bits UI-backed parts require a surrounding Bits UI Range Calendar context.
+Use these parts inside `CalendarRange.Root` to compose your own layout.
 
 | Component     | Props type         | Default element | Local behavior and important props                                                                                                 |
 | ------------- | ------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -316,14 +320,14 @@ Notable local styling behavior:
 - The provisional range under pointer or keyboard focus uses `data-highlighted` state supplied by Bits UI.
 - Today uses accent colors when unselected; outside-month and disabled dates are muted; unavailable dates are struck through.
 - Navigation icons rotate in right-to-left layouts.
-- Month/year dropdowns keep a transparent native select over a styled visual label.
+- Built-in caption menus use the compact xvelte Select trigger and a scrollable option list.
 - Public `class` props are merged after local classes with `cn`, except GridHead and GridBody, which forward primitive props directly because they add no local class.
 
 Check the installed Bits UI API before relying on dependency-owned selectors across upgrades.
 
 ## Accessibility
 
-Bits UI supplies grid semantics, date labels, range announcements, roving focus, keyboard navigation, and selection behavior. Local wrappers preserve those attributes and keep native selects for dropdown captions.
+Bits UI supplies grid semantics, date labels, range announcements, roving focus, keyboard navigation, and selection behavior. Local wrappers preserve those attributes and use xvelte Select for dropdown captions.
 
 - Always provide a specific `calendarLabel`, such as “Travel dates” or “Reporting period”. Bits UI appends the visible month/year.
 - Arrow Left/Right moves focus by one day; Arrow Up/Down moves by one week. Enter and Space select the focused date.
@@ -333,27 +337,27 @@ Bits UI supplies grid semantics, date labels, range announcements, roving focus,
 - Read-only calendars remain focusable and navigable; disabled calendars do not.
 - If a custom `day` snippet replaces CalendarRange.Day, keyboard and screen-reader behavior can be lost. Keep CalendarRange.Day as the interactive part.
 - Decorative navigation icons are not accessible names. Bits UI supplies the buttons' labels.
-- Month/year dropdowns contain real native selects. Do not remove the transparent select or make the visible `aria-hidden` label interactive.
+- Open caption menus with Enter or Space and navigate their options with the arrow keys. Escape closes the list and keeps focus on its trigger.
 - Do not communicate today, selection endpoints, range middle, disabled, or unavailable state only through color. Add visible instructions or summaries when those distinctions matter.
 
 Calendar Range does not provide a text-entry alternative or surrounding dialog/popover focus management. Compose those separately when required.
 
 ## Localization
 
-Calendar Range has no Paraglide message keys, but Root uses `getLocale()` from the generated Paraglide runtime as its default `locale`. Date text is generated from `locale`, `calendarLabel`, `monthFormat`, `yearFormat`, and `weekdayFormat`. The installed Bits UI primitive also contains English accessibility defaults and announcements:
+Root defaults to the locale provided by xvelte localization. The caption triggers use `xvelte_calendar_select_month` and `xvelte_calendar_select_year` for their accessible names. Date text is generated from `locale`, `calendarLabel`, `monthFormat`, `yearFormat`, and `weekdayFormat`. The installed Bits UI primitive also contains English accessibility defaults and announcements:
 
 | Copy/input          | Local or dependency default | Purpose                                                                   |
 | ------------------- | --------------------------- | ------------------------------------------------------------------------- |
-| `locale`            | Paraglide                   | Formats visible and accessible dates, weekdays, months, and years.        |
+| `locale`            | App locale                  | Formats visible and accessible dates, weekdays, months, and years.        |
 | `calendarLabel`     | `Event`                     | Accessible calendar purpose; visible month/year is appended.              |
 | `monthFormat`       | Contextual                  | Long for label captions and short for dropdown captions by default.       |
 | `yearFormat`        | `numeric`                   | Formats year labels and options.                                          |
 | `weekdayFormat`     | `short`                     | Produces weekday strings; local Root displays their first two characters. |
 | Navigation labels   | `Previous`, `Next`          | Accessible names for the two navigation buttons.                          |
-| Dropdown labels     | `Select a month/year`       | Accessible names for the native caption selects.                          |
+| Dropdown labels     | `Select a month/year`       | Accessible names for the caption triggers.                                |
 | Range announcements | English dependency strings  | Announces a selected date, completed range, or cleared selection.         |
 
-Always pass a translated, context-specific `calendarLabel`. Month/year formatting follows `locale`, but the navigation, select, and live-announcement strings cannot all be replaced through local Root. Fully localizing those strings requires adapting the exported wrappers or using an advanced custom composition.
+Always pass a translated, context-specific `calendarLabel`. Month/year formatting follows `locale`, but the navigation and live-announcement strings cannot all be replaced through local Root. Fully localizing those strings requires adapting the exported wrappers or using an advanced custom composition.
 
 Translate surrounding instructions, selected-range summaries, validation feedback, and empty states in the app. Technical values such as data attributes, caption layouts, and ISO date strings are not translated.
 

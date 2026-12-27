@@ -4,6 +4,7 @@
 	import * as CalendarRange from "../../../src/lib/components/calendar-range/index.js";
 
 	let placeholder = $state(parseDate("2026-03-10"));
+	let twoMonths = $state(parseDate("2026-12-10"));
 	let rangeMonth = $state(parseDate("2026-12-10"));
 	const layouts = ["dropdown", "dropdown-years"] as const;
 	let yearCaptionMonths = $state({
@@ -46,4 +47,9 @@
 		yearFormat={(year) => `Year ${year}`}
 	/>
 	<output>{rangeMonth.toString()}</output>
+</section>
+
+<section id="two-months">
+	<Calendar.Root type="single" bind:placeholder={twoMonths} numberOfMonths={2} captionLayout="dropdown" locale="en-US" years={[2026, 2027, 2028]} />
+	<output>{twoMonths.toString()}</output>
 </section>

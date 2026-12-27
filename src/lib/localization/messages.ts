@@ -683,3 +683,11 @@ export function xvelte_video_fullscreen_enter() {
 export function xvelte_video_fullscreen_exit() {
 	return "Exit fullscreen";
 }
+
+export function xvelte_calendar_select_month() {
+	return "Select a month";
+}
+
+export function xvelte_calendar_select_year() {
+	return "Select a year";
+}

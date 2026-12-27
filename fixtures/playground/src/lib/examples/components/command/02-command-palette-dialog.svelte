@@ -26,18 +26,21 @@
 	<Command.Input placeholder="Search actions..." autofocus />
 
 	<Command.List aria-label="Actions" aria-busy={loading}>
-		{#if loading}<Command.Loading progress={60}>Loading commands…</Command.Loading>{/if}
-		<Command.Empty>No actions found.</Command.Empty>
+		{#if loading}
+			<Command.Loading progress={60}>Loading commands…</Command.Loading>
+		{:else}
+			<Command.Empty>No actions found.</Command.Empty>
 
-		<Command.Group heading="Navigation">
-			<Command.LinkItem value="open-dashboard" href="#command-result" onclick={() => (selected = "Dashboard")}>
-				Dashboard <Command.Shortcut>G D</Command.Shortcut>
-			</Command.LinkItem>
-			<Command.LinkItem value="open-settings" href="#command-result" onclick={() => (selected = "Settings")}>
-				Settings <Command.Shortcut>G S</Command.Shortcut>
-			</Command.LinkItem>
-		</Command.Group>
-		<Command.Separator />
-		<Command.Group heading="Commands"><Command.Item value="close" onSelect={() => (open = false)}>Close palette</Command.Item></Command.Group>
+			<Command.Group heading="Navigation">
+				<Command.LinkItem value="open-dashboard" href="#command-result" onclick={() => (selected = "Dashboard")}>
+					Dashboard <Command.Shortcut>G D</Command.Shortcut>
+				</Command.LinkItem>
+				<Command.LinkItem value="open-settings" href="#command-result" onclick={() => (selected = "Settings")}>
+					Settings <Command.Shortcut>G S</Command.Shortcut>
+				</Command.LinkItem>
+			</Command.Group>
+			<Command.Separator />
+			<Command.Group heading="Commands"><Command.Item value="close" onSelect={() => (open = false)}>Close palette</Command.Item></Command.Group>
+		{/if}
 	</Command.List>
 </Command.Dialog>

@@ -14,7 +14,7 @@ Import all parts from the component's public `index.ts` entry point:
 </script>
 ```
 
-Context Menu's `index.ts` exports `Root`, `Trigger`, `Portal`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupHeading`, `Label`, `Separator`, `Shortcut`, `Sub`, `SubTrigger`, and `SubContent`, together with a named props type for every part.
+Context Menu's `index.ts` exports `Root`, `Trigger`, `Portal`, `Content`, `Item`, `CheckboxGroup`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupHeading`, `Label`, `Separator`, `Shortcut`, `Sub`, `SubTrigger`, and `SubContent`, together with a named props type for every part.
 
 ## Anatomy
 
@@ -98,18 +98,16 @@ Use `GroupHeading` within `Group` when a heading should label that group semanti
 		<ContextMenu.Separator />
 
 		<ContextMenu.RadioGroup bind:value={sortOrder}>
-			<ContextMenu.Group>
-				<ContextMenu.GroupHeading>Sort by</ContextMenu.GroupHeading>
-				<ContextMenu.RadioItem value="name">Name</ContextMenu.RadioItem>
-				<ContextMenu.RadioItem value="modified">Last modified</ContextMenu.RadioItem>
-				<ContextMenu.RadioItem value="size">Size</ContextMenu.RadioItem>
-			</ContextMenu.Group>
+			<ContextMenu.GroupHeading>Sort by</ContextMenu.GroupHeading>
+			<ContextMenu.RadioItem value="name">Name</ContextMenu.RadioItem>
+			<ContextMenu.RadioItem value="modified">Last modified</ContextMenu.RadioItem>
+			<ContextMenu.RadioItem value="size">Size</ContextMenu.RadioItem>
 		</ContextMenu.RadioGroup>
 	</ContextMenu.Content>
 </ContextMenu.Root>
 ```
 
-Checkbox and radio items close the menu after selection by default. Set `closeOnSelect={false}` when people should change several settings in one visit. Checkbox supports bindable `checked` and `indeterminate`; the current local indicator only displays for checked state, not indeterminate state.
+Checkbox and radio items close the menu after selection by default. Set `closeOnSelect={false}` when people should change several settings in one visit. Checkbox supports bindable `checked` and `indeterminate`; the indicator displays a check or a minus at the inline end.
 
 ### Nested submenu
 
@@ -263,21 +261,25 @@ Type: `ItemProps`, matching Bits UI Item props plus two local presentation optio
 
 Remaining compatible `div` attributes are forwarded. Danger is visual intent only and has no confirmation behavior.
 
+### `ContextMenu.CheckboxGroup`
+
+Type: `CheckboxGroupProps`, matching Bits UI Checkbox Group props. Bind `value` to an array of selected item values, which defaults to `[]`. Give each enclosed `CheckboxItem` a distinct `value`. The group forwards `onValueChange`, bindable `ref`, `children`, `child`, and native attributes. Set `closeOnSelect={false}` on the items to let users toggle several options in one visit.
+
 ### `ContextMenu.CheckboxItem`
 
 Type: `CheckboxItemProps`, based on Bits UI Checkbox Item after replacing its child API.
 
-| Prop                    | Type                         | Default     | xvelte behavior                                                                                           |
-| ----------------------- | ---------------------------- | ----------- | --------------------------------------------------------------------------------------------------------- |
-| `checked`               | `boolean`                    | `false`     | Bindable checked state.                                                                                   |
-| `indeterminate`         | `boolean`                    | `false`     | Bindable mixed state; retained by Bits UI but not represented by a local icon.                            |
-| `onCheckedChange`       | `(checked: boolean) => void` | `undefined` | Runs when checked state changes.                                                                          |
-| `onIndeterminateChange` | `(mixed: boolean) => void`   | `undefined` | Runs when indeterminate state changes.                                                                    |
-| `value`                 | `string`                     | `undefined` | Value used when participating in a dependency-level checkbox group; xvelte does not export CheckboxGroup. |
-| `inset`                 | `boolean`                    | `undefined` | Aligns content with inset items.                                                                          |
-| `children`              | `Snippet`                    | `undefined` | Renders app content without exposing the primitive's checked/indeterminate snippet values.                |
+| Prop                    | Type                         | Default     | xvelte behavior                                                                            |
+| ----------------------- | ---------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| `checked`               | `boolean`                    | `false`     | Bindable checked state.                                                                    |
+| `indeterminate`         | `boolean`                    | `false`     | Bindable mixed state, represented by a minus indicator.                                    |
+| `onCheckedChange`       | `(checked: boolean) => void` | `undefined` | Runs when checked state changes.                                                           |
+| `onIndeterminateChange` | `(mixed: boolean) => void`   | `undefined` | Runs when indeterminate state changes.                                                     |
+| `value`                 | `string`                     | `undefined` | Value used by a containing CheckboxGroup.                                                  |
+| `inset`                 | `boolean`                    | `undefined` | Aligns content with inset items.                                                           |
+| `children`              | `Snippet`                    | `undefined` | Renders app content without exposing the primitive's checked/indeterminate snippet values. |
 
-CheckboxItem also forwards Item options such as `disabled`, `textValue`, `onSelect`, `closeOnSelect`, bindable `ref`, `class`, and compatible native attributes. It does not expose render delegation. The local trailing Check icon appears only when `checked` is true; indeterminate state still retains Bits UI's menu-checkbox semantics and ARIA state.
+CheckboxItem also forwards Item options such as `disabled`, `textValue`, `onSelect`, `closeOnSelect`, bindable `ref`, `class`, and compatible native attributes. It does not expose render delegation. The trailing indicator shows a minus when indeterminate or a check when selected.
 
 ### `ContextMenu.RadioGroup`
 
@@ -285,7 +287,7 @@ Type: `RadioGroupProps`, matching Bits UI Radio Group props.
 
 | Prop                 | Type                      | Default     | xvelte behavior                             |
 | -------------------- | ------------------------- | ----------- | ------------------------------------------- |
-| `value`              | `string`                  | `""`        | Bindable value of the selected RadioItem.   |
+| `value`              | `string`                  | `undefined` | Bindable value of the selected RadioItem.   |
 | `onValueChange`      | `(value: string) => void` | `undefined` | Runs when the selected radio value changes. |
 | `ref`                | `HTMLDivElement \| null`  | `null`      | Bindable group reference.                   |
 | `children` / `child` | Bits UI snippets          | `undefined` | Render or delegate radio-group content.     |
@@ -323,11 +325,11 @@ Type: `SubProps`, matching Bits UI Sub props. It supports bindable `open`, `onOp
 
 #### `ContextMenu.SubTrigger`
 
-Type: `SubTriggerProps`, based on Bits UI SubTrigger props with render delegation removed. It forwards `disabled`, `textValue`, `onSelect`, `openDelay` (default `100`ms), children, bindable `ref`, class, and compatible native `div` attributes. Local `inset` aligns content, open/focus state controls the accent surface, `data-slot="context-menu-sub-trigger"` is added, and `ChevronRightIcon` is always appended.
+Type: `SubTriggerProps`, matching Bits UI SubTrigger props plus the local `inset` option. It forwards `disabled`, `textValue`, `onSelect`, `openDelay` (default `100`ms), children, child delegation, bindable `ref`, class, and compatible native `div` attributes. Local `inset` aligns content, open/focus state controls the accent surface, `data-slot="context-menu-sub-trigger"` is added, and the default rendering includes a direction-aware chevron.
 
 #### `ContextMenu.SubContent`
 
-Type: `SubContentProps`, matching Bits UI SubContent props. It forwards loop, floating positioning/collision, transition, focus, bindable `ref`, class, render delegation, and compatible native `div` attributes. It adds `data-slot="context-menu-sub-content"`, a bordered popover surface with a `8rem` minimum width, and state/side animations. It is not wrapped in another local Portal.
+Type: `SubContentProps`, matching Bits UI SubContent props. It forwards loop, floating positioning/collision, transition, focus, bindable `ref`, class, render delegation, and compatible native `div` attributes. It adds `data-slot="context-menu-sub-content"`, a ringed popover surface with an `8rem` minimum width, and state/side animations. It is not wrapped in another local Portal.
 
 ### `ContextMenu.Separator`
 
@@ -351,27 +353,30 @@ Type: `PortalProps`, matching Bits UI Portal props. It forwards the portal desti
 
 The component's `index.ts`, exported types, and local source are the source of truth for the public API.
 
+Place `GroupHeading` directly inside `Group`, `CheckboxGroup`, or `RadioGroup` to give that group its accessible name. `Label` provides visible context for the overall menu. Both use the same compact, muted typography. The main panel and submenus scroll when space is limited, with minimum widths of `9rem` and `8rem` respectively.
+
 ## Styling and DOM contract
 
 Context Menu uses Tailwind utilities, semantic theme tokens, local `data-slot` hooks, locally owned presentation attributes, and dependency-owned Bits UI state/positioning attributes. It exposes no component-specific CSS variables.
 
-| Part           | Stable xvelte hook or class                                   |
-| -------------- | ------------------------------------------------------------- |
-| `Root`, `Sub`  | No DOM and no local hook                                      |
-| `Trigger`      | `data-slot="context-menu-trigger"`                            |
-| `Content`      | `data-slot="context-menu-content"`                            |
-| `Item`         | `data-slot="context-menu-item"`, `data-inset`, `data-variant` |
-| `CheckboxItem` | `data-slot="context-menu-checkbox-item"`, `data-inset`        |
-| `RadioGroup`   | `data-slot="context-menu-radio-group"`                        |
-| `RadioItem`    | `data-slot="context-menu-radio-item"`, `data-inset`           |
-| `Group`        | `data-slot="context-menu-group"`                              |
-| `GroupHeading` | `data-slot="context-menu-group-heading"`, `data-inset`        |
-| `Label`        | `data-slot="context-menu-label"`, `data-inset`                |
-| `Separator`    | `data-slot="context-menu-separator"`                          |
-| `Shortcut`     | `data-slot="context-menu-shortcut"`                           |
-| `SubTrigger`   | `data-slot="context-menu-sub-trigger"`, `data-inset`          |
-| `SubContent`   | `data-slot="context-menu-sub-content"`                        |
-| `Portal`       | No rendered wrapper                                           |
+| Part            | Stable xvelte hook or class                                   |
+| --------------- | ------------------------------------------------------------- |
+| `Root`, `Sub`   | No DOM and no local hook                                      |
+| `Trigger`       | `data-slot="context-menu-trigger"`                            |
+| `Content`       | `data-slot="context-menu-content"`                            |
+| `Item`          | `data-slot="context-menu-item"`, `data-inset`, `data-variant` |
+| `CheckboxGroup` | `data-slot="context-menu-checkbox-group"`                     |
+| `CheckboxItem`  | `data-slot="context-menu-checkbox-item"`, `data-inset`        |
+| `RadioGroup`    | `data-slot="context-menu-radio-group"`                        |
+| `RadioItem`     | `data-slot="context-menu-radio-item"`, `data-inset`           |
+| `Group`         | `data-slot="context-menu-group"`                              |
+| `GroupHeading`  | `data-slot="context-menu-group-heading"`, `data-inset`        |
+| `Label`         | `data-slot="context-menu-label"`, `data-inset`                |
+| `Separator`     | `data-slot="context-menu-separator"`                          |
+| `Shortcut`      | `data-slot="context-menu-shortcut"`                           |
+| `SubTrigger`    | `data-slot="context-menu-sub-trigger"`, `data-inset`          |
+| `SubContent`    | `data-slot="context-menu-sub-content"`                        |
+| `Portal`        | No rendered wrapper                                           |
 
 Bits UI additionally supplies dependency-owned `data-state`, `data-open`, `data-closed`, `data-disabled`, `data-highlighted`, `data-side`, `data-align`, transition, and positioning attributes; roles; IDs; and ARIA relationships. Preserve the xvelte slot values because component styles and app integrations may target them.
 
@@ -394,7 +399,7 @@ App responsibilities:
 - Supply `textValue` for items whose complex rendered content does not produce useful typeahead text.
 - Test long press without blocking scrolling or other expected touch gestures on the chosen trigger surface.
 
-The local CheckboxItem does not visually distinguish indeterminate from unchecked state, even though the primitive exposes the state semantically. Add an indeterminate icon before using that state where sighted users must perceive it.
+CheckboxItem uses a minus indicator for mixed state and a check for checked state.
 
 ## Localization
 

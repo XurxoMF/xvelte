@@ -11,8 +11,9 @@
 </script>
 
 <script lang="ts">
-	import { SelectionIndicatorIcon } from "xvelte:icons";
+	import { IndeterminateIndicatorIcon, SelectionIndicatorIcon } from "xvelte:icons";
 
+	import { menuIndicator, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
 	let {
@@ -31,16 +32,15 @@
 	bind:checked
 	bind:indeterminate
 	data-slot="context-menu-checkbox-item"
-	data-inset={inset}
-	class={cn(
-		"relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-		className
-	)}
+	data-inset={inset || undefined}
+	class={cn(menuRow, "pe-8", className)}
 	{...restProps}
 >
-	{#snippet children({ checked })}
-		<span class="pointer-events-none absolute right-2">
-			{#if checked}
+	{#snippet children({ checked, indeterminate })}
+		<span class={menuIndicator} data-slot="context-menu-checkbox-item-indicator" aria-hidden="true">
+			{#if indeterminate}
+				<IndeterminateIndicatorIcon />
+			{:else if checked}
 				<SelectionIndicatorIcon />
 			{/if}
 		</span>

@@ -5,24 +5,10 @@
 </script>
 
 <script lang="ts">
-	import { SelectionIndicatorIcon } from "xvelte:icons";
-
+	import { commandRow, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
-	let { ref = $bindable(null), class: className, children, ...restProps }: ItemProps = $props();
+	let { ref = $bindable(null), class: className, ...restProps }: ItemProps = $props();
 </script>
 
-<CommandPrimitive.Item
-	bind:ref
-	data-slot="command-item"
-	class={cn(
-		"group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-selected:bg-muted data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-selected:*:[svg]:text-foreground",
-		className
-	)}
-	{...restProps}
->
-	{@render children?.()}
-	<SelectionIndicatorIcon
-		class="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
-	/>
-</CommandPrimitive.Item>
+<CommandPrimitive.Item bind:ref data-slot="command-item" class={cn(menuRow, commandRow, className)} {...restProps} />

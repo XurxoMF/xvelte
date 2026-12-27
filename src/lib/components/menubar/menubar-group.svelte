@@ -1,9 +1,7 @@
 <script lang="ts" module>
 	import { Menubar as MenubarPrimitive } from "bits-ui";
 
-	export type GroupProps = MenubarPrimitive.GroupProps & {
-		inset?: boolean | undefined;
-	};
+	export type GroupProps = MenubarPrimitive.GroupProps;
 </script>
 
 <script lang="ts">

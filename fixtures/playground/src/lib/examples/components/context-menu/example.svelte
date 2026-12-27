@@ -2,7 +2,7 @@
 	import * as ContextMenu from "$xvelte/components/context-menu/index.js";
 
 	let action = $state("");
-	let showHiddenFiles = $state(false);
+	let visibleDetails = $state<string[]>(["extensions"]);
 	let sortOrder = $state("name");
 </script>
 
@@ -21,17 +21,19 @@
 		<ContextMenu.Separator />
 		<ContextMenu.Item variant="danger" onSelect={() => (action = "Delete selected")}>Delete</ContextMenu.Item>
 		<ContextMenu.Separator />
-		<ContextMenu.CheckboxItem bind:checked={showHiddenFiles} closeOnSelect={false}>Show hidden files</ContextMenu.CheckboxItem>
+		<ContextMenu.CheckboxGroup bind:value={visibleDetails}>
+			<ContextMenu.GroupHeading>File details</ContextMenu.GroupHeading>
+			<ContextMenu.CheckboxItem value="hidden" closeOnSelect={false}>Show hidden files</ContextMenu.CheckboxItem>
+			<ContextMenu.CheckboxItem value="extensions" closeOnSelect={false}>Show extensions</ContextMenu.CheckboxItem>
+		</ContextMenu.CheckboxGroup>
 
 		<ContextMenu.Separator />
 
 		<ContextMenu.RadioGroup bind:value={sortOrder}>
-			<ContextMenu.Group>
-				<ContextMenu.GroupHeading>Sort by</ContextMenu.GroupHeading>
-				<ContextMenu.RadioItem value="name">Name</ContextMenu.RadioItem>
-				<ContextMenu.RadioItem value="modified">Last modified</ContextMenu.RadioItem>
-				<ContextMenu.RadioItem value="size">Size</ContextMenu.RadioItem>
-			</ContextMenu.Group>
+			<ContextMenu.GroupHeading>Sort by</ContextMenu.GroupHeading>
+			<ContextMenu.RadioItem value="name">Name</ContextMenu.RadioItem>
+			<ContextMenu.RadioItem value="modified">Last modified</ContextMenu.RadioItem>
+			<ContextMenu.RadioItem value="size">Size</ContextMenu.RadioItem>
 		</ContextMenu.RadioGroup>
 		<ContextMenu.Separator />
 		<ContextMenu.Sub>

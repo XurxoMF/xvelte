@@ -31,7 +31,10 @@
 		{:else}
 			<Command.Empty>No actions found.</Command.Empty>
 
-			<Command.Group heading="Navigation">
+			<Command.Group value="navigation">
+				{#snippet heading()}
+					<Command.GroupHeading>Navigation</Command.GroupHeading>
+				{/snippet}
 				<Command.LinkItem value="open-dashboard" href="#command-result" onclick={() => (selected = "Dashboard")}>
 					Dashboard <Command.Shortcut>G D</Command.Shortcut>
 				</Command.LinkItem>
@@ -40,7 +43,12 @@
 				</Command.LinkItem>
 			</Command.Group>
 			<Command.Separator />
-			<Command.Group heading="Commands"><Command.Item value="close" onSelect={() => (open = false)}>Close palette</Command.Item></Command.Group>
+			<Command.Group value="commands">
+				{#snippet heading()}
+					<Command.GroupHeading>Commands</Command.GroupHeading>
+				{/snippet}
+				<Command.Item value="close" onSelect={() => (open = false)}>Close palette</Command.Item>
+			</Command.Group>
 		{/if}
 	</Command.List>
 </Command.Dialog>

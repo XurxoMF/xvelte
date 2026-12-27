@@ -1,33 +1,21 @@
 <script lang="ts" module>
 	import { Command as CommandPrimitive } from "bits-ui";
+	import type { Snippet } from "svelte";
 
 	export type GroupProps = CommandPrimitive.GroupProps & {
-		heading?: string | undefined;
+		/** Render a GroupHeading above the sortable items. */
+		heading?: Snippet | undefined;
 	};
 </script>
 
 <script lang="ts">
-	import { useId } from "bits-ui";
-
 	import { cn } from "../../utils.js";
 
-	let { ref = $bindable(null), class: className, children, heading, value, ...restProps }: GroupProps = $props();
+	const uid = $props.id();
+	let { ref = $bindable(null), class: className, children, heading, value = `----${uid}`, ...restProps }: GroupProps = $props();
 </script>
 
-<CommandPrimitive.Group
-	bind:ref
-	data-slot="command-group"
-	class={cn(
-		"text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
-		className
-	)}
-	value={value ?? heading ?? `----${useId()}`}
-	{...restProps}
->
-	{#if heading}
-		<CommandPrimitive.GroupHeading class="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-			{heading}
-		</CommandPrimitive.GroupHeading>
-	{/if}
+<CommandPrimitive.Group bind:ref data-slot="command-group" class={cn("text-foreground", className)} {value} {...restProps}>
+	{@render heading?.()}
 	<CommandPrimitive.GroupItems {children} />
 </CommandPrimitive.Group>

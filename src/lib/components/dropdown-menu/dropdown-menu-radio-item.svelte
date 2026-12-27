@@ -3,28 +3,29 @@
 
 	import type { WithoutChild } from "../../utils.js";
 
-	export type RadioItemProps = WithoutChild<DropdownMenuPrimitive.RadioItemProps>;
+	export type RadioItemProps = WithoutChild<DropdownMenuPrimitive.RadioItemProps> & {
+		inset?: boolean | undefined;
+	};
 </script>
 
 <script lang="ts">
 	import { SelectionIndicatorIcon } from "xvelte:icons";
 
+	import { menuIndicator, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
-	let { ref = $bindable(null), class: className, children: childrenProp, ...restProps }: RadioItemProps = $props();
+	let { ref = $bindable(null), class: className, inset, children: childrenProp, ...restProps }: RadioItemProps = $props();
 </script>
 
 <DropdownMenuPrimitive.RadioItem
 	bind:ref
 	data-slot="dropdown-menu-radio-item"
-	class={cn(
-		"relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-		className
-	)}
+	data-inset={inset || undefined}
+	class={cn(menuRow, "pe-8", className)}
 	{...restProps}
 >
 	{#snippet children({ checked })}
-		<span class="pointer-events-none absolute right-2 flex items-center justify-center" data-slot="dropdown-menu-radio-item-indicator">
+		<span class={menuIndicator} data-slot="dropdown-menu-radio-item-indicator" aria-hidden="true">
 			{#if checked}
 				<SelectionIndicatorIcon />
 			{/if}

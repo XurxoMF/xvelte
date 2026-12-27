@@ -141,12 +141,10 @@ The local indicator shows CheckIcon for checked state and MinusIcon for indeterm
 
 	<DropdownMenu.Content>
 		<DropdownMenu.RadioGroup bind:value={sortOrder}>
-			<DropdownMenu.Group>
-				<DropdownMenu.GroupHeading>Sort by</DropdownMenu.GroupHeading>
-				<DropdownMenu.RadioItem value="name">Name</DropdownMenu.RadioItem>
-				<DropdownMenu.RadioItem value="modified">Last modified</DropdownMenu.RadioItem>
-				<DropdownMenu.RadioItem value="size">Size</DropdownMenu.RadioItem>
-			</DropdownMenu.Group>
+			<DropdownMenu.GroupHeading>Sort by</DropdownMenu.GroupHeading>
+			<DropdownMenu.RadioItem value="name">Name</DropdownMenu.RadioItem>
+			<DropdownMenu.RadioItem value="modified">Last modified</DropdownMenu.RadioItem>
+			<DropdownMenu.RadioItem value="size">Size</DropdownMenu.RadioItem>
 		</DropdownMenu.RadioGroup>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
@@ -278,19 +276,19 @@ Remaining compatible native button attributes and events are forwarded. Trigger 
 
 Type: `ContentProps`, matching Bits UI Content props plus local defaults and portal configuration.
 
-| Prop                 | Type                                | Default     | xvelte behavior                                                                                                                 |
-| -------------------- | ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `portalProps`        | Portal props without child snippets | `undefined` | Passed to the Portal that always wraps Content.                                                                                 |
-| `sideOffset`         | `number`                            | `4`         | Local spacing between Trigger and Content.                                                                                      |
-| `align`              | Bits UI alignment                   | `"start"`   | Local alignment relative to Trigger.                                                                                            |
-| `loop`               | `boolean`                           | `false`     | Wraps keyboard focus from the last item to the first and back.                                                                  |
-| `ref`                | `HTMLElement \| null`               | `null`      | Bindable floating-content reference.                                                                                            |
-| `class`              | `string`                            | `undefined` | Merged after anchor width, minimum width, scrolling, popover surface, radius, padding, ring, shadow, and state/side animations. |
-| `children` / `child` | Bits UI floating snippets           | `undefined` | Render menu content or delegate the floating content element with positioning props.                                            |
+| Prop                 | Type                                | Default     | xvelte behavior                                                                                                   |
+| -------------------- | ----------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| `portalProps`        | Portal props without child snippets | `undefined` | Passed to the Portal that always wraps Content.                                                                   |
+| `sideOffset`         | `number`                            | `4`         | Local spacing between Trigger and Content.                                                                        |
+| `align`              | Bits UI alignment                   | `"start"`   | Local alignment relative to Trigger.                                                                              |
+| `loop`               | `boolean`                           | `false`     | Wraps keyboard focus from the last item to the first and back.                                                    |
+| `ref`                | `HTMLElement \| null`               | `null`      | Bindable floating-content reference.                                                                              |
+| `class`              | `string`                            | `undefined` | Merged after minimum width, scrolling, popover surface, radius, padding, ring, shadow, and state/side animations. |
+| `children` / `child` | Bits UI floating snippets           | `undefined` | Render menu content or delegate the floating content element with positioning props.                              |
 
 Content forwards remaining Bits UI positioning, collision, focus, escape, outside-interaction, scroll-lock, direction, transition, and native `div` options. It adds `data-slot="dropdown-menu-content"` and automatically portals.
 
-The default width uses Bits UI's `--bits-dropdown-menu-anchor-width`, with a minimum of `8rem`. Override it with a class such as `w-auto`, `w-56`, or `min-w-48` when the menu should not match Trigger width.
+Content has a minimum width of `9rem` and sizes to its contents. Use `w-(--bits-dropdown-menu-anchor-width)` to match the trigger width or set an explicit width with `class`.
 
 ### `DropdownMenu.Item`
 
@@ -336,7 +334,7 @@ Type: `CheckboxItemProps`, based on Bits UI Checkbox Item after replacing its ch
 | `value`                 | `string`                     | `undefined` | Value used by a containing CheckboxGroup.                                            |
 | `children`              | `Snippet`                    | `undefined` | Renders app content without exposing Bits UI's checked/indeterminate snippet values. |
 
-CheckboxItem also forwards Item options such as `disabled`, `textValue`, `onSelect`, `closeOnSelect`, bindable `ref`, `class`, and compatible native attributes. It does not expose element delegation or a local `inset` prop. The indicator has `data-slot="dropdown-menu-checkbox-item-indicator"`, prioritizes indeterminate over checked, and is aligned at the row's right edge.
+CheckboxItem also forwards Item options such as `disabled`, `textValue`, `onSelect`, `closeOnSelect`, bindable `ref`, `class`, and compatible native attributes. It supports the local `inset` prop. The indicator has `data-slot="dropdown-menu-checkbox-item-indicator"`, prioritizes indeterminate over checked, and is aligned at the row's inline end.
 
 ### `DropdownMenu.RadioGroup`
 
@@ -361,7 +359,7 @@ Type: `RadioItemProps`, based on Bits UI Radio Item with element delegation remo
 | `children`      | `Snippet<[{ checked: boolean }]>` | `undefined` | Renders content and exposes whether this radio item is selected. |
 | `closeOnSelect` | `boolean`                         | `true`      | Controls whether selection closes the menu.                      |
 
-RadioItem also forwards `disabled`, `textValue`, `onSelect`, bindable `ref`, `class`, and compatible native `div` attributes. It cannot delegate its element and has no local `inset` prop. Its CheckIcon indicator uses `data-slot="dropdown-menu-radio-item-indicator"` and appears at the right edge when selected.
+RadioItem also forwards `disabled`, `textValue`, `onSelect`, bindable `ref`, `class`, and compatible native `div` attributes. It supports the local `inset` prop. Its CheckIcon indicator uses `data-slot="dropdown-menu-radio-item-indicator"` and appears at the inline end when selected.
 
 ### Groups and labels
 
@@ -387,7 +385,7 @@ Normal children rendering appends ChevronRightIcon. When `child` delegates the c
 
 #### `DropdownMenu.SubContent`
 
-Type: `SubContentProps`, matching Bits UI SubContent props. It forwards loop, floating positioning/collision, transition, focus, bindable `ref`, class, child delegation, and compatible native `div` attributes. It adds `data-slot="dropdown-menu-sub-content"`, automatic width with a `6rem` minimum, popover colors, ring, shadow, radius, and state/side animations. It is not wrapped in another local Portal.
+Type: `SubContentProps`, matching Bits UI SubContent props. It forwards loop, floating positioning/collision, transition, focus, bindable `ref`, class, child delegation, and compatible native `div` attributes. It adds `data-slot="dropdown-menu-sub-content"`, automatic width with an `8rem` minimum, popover colors, ring, shadow, radius, and state/side animations. It is not wrapped in another local Portal.
 
 ### `DropdownMenu.Separator`
 
@@ -402,6 +400,8 @@ Type: `ShortcutProps`, based on native `span` attributes with a bindable referen
 Type: `PortalProps`, matching Bits UI Portal props. It forwards the destination, disabled state, children, and supported portal configuration without local DOM or styling. Standard Content already uses it through `portalProps`.
 
 The component's `index.ts`, exported types, and local source are the source of truth for the public API.
+
+Place `GroupHeading` directly inside `Group`, `CheckboxGroup`, or `RadioGroup` to give that group its accessible name. `Label` provides visible context for the overall menu. Both use the same compact, muted typography. The main panel and submenus scroll when space is limited, with minimum widths of `9rem` and `8rem` respectively.
 
 ## Styling and DOM contract
 

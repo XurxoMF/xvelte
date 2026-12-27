@@ -4,6 +4,7 @@
 
 @source "../components";
 @source "../hooks";
+@source "../internal";
 
 @custom-variant dark (&:is(.dark *));
 

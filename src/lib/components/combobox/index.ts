@@ -2,6 +2,7 @@ import type { RootProps } from "./combobox-root.svelte";
 import type { ContentProps } from "./combobox-content.svelte";
 import type { ListProps } from "./combobox-list.svelte";
 import type { GroupProps } from "./combobox-group.svelte";
+import type { GroupHeadingProps } from "./combobox-group-heading.svelte";
 import type { InputProps } from "./combobox-input.svelte";
 import type { EmptyProps } from "./combobox-empty.svelte";
 import type { ItemProps } from "./combobox-item.svelte";
@@ -14,6 +15,7 @@ import Root from "./combobox-root.svelte";
 import Content from "./combobox-content.svelte";
 import List from "./combobox-list.svelte";
 import Group from "./combobox-group.svelte";
+import GroupHeading from "./combobox-group-heading.svelte";
 import Input from "./combobox-input.svelte";
 import Empty from "./combobox-empty.svelte";
 import Item from "./combobox-item.svelte";
@@ -27,6 +29,7 @@ export {
 	Content,
 	List,
 	Group,
+	GroupHeading,
 	Input,
 	Empty,
 	Item,
@@ -38,6 +41,7 @@ export {
 	type ContentProps,
 	type ListProps,
 	type GroupProps,
+	type GroupHeadingProps,
 	type InputProps,
 	type EmptyProps,
 	type ItemProps,

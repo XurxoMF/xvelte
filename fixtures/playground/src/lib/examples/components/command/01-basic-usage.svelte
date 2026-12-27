@@ -14,7 +14,10 @@
 	<Command.List aria-label="Workspace commands">
 		<Command.Empty>No commands found.</Command.Empty>
 
-		<Command.Group heading="Workspace">
+		<Command.Group value="workspace">
+			{#snippet heading()}
+				<Command.GroupHeading>Workspace</Command.GroupHeading>
+			{/snippet}
 			<Command.Item value="create-project" onSelect={() => runCommand("create-project")}>Create project</Command.Item>
 			<Command.Item value="open-project" onSelect={() => runCommand("open-project")}>Open project</Command.Item>
 			<Command.Item value="archive-project" disabled>Archive project</Command.Item>

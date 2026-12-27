@@ -14,7 +14,7 @@ Import all component parts from the component's public `index.ts` entry point:
 </script>
 ```
 
-The component's `index.ts` exports `Root`, `Trigger`, `Content`, `Input`, `List`, `Group`, `Item`, `Empty`, `Separator`, and `Loading`, together with all corresponding props types. It also exports the `ComboboxType`, `ValueMap`, `ComboboxOptions`, `ComboboxState`, and `ComboboxContextState` types and the advanced `setComboboxContext` and `getComboboxContext` helpers.
+The component's `index.ts` exports `Root`, `Trigger`, `Content`, `Input`, `List`, `Group`, `GroupHeading`, `Item`, `Empty`, `Separator`, and `Loading`, together with all corresponding props types. It also exports the `ComboboxType`, `ValueMap`, `ComboboxOptions`, `ComboboxState`, and `ComboboxContextState` types and the advanced `setComboboxContext` and `getComboboxContext` helpers.
 
 ---
 
@@ -31,7 +31,10 @@ Compose the public parts below one root:
 		<Combobox.Empty>No matches found.</Combobox.Empty>
 
 		<Combobox.List>
-			<Combobox.Group heading="Options">
+			<Combobox.Group value="options">
+				{#snippet heading()}
+					<Combobox.GroupHeading>Options</Combobox.GroupHeading>
+				{/snippet}
 				<Combobox.Item value="option">Option</Combobox.Item>
 			</Combobox.Group>
 			<Combobox.Separator />
@@ -72,7 +75,10 @@ Keep every state-aware part under the same `Root`. `Trigger`, `Input`, and `Item
 		<Combobox.Empty>No framework found.</Combobox.Empty>
 
 		<Combobox.List>
-			<Combobox.Group heading="Frameworks">
+			<Combobox.Group value="frameworks">
+				{#snippet heading()}
+					<Combobox.GroupHeading>Frameworks</Combobox.GroupHeading>
+				{/snippet}
 				{#each frameworks as item (item.value)}
 					<Combobox.Item value={item.value}>{item.label}</Combobox.Item>
 				{/each}
@@ -134,12 +140,18 @@ Use headings to make a larger result set easier to scan:
 	<Combobox.Empty>No location found.</Combobox.Empty>
 
 	<Combobox.List>
-		<Combobox.Group heading="Europe">
+		<Combobox.Group value="europe">
+			{#snippet heading()}
+				<Combobox.GroupHeading>Europe</Combobox.GroupHeading>
+			{/snippet}
 			<Combobox.Item value="lisbon">Lisbon</Combobox.Item>
 			<Combobox.Item value="vienna">Vienna</Combobox.Item>
 		</Combobox.Group>
 
-		<Combobox.Group heading="Americas">
+		<Combobox.Group value="americas">
+			{#snippet heading()}
+				<Combobox.GroupHeading>Americas</Combobox.GroupHeading>
+			{/snippet}
 			<Combobox.Item value="montreal">Montréal</Combobox.Item>
 			<Combobox.Item value="quito">Quito</Combobox.Item>
 		</Combobox.Group>
@@ -197,7 +209,10 @@ Content forwards the Popover positioning API and accepts `portalProps` through t
 	<Combobox.Input />
 
 	<Combobox.List>
-		<Combobox.Group heading="Suggested">
+		<Combobox.Group value="suggested">
+			{#snippet heading()}
+				<Combobox.GroupHeading>Suggested</Combobox.GroupHeading>
+			{/snippet}
 			<!-- Items -->
 		</Combobox.Group>
 
@@ -340,16 +355,20 @@ List applies one `p-1` inset to grouped and ungrouped items. It forwards the rem
 
 Type: `GroupProps`.
 
-| Prop         | Type                     | Default                 | xvelte behavior                                                             |
-| ------------ | ------------------------ | ----------------------- | --------------------------------------------------------------------------- |
-| `heading`    | `string`                 | `undefined`             | Optional visible heading and default filtering value for the Command group. |
-| `children`   | `Snippet`                | required                | Renders items in the group.                                                 |
-| `class`      | `string`                 | `undefined`             | Merged after local scroll-margin styles.                                    |
-| `value`      | `string`                 | Heading or generated ID | Explicit filtering value for the group.                                     |
-| `forceMount` | `boolean`                | `false`                 | Keeps the group mounted when filtering would hide it.                       |
-| `ref`        | `HTMLDivElement \| null` | `null`                  | Bindable Command group reference.                                           |
+| Prop         | Type                     | Default      | xvelte behavior                                             |
+| ------------ | ------------------------ | ------------ | ----------------------------------------------------------- |
+| `heading`    | `Snippet`                | `undefined`  | Render a `Combobox.GroupHeading` above the items.           |
+| `children`   | `Snippet`                | required     | Renders items in the group.                                 |
+| `class`      | `string`                 | `undefined`  | Merged after local scroll-margin styles.                    |
+| `value`      | `string`                 | Generated ID | Stable group identifier independent of the visible heading. |
+| `forceMount` | `boolean`                | `false`      | Keeps the group mounted when filtering would hide it.       |
+| `ref`        | `HTMLDivElement \| null` | `null`       | Bindable Command group reference.                           |
 
-Group forwards the remaining Command Group and native div attributes while removing primitive `child` customization. Translate `heading` in the app.
+Group forwards the remaining Command Group and native div attributes while removing primitive `child` customization. Render `GroupHeading` in the named `heading` snippet to give the options an accessible group name. The group sorts its items separately from the heading.
+
+### `Combobox.GroupHeading`
+
+Type: `GroupHeadingProps`, matching Command GroupHeading props. It provides the same muted heading style, optional `inset`, bindable `ref`, and render delegation.
 
 ### `Combobox.Item`
 
@@ -419,18 +438,19 @@ The component's `index.ts`, exported types, and local source are the source of t
 
 Combobox uses Tailwind utilities, semantic theme tokens, Bits UI state attributes, and the styles of its required Button, Popover, Command, and Input Group components. It exposes no component-specific CSS variables.
 
-| Part        | Rendered structure                                | Stable xvelte hook or class                                      |
-| ----------- | ------------------------------------------------- | ---------------------------------------------------------------- |
-| `Root`      | No element; creates Popover and Combobox contexts | None                                                             |
-| `Trigger`   | Button delegated through Popover Trigger          | `data-slot="combobox-trigger"`, `data-size`                      |
-| `Content`   | Portaled Popover content containing Command root  | `data-slot="combobox-content"`; inner `data-slot="command"`      |
-| `Input`     | Command input inside an Input Group               | `data-slot="combobox-input"`, plus Command and Input Group hooks |
-| `List`      | Command list                                      | `data-slot="combobox-list"`                                      |
-| `Group`     | Command group and optional group heading          | `data-slot="combobox-group"`                                     |
-| `Item`      | Command item and trailing indicator               | `data-slot="combobox-item"`                                      |
-| `Empty`     | Command empty state                               | `data-slot="combobox-empty"`                                     |
-| `Separator` | Command separator                                 | `data-slot="combobox-separator"`                                 |
-| `Loading`   | Command loading state                             | `data-slot="combobox-loading"`                                   |
+| Part           | Rendered structure                                | Stable xvelte hook or class                                      |
+| -------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| `Root`         | No element; creates Popover and Combobox contexts | None                                                             |
+| `Trigger`      | Button delegated through Popover Trigger          | `data-slot="combobox-trigger"`, `data-size`                      |
+| `Content`      | Portaled Popover content containing Command root  | `data-slot="combobox-content"`; inner `data-slot="command"`      |
+| `Input`        | Command input inside an Input Group               | `data-slot="combobox-input"`, plus Command and Input Group hooks |
+| `List`         | Command list                                      | `data-slot="combobox-list"`                                      |
+| `Group`        | Command group and optional group heading          | `data-slot="combobox-group"`                                     |
+| `GroupHeading` | Command group heading                             | `data-slot="combobox-group-heading"`                             |
+| `Item`         | Command item and trailing indicator               | `data-slot="combobox-item"`                                      |
+| `Empty`        | Command empty state                               | `data-slot="combobox-empty"`                                     |
+| `Separator`    | Command separator                                 | `data-slot="combobox-separator"`                                 |
+| `Loading`      | Command loading state                             | `data-slot="combobox-loading"`                                   |
 
 `Content` uses `w-(--bits-popover-anchor-width)`, so its normal width follows the trigger's measured anchor width and never drops below `9rem`. `class` can override that width. `--bits-popover-anchor-width`, positioning transforms, `data-state`, `data-side`, Command selection attributes, disabled attributes, ARIA relationships, and generated IDs are dependency-owned and may follow the installed stable Bits UI version.
 
@@ -450,7 +470,7 @@ Consumer responsibilities:
 - Supply an accessible label on Input through `aria-label`, `aria-labelledby`, or surrounding labeling when its placeholder alone is not sufficient.
 - Mark unavailable options with Item `disabled`, and use Root `disabled` when the complete field is unavailable.
 - Supply and translate an `Empty` message; do not leave filtered users with a blank popup.
-- Use `Group.heading` for meaningful groups rather than visual decoration alone.
+- Use `GroupHeading` in the group's `heading` snippet to name related options.
 - Do not place interactive controls inside an Item's children because the entire row is one selectable command option.
 - Add visible form labeling around the component when context alone does not identify the field.
 - Mirror and validate values separately when the selection participates in a form.

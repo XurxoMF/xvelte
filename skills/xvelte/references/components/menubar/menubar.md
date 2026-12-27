@@ -12,8 +12,8 @@ Menubar provides a persistent row of application menus, with keyboard navigation
 
 The component's `index.ts` exports:
 
-- Components: `Root`, `Menu`, `Trigger`, `Content`, `Portal`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupHeading`, `Label`, `Separator`, `Shortcut`, `Sub`, `SubTrigger`, and `SubContent`.
-- Types: `RootProps`, `MenuProps`, `TriggerProps`, `ContentProps`, `PortalProps`, `ItemProps`, `CheckboxItemProps`, `RadioGroupProps`, `RadioItemProps`, `GroupProps`, `GroupHeadingProps`, `LabelProps`, `SeparatorProps`, `ShortcutProps`, `SubProps`, `SubTriggerProps`, and `SubContentProps`.
+- Components: `Root`, `Menu`, `Trigger`, `Content`, `Portal`, `Item`, `CheckboxGroup`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupHeading`, `Label`, `Separator`, `Shortcut`, `Sub`, `SubTrigger`, and `SubContent`.
+- Types: `RootProps`, `MenuProps`, `TriggerProps`, `ContentProps`, `PortalProps`, `ItemProps`, `CheckboxGroupProps`, `CheckboxItemProps`, `RadioGroupProps`, `RadioItemProps`, `GroupProps`, `GroupHeadingProps`, `LabelProps`, `SeparatorProps`, `ShortcutProps`, `SubProps`, `SubTriggerProps`, and `SubContentProps`.
 
 Import only from the component folder. The implementation files are private details.
 
@@ -117,7 +117,7 @@ Bind `Root.value` when another part of the interface needs to observe or change 
 
 ### Checkbox and radio choices
 
-`CheckboxItem` owns independent `checked` and `indeterminate` bindings. The public component does not export a checkbox group; use several independently bound checkbox items when multiple choices may be active. Use `RadioGroup` for one choice from a set.
+`CheckboxItem` supports independent `checked` and `indeterminate` bindings. Wrap several checkbox items in `CheckboxGroup` and bind `value` to manage their selected values as an array. Use `RadioGroup` for one choice from a set.
 
 ```svelte
 <script lang="ts">
@@ -134,9 +134,8 @@ Bind `Root.value` when another part of the interface needs to observe or change 
 			<Menubar.CheckboxItem bind:checked={showToolbar}>Show toolbar</Menubar.CheckboxItem>
 
 			<Menubar.Separator />
-			<Menubar.GroupHeading>Density</Menubar.GroupHeading>
-
 			<Menubar.RadioGroup bind:value={density}>
+				<Menubar.GroupHeading>Density</Menubar.GroupHeading>
 				<Menubar.RadioItem value="comfortable">Comfortable</Menubar.RadioItem>
 				<Menubar.RadioItem value="compact">Compact</Menubar.RadioItem>
 			</Menubar.RadioGroup>
@@ -201,67 +200,71 @@ The tables below describe the local xvelte API and the most important inherited 
 
 ### Root, Menu, Trigger, Content, and Portal
 
-| Component | Local and important inherited API                                                                                                                                                                                                                               |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Root`    | Menubar root. `value` is bindable and identifies the open `Menu`; `onValueChange` observes changes. Inherits `loop` (default `true`), `dir`, `ref`, `class`, `children`, and primitive delegation through `child`.                                              |
-| `Menu`    | Defines one top-level menu. `value` identifies it; `onOpenChange` reports its open state. It has no xvelte-specific props or DOM styling.                                                                                                                       |
-| `Trigger` | Opens its associated `Menu`. Inherits `disabled`, `ref`, `class`, `children`, and `child`.                                                                                                                                                                      |
-| `Content` | Menu panel. Local defaults are `side="bottom"`, `align="start"`, `sideOffset={8}`, and `alignOffset={-4}`. Inherits positioning, collision, focus, interaction, `ref`, `class`, `children`, and `child` options. `portalProps` configures the automatic portal. |
-| `Portal`  | Direct Bits UI portal export with `to`, `disabled`, and `children`. It is useful for custom compositions, but must not wrap the standard `Content` again because `Content` already creates one.                                                                 |
+| Component | Local and important inherited API                                                                                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root`    | Menubar root. `value` is bindable and identifies the open `Menu`; `onValueChange` observes changes. Inherits `loop` (default `true`), `dir`, `ref`, `class`, `children`, and primitive delegation through `child`.                                             |
+| `Menu`    | Defines one top-level menu. `value` identifies it; `onOpenChange` reports its open state. It has no xvelte-specific props or DOM styling.                                                                                                                      |
+| `Trigger` | Opens its associated `Menu`. Inherits `disabled`, `ref`, `class`, `children`, and `child`.                                                                                                                                                                     |
+| `Content` | Menu panel. Local defaults are `side="bottom"`, `align="start"`, `sideOffset={4}`, and `alignOffset={0}`. Inherits positioning, collision, focus, interaction, `ref`, `class`, `children`, and `child` options. `portalProps` configures the automatic portal. |
+| `Portal`  | Direct Bits UI portal export with `to`, `disabled`, and `children`. It is useful for custom compositions, but must not wrap the standard `Content` again because `Content` already creates one.                                                                |
 
 `Content.portalProps` accepts the `Portal` options except `children` and `child`; its content is always the local menu panel.
 
 ### Actions and selection
 
-| Component      | Local API                                                                                                                                                              | Important inherited API                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `Item`         | `inset?: boolean`; `variant?: "default" \| "danger"` (default `"default"`).                                                                                            | `disabled`, `textValue`, `onSelect`, `closeOnSelect` (default `true`), `ref`, `class`, `children`, and `child`.                           |
-| `CheckboxItem` | `inset?: boolean`; bindable `checked` and `indeterminate`, both defaulting to `false`; plain `children` snippet. A fixed check or minus icon renders before the label. | Item selection and disabled options. The local wrapper deliberately removes `child` and replaces the primitive state-aware child snippet. |
-| `RadioGroup`   | Bindable `value`, locally defaulting to `""`.                                                                                                                          | `onValueChange`, `ref`, `children`, and `child`.                                                                                          |
-| `RadioItem`    | `inset?: boolean`; required `value`; children receive `{ checked }`. A fixed check icon renders for the selected item.                                                 | Item selection and disabled options. The local wrapper removes primitive `child` delegation.                                              |
+| Component       | Local API                                                                                                                                                               | Important inherited API                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Item`          | `inset?: boolean`; `variant?: "default" \| "danger"` (default `"default"`).                                                                                             | `disabled`, `textValue`, `onSelect`, `closeOnSelect` (default `true`), `ref`, `class`, `children`, and `child`.                           |
+| `CheckboxGroup` | Bindable `value` defaults to `[]`.                                                                                                                                      | `onValueChange`, bindable `ref`, `children`, `child`, and native attributes.                                                              |
+| `CheckboxItem`  | `inset?: boolean`; bindable `checked` and `indeterminate`, both defaulting to `false`; plain `children` snippet. A fixed check or minus icon renders at the inline end. | Item selection and disabled options. The local wrapper deliberately removes `child` and replaces the primitive state-aware child snippet. |
+| `RadioGroup`    | Bindable `value`, locally defaulting to `undefined`.                                                                                                                    | `onValueChange`, `ref`, `children`, and `child`.                                                                                          |
+| `RadioItem`     | `inset?: boolean`; required `value`; children receive `{ checked }`. A fixed check icon renders for the selected item.                                                  | Item selection and disabled options. The local wrapper removes primitive `child` delegation.                                              |
 
-The local component does not export Bits UI's `CheckboxGroup`. Checkbox items can still be controlled individually, but the grouped checkbox `value` API is not part of this component's documented public API.
+Give each checkbox item in a group a distinct `value`. Set `closeOnSelect={false}` on the items to let users toggle several options in one visit.
 
 ### Groups and presentation
 
-| Component      | Local and important inherited API                                                                                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Group`        | Semantic primitive group with `ref`, `children`, and `child`. Its exported type currently declares `inset`, but the wrapper does not consume or style it; avoid relying on that prop. |
-| `GroupHeading` | Semantic heading for a primitive `Group`. Adds `inset?: boolean` and inherits `ref`, `class`, `children`, and `child`.                                                                |
-| `Label`        | Presentational `div` with `inset?: boolean`, bindable `ref`, `class`, `children`, and normal HTML `div` attributes. It is not connected to `Group` semantics.                         |
-| `Separator`    | Visual and semantic separator with `ref`, `class`, and primitive attribute forwarding.                                                                                                |
-| `Shortcut`     | Presentational `span` with bindable `ref`, `class`, `children`, and normal HTML `span` attributes. It displays a hint and does not register a keyboard command.                       |
+| Component      | Local and important inherited API                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Group`        | Semantic primitive group with `ref`, `children`, and `child`.                                                                                                   |
+| `GroupHeading` | Semantic heading for a primitive `Group`. Adds `inset?: boolean` and inherits `ref`, `class`, `children`, and `child`.                                          |
+| `Label`        | Presentational `div` with `inset?: boolean`, bindable `ref`, `class`, `children`, and normal HTML `div` attributes. It is not connected to `Group` semantics.   |
+| `Separator`    | Visual and semantic separator with `ref`, `class`, and primitive attribute forwarding.                                                                          |
+| `Shortcut`     | Presentational `span` with bindable `ref`, `class`, `children`, and normal HTML `span` attributes. It displays a hint and does not register a keyboard command. |
 
 ### Submenus
 
-| Component    | Local and important inherited API                                                                                                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sub`        | Submenu state container. `open` is bindable and locally defaults to `false`; `onOpenChange` observes changes.                                                                                                 |
-| `SubTrigger` | Opens a `Sub`. Adds `inset?: boolean` and always appends a right chevron. Inherits `disabled`, `textValue`, `onSelect`, `openDelay`, `ref`, `class`, and `children`; primitive `child` delegation is removed. |
-| `SubContent` | Submenu panel. Inherits Bits UI positioning, collision, interaction, `ref`, `class`, `children`, and `child` options without adding local positioning defaults.                                               |
+| Component    | Local and important inherited API                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Sub`        | Submenu state container. `open` is bindable and locally defaults to `false`; `onOpenChange` observes changes.                                                                                     |
+| `SubTrigger` | Opens a `Sub`. Adds `inset?: boolean` and a direction-aware chevron in the default rendering. Inherits `disabled`, `textValue`, `onSelect`, `openDelay`, `ref`, `class`, `children`, and `child`. |
+| `SubContent` | Submenu panel. Inherits Bits UI positioning, collision, interaction, `ref`, `class`, `children`, and `child` options without adding local positioning defaults.                                   |
 
 All component classes are merged with `cn()`, so a supplied `class` can extend or override compatible Tailwind utilities.
+
+Place `GroupHeading` directly inside `Group`, `CheckboxGroup`, or `RadioGroup` to give that group its accessible name. `Label` provides visible context for the overall menu. Both use the same compact, muted typography. The main panel and submenus scroll when space is limited, with minimum widths of `9rem` and `8rem` respectively.
 
 ## Styling and DOM contract
 
 The stable xvelte selectors are:
 
-| Component      | Stable hook                                              |
-| -------------- | -------------------------------------------------------- |
-| `Root`         | `data-slot="menubar"`                                    |
-| `Trigger`      | `data-slot="menubar-trigger"`                            |
-| `Content`      | `data-slot="menubar-content"`                            |
-| `Item`         | `data-slot="menubar-item"`, `data-inset`, `data-variant` |
-| `CheckboxItem` | `data-slot="menubar-checkbox-item"`, `data-inset`        |
-| `RadioGroup`   | `data-slot="menubar-radio-group"`                        |
-| `RadioItem`    | `data-slot="menubar-radio-item"`, `data-inset`           |
-| `Group`        | `data-slot="menubar-group"`                              |
-| `GroupHeading` | `data-slot="menubar-group-heading"`, `data-inset`        |
-| `Label`        | `data-slot="menubar-label"`, `data-inset`                |
-| `Separator`    | `data-slot="menubar-separator"`                          |
-| `Shortcut`     | `data-slot="menubar-shortcut"`                           |
-| `SubTrigger`   | `data-slot="menubar-sub-trigger"`, `data-inset`          |
-| `SubContent`   | `data-slot="menubar-sub-content"`                        |
+| Component       | Stable hook                                              |
+| --------------- | -------------------------------------------------------- |
+| `Root`          | `data-slot="menubar"`                                    |
+| `Trigger`       | `data-slot="menubar-trigger"`                            |
+| `Content`       | `data-slot="menubar-content"`                            |
+| `Item`          | `data-slot="menubar-item"`, `data-inset`, `data-variant` |
+| `CheckboxGroup` | `data-slot="menubar-checkbox-group"`                     |
+| `CheckboxItem`  | `data-slot="menubar-checkbox-item"`, `data-inset`        |
+| `RadioGroup`    | `data-slot="menubar-radio-group"`                        |
+| `RadioItem`     | `data-slot="menubar-radio-item"`, `data-inset`           |
+| `Group`         | `data-slot="menubar-group"`                              |
+| `GroupHeading`  | `data-slot="menubar-group-heading"`, `data-inset`        |
+| `Label`         | `data-slot="menubar-label"`, `data-inset`                |
+| `Separator`     | `data-slot="menubar-separator"`                          |
+| `Shortcut`      | `data-slot="menubar-shortcut"`                           |
+| `SubTrigger`    | `data-slot="menubar-sub-trigger"`, `data-inset`          |
+| `SubContent`    | `data-slot="menubar-sub-content"`                        |
 
 `Menu`, `Portal`, and `Sub` do not render a local `data-slot`. Bits UI owns interaction attributes such as `data-open`, `data-closed`, `data-disabled`, and positioned-content `data-side`; these are dependency behavior rather than renamed xvelte state.
 
@@ -273,7 +276,6 @@ Current implementation details worth knowing:
 
 - `Content` references `--bits-menubar-content-transform-origin`. The installed Bits UI version exposes `--bits-menubar-menu-content-transform-origin`, so the computed transform origin is not applied unless the app defines an alias or the local class is corrected.
 - The chevron inside `SubTrigger` does not automatically mirror in right-to-left layouts.
-- `Group.inset` is present in the exported type but has no local styling effect.
 
 Treat these three points as current limitations, not as recommended extension hooks.
 

@@ -27,13 +27,19 @@
 				<Combobox.Loading progress={70}>Refreshing frameworks…</Combobox.Loading>
 			{:else}
 				<Combobox.Empty>No framework found.</Combobox.Empty>
-				<Combobox.Group heading="Frameworks">
+				<Combobox.Group value="frameworks">
+					{#snippet heading()}
+						<Combobox.GroupHeading>Frameworks</Combobox.GroupHeading>
+					{/snippet}
 					{#each frameworks as item (item.value)}
 						<Combobox.Item value={item.value}>{item.label}</Combobox.Item>
 					{/each}
 				</Combobox.Group>
 				<Combobox.Separator />
-				<Combobox.Group heading="Other">
+				<Combobox.Group value="other">
+					{#snippet heading()}
+						<Combobox.GroupHeading>Other</Combobox.GroupHeading>
+					{/snippet}
 					<Combobox.Item value="vanilla">Vanilla JavaScript</Combobox.Item>
 				</Combobox.Group>
 			{/if}

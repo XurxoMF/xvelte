@@ -12,6 +12,7 @@ import type { RadioItemProps } from "./context-menu-radio-item.svelte";
 import type { SeparatorProps } from "./context-menu-separator.svelte";
 import type { SubContentProps } from "./context-menu-sub-content.svelte";
 import type { SubTriggerProps } from "./context-menu-sub-trigger.svelte";
+import type { CheckboxGroupProps } from "./context-menu-checkbox-group.svelte";
 import type { CheckboxItemProps } from "./context-menu-checkbox-item.svelte";
 import type { LabelProps } from "./context-menu-label.svelte";
 
@@ -29,6 +30,7 @@ import RadioItem from "./context-menu-radio-item.svelte";
 import Separator from "./context-menu-separator.svelte";
 import SubContent from "./context-menu-sub-content.svelte";
 import SubTrigger from "./context-menu-sub-trigger.svelte";
+import CheckboxGroup from "./context-menu-checkbox-group.svelte";
 import CheckboxItem from "./context-menu-checkbox-item.svelte";
 import Label from "./context-menu-label.svelte";
 
@@ -48,6 +50,7 @@ export {
 	SubContent,
 	SubTrigger,
 	RadioGroup,
+	CheckboxGroup,
 	CheckboxItem,
 	//
 	type RootProps,
@@ -64,6 +67,7 @@ export {
 	type SeparatorProps,
 	type SubContentProps,
 	type SubTriggerProps,
+	type CheckboxGroupProps,
 	type CheckboxItemProps,
 	type LabelProps
 };

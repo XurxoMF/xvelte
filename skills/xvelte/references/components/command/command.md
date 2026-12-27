@@ -14,7 +14,7 @@ Import all parts from the component's public `index.ts` entry point:
 </script>
 ```
 
-Command's `index.ts` exports `Root`, `Dialog`, `Input`, `List`, `Group`, `Item`, `LinkItem`, `Empty`, `Loading`, `Separator`, and `Shortcut`. It also exports `RootApi` and the props type for every public part.
+Command's `index.ts` exports `Root`, `Dialog`, `Input`, `List`, `Group`, `GroupHeading`, `Item`, `LinkItem`, `Empty`, `Loading`, `Separator`, and `Shortcut`. It also exports `RootApi` and the props type for every public part.
 
 ## Anatomy
 
@@ -27,13 +27,19 @@ Compose a search input and result list beneath one root:
 	<Command.List aria-label="Available commands">
 		<Command.Empty>No commands found.</Command.Empty>
 
-		<Command.Group heading="Suggestions">
+		<Command.Group value="suggestions">
+			{#snippet heading()}
+				<Command.GroupHeading>Suggestions</Command.GroupHeading>
+			{/snippet}
 			<Command.Item value="open-settings">Open settings</Command.Item>
 		</Command.Group>
 
 		<Command.Separator />
 
-		<Command.Group heading="Help">
+		<Command.Group value="help">
+			{#snippet heading()}
+				<Command.GroupHeading>Help</Command.GroupHeading>
+			{/snippet}
 			<Command.LinkItem value="open-help" href="/help">Help center</Command.LinkItem>
 		</Command.Group>
 	</Command.List>
@@ -42,7 +48,7 @@ Compose a search input and result list beneath one root:
 
 `Root` owns the search, filtered results, and current item state. `Input` changes the search query. `List` contains `Empty`, `Loading`, groups, items, links, and separators. `Group` renders its own optional heading around its items. `Shortcut` is a presentational suffix inside an Item. `Dialog` replaces `Root` when the complete menu should be modal.
 
-The local wrapper intentionally does not export the lower-level Bits UI `Viewport`, `GroupHeading`, or `GroupItems` parts. `List` accepts results directly, while `Group.heading` and `Group.children` create the other two structures internally.
+`List` creates the internal viewport for sorting and connects it to `Input`. `Group` renders its items inside the internal group container. Place `GroupHeading` in the named `heading` snippet to label those items.
 
 ## Basic usage
 
@@ -61,7 +67,10 @@ The local wrapper intentionally does not export the lower-level Bits UI `Viewpor
 	<Command.List aria-label="Workspace commands">
 		<Command.Empty>No commands found.</Command.Empty>
 
-		<Command.Group heading="Workspace">
+		<Command.Group value="workspace">
+			{#snippet heading()}
+				<Command.GroupHeading>Workspace</Command.GroupHeading>
+			{/snippet}
 			<Command.Item value="create-project" onSelect={() => runCommand("create-project")}>Create project</Command.Item>
 			<Command.Item value="open-project" onSelect={() => runCommand("open-project")}>Open project</Command.Item>
 			<Command.Item value="archive-project" disabled>Archive project</Command.Item>
@@ -102,7 +111,10 @@ Give every item a stable, unique `value`. That value drives filtering, ranking, 
 	<Command.List aria-label="Actions">
 		<Command.Empty>No actions found.</Command.Empty>
 
-		<Command.Group heading="Navigation">
+		<Command.Group value="navigation">
+			{#snippet heading()}
+				<Command.GroupHeading>Navigation</Command.GroupHeading>
+			{/snippet}
 			<Command.LinkItem value="open-dashboard" href="/dashboard">Dashboard</Command.LinkItem>
 			<Command.LinkItem value="open-settings" href="/settings">Settings</Command.LinkItem>
 		</Command.Group>
@@ -171,7 +183,10 @@ A custom filter returns a score from `0` to `1`; `0` hides an item. Set `shouldF
 Use `LinkItem` for navigation so normal link behavior, preloading, and modifier-click behavior remain available:
 
 ```svelte
-<Command.Group heading="Account">
+<Command.Group value="account">
+	{#snippet heading()}
+		<Command.GroupHeading>Account</Command.GroupHeading>
+	{/snippet}
 	<Command.LinkItem value="open-profile" href="/account/profile">
 		Profile
 		<Command.Shortcut>⌘P</Command.Shortcut>
@@ -184,7 +199,7 @@ Use `LinkItem` for navigation so normal link behavior, preloading, and modifier-
 </Command.Group>
 ```
 
-`Shortcut` only renders its text and styling; it does not register a key listener. LinkItem never adds a check indicator. Item appends one, but the current local visibility selector expects `data-checked` while installed Bits UI marks the active item with `data-selected`, so the check remains hidden unless the styling is adapted. An Item containing a Shortcut hides it explicitly as well.
+`Shortcut` displays a key hint at the inline end of either an `Item` or `LinkItem`. Register the actual shortcut separately. The currently active row receives the same highlight style in both cases.
 
 ### Loading results
 
@@ -300,24 +315,28 @@ Native input attributes are forwarded. The local part adds a fixed outer `comman
 
 ### `Command.List`
 
-Type: `ListProps`, matching Bits UI Command List props.
+Type: `ListProps`, based on Bits UI Command List props.
 
-`List` forwards its `children`, render delegation, bindable `ref`, `class`, ARIA attributes, and compatible native `div` attributes. It adds a maximum height of `18rem`, vertical scrolling, hidden scrollbars, scroll padding, a `p-1` inset, and `data-slot="command-list"`. Bits UI supplies `"Suggestions..."` as its fallback accessible label; pass a localized `aria-label` instead.
+`List` forwards its `children`, render delegation, bindable `ref`, `class`, ARIA attributes, and compatible native `div` attributes. It adds a maximum height of `18rem`, vertical scrolling, hidden scrollbars, scroll padding, a `p-1` inset, and `data-slot="command-list"`. Bits UI supplies `"Suggestions..."` as its fallback accessible label. Pass a localized `aria-label` for the results. When using the delegated `child({ props, viewport })` snippet, spread `props` on your list element and render `viewport()` inside it. Pass a content snippet to `viewport(content)` to provide the results there.
 
 ### `Command.Group`
 
-Type: `GroupProps`, matching Bits UI Command Group props plus a local `heading`.
+Type: `GroupProps`, matching Bits UI Command Group props plus a local `heading` snippet.
 
-| Prop         | Type                     | Default     | xvelte behavior                                                                                                             |
-| ------------ | ------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `heading`    | `string`                 | `undefined` | Renders a styled Bits UI Group Heading.                                                                                     |
-| `value`      | `string`                 | generated   | Uses the explicit value, otherwise the heading, otherwise a unique `----<id>` value so every group remains distinguishable. |
-| `forceMount` | `boolean`                | `false`     | Keeps the group mounted regardless of filtering.                                                                            |
-| `children`   | `Snippet`                | `undefined` | Rendered through an internal Bits UI Group Items part.                                                                      |
-| `ref`        | `HTMLDivElement \| null` | `null`      | Bindable group container reference.                                                                                         |
-| `class`      | `string`                 | `undefined` | Merged after local foreground and descendant heading styles.                                                                |
+| Prop         | Type                     | Default     | xvelte behavior                                             |
+| ------------ | ------------------------ | ----------- | ----------------------------------------------------------- |
+| `heading`    | `Snippet`                | `undefined` | Renders `Command.GroupHeading` above the results.           |
+| `value`      | `string`                 | generated   | Stable group identifier independent of the visible heading. |
+| `forceMount` | `boolean`                | `false`     | Keeps the group mounted regardless of filtering.            |
+| `children`   | `Snippet`                | `undefined` | Rendered through an internal Bits UI Group Items part.      |
+| `ref`        | `HTMLDivElement \| null` | `null`      | Bindable group container reference.                         |
+| `class`      | `string`                 | `undefined` | Merged after the local foreground style.                    |
 
-List provides the same inset for grouped and ungrouped commands. Remaining native `div`, child delegation, and primitive props are forwarded. Because children are always rendered through Group Items, apps cannot independently style or bind the unexported Group Items part through the xvelte API.
+List provides the same inset for grouped and ungrouped commands. Remaining native `div`, child delegation, and primitive props are forwarded. The default renderer places `heading` before the internal Group Items. A delegated group supplies its own markup.
+
+### `Command.GroupHeading`
+
+Type: `GroupHeadingProps`, based on the Bits UI heading props with an optional `inset`. Render it in the parent Group's `heading` snippet so the group receives an accessible name. It forwards native attributes, a bindable `ref`, and `children` or `child` snippets.
 
 ### `Command.Item`
 
@@ -331,16 +350,16 @@ Type: `ItemProps`, matching Bits UI Command Item props.
 | `forceMount`         | `boolean`                | `false`      | Keeps the item mounted regardless of filtering.                                                        |
 | `onSelect`           | `() => void`             | `undefined`  | Runs when the item is activated by pointer or keyboard.                                                |
 | `ref`                | `HTMLDivElement \| null` | `null`       | Bindable default item reference.                                                                       |
-| `class`              | `string`                 | `undefined`  | Merged after local item, selected, disabled, descendant icon, and Dialog-specific radius styles.       |
+| `class`              | `string`                 | `undefined`  | Merged after local item, selected, disabled, and descendant icon styles.                               |
 | `children` / `child` | Bits UI snippets         | `undefined`  | Render content or delegate the primitive while spreading its supplied semantics and interaction props. |
 
-Compatible native `div` attributes are forwarded. The local wrapper always appends a Check icon, but its visibility currently depends on `data-checked="true"`. Installed Bits UI 2.18.1 exposes `data-selected` instead, so the icon remains transparent by default; an Item containing `Command.Shortcut` hides it explicitly too. Item values must be unique even when visible labels are duplicated.
+Compatible native `div` attributes are forwarded. Bits UI marks the active result with `data-selected` and the input points to it with `aria-activedescendant`. Item values must be unique even when visible labels are duplicated.
 
 ### `Command.LinkItem`
 
 Type: `LinkItemProps`, matching Bits UI Command Link Item props.
 
-LinkItem supports the Item options above plus compatible native anchor attributes such as required navigation `href`, target, rel, and SvelteKit link options. It renders an anchor, uses `aria-selected` styling, and does not append the local Check indicator. Use `onSelect` only for supplemental behavior; preserve normal navigation semantics.
+LinkItem supports the Item options above plus compatible native anchor attributes such as required navigation `href`, target, rel, and SvelteKit link options. It renders an anchor and uses the same `data-selected` styling as Item. Use `onSelect` only for supplemental behavior; preserve normal navigation semantics.
 
 ### `Command.Empty`
 
@@ -376,19 +395,20 @@ Remaining native `span` attributes are forwarded. Shortcut has no keyboard regis
 
 Command uses Tailwind utilities, semantic theme tokens, local slots, Bits UI state attributes, and required Dialog and Input Group styles. It exposes no xvelte-specific CSS variables.
 
-| Part        | Stable xvelte hook or class                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `Root`      | `data-slot="command"`                                                                                              |
-| `Dialog`    | Dialog's `dialog-overlay`, `dialog-content`, header, title, description, and optional close hooks; inner `command` |
-| `Input`     | `data-slot="command-input-wrapper"`, `command-input`, plus Input Group and addon hooks                             |
-| `List`      | `data-slot="command-list"`                                                                                         |
-| `Group`     | `data-slot="command-group"`; dependency-owned `cmdk-group-heading` attribute                                       |
-| `Item`      | `data-slot="command-item"`; includes a trailing selection indicator                                                |
-| `LinkItem`  | `data-slot="command-item"`                                                                                         |
-| `Empty`     | `data-slot="command-empty"`                                                                                        |
-| `Loading`   | `data-slot="command-loading"`                                                                                      |
-| `Separator` | `data-slot="command-separator"`                                                                                    |
-| `Shortcut`  | `data-slot="command-shortcut"`                                                                                     |
+| Part           | Stable xvelte hook or class                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Root`         | `data-slot="command"`                                                                                              |
+| `Dialog`       | Dialog's `dialog-overlay`, `dialog-content`, header, title, description, and optional close hooks; inner `command` |
+| `Input`        | `data-slot="command-input-wrapper"`, `command-input`, plus Input Group and addon hooks                             |
+| `List`         | `data-slot="command-list"`, with an internal `command-viewport`                                                    |
+| `Group`        | `data-slot="command-group"`                                                                                        |
+| `GroupHeading` | `data-slot="command-group-heading"`                                                                                |
+| `Item`         | `data-slot="command-item"`                                                                                         |
+| `LinkItem`     | `data-slot="command-item"`                                                                                         |
+| `Empty`        | `data-slot="command-empty"`                                                                                        |
+| `Loading`      | `data-slot="command-loading"`                                                                                      |
+| `Separator`    | `data-slot="command-separator"`                                                                                    |
+| `Shortcut`     | `data-slot="command-shortcut"`                                                                                     |
 
 Bits UI supplies dependency-owned attributes including `data-command-root`, `data-command-input`, `data-selected`, `data-disabled`, filtering wrappers, generated IDs, roles, and ARIA relationships. Dialog additionally supplies open/closed state attributes. Use the [Bits UI Command documentation](https://www.bits-ui.com/docs/components/command) for their semantics.
 
@@ -411,7 +431,7 @@ Apps remain responsible for:
 - Closing `Command.Dialog` after an action when navigation or application state does not unmount it automatically.
 - Testing custom filters, grids, delegated elements, and asynchronous result updates with keyboard and screen-reader workflows.
 
-The current local Item check remains visually hidden because its `data-checked` selector does not match Bits UI's `data-selected` state. The selected row styling and ARIA state still identify the current item. Prefer the dedicated Combobox component when the interface represents persistent selection.
+The selected row styling and ARIA state identify the item that will activate when the user presses Enter. Prefer the dedicated Combobox component when the interface represents persistent selection.
 
 ## Localization
 

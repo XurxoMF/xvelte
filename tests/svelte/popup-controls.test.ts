@@ -126,3 +126,20 @@ it("filters commands, activates the visible item and exposes the empty state", a
 	await edit(search, "unmatchable");
 	await vi.waitFor(() => expect(element(target, '[data-slot="command-empty"]').textContent?.trim()).toBe("Nothing found"));
 });
+
+it("labels command groups and reorders them inside the search viewport", async () => {
+	const target = mountFixture(PopupControls);
+	const search = element<HTMLInputElement>(target, "#command-search");
+	await tick();
+	const viewport = element(target, '[data-slot="command-viewport"]');
+	const group = element(viewport, '[role="group"]');
+	const headingId = group.getAttribute("aria-labelledby");
+	expect(search.getAttribute("aria-controls")).toBe(viewport.id);
+	expect(document.getElementById(headingId ?? "")?.textContent?.trim()).toBe("Tasks");
+	expect(group.contains(document.getElementById(headingId ?? ""))).toBe(false);
+
+	await edit(search, "terminal");
+	await vi.waitFor(() => expect(element(target, '[data-slot="command-group-heading"]').textContent?.trim()).toBe("Tools"));
+	await edit(search, "");
+	await vi.waitFor(() => expect(element(target, '[data-slot="command-group-heading"]').textContent?.trim()).toBe("Tasks"));
+});

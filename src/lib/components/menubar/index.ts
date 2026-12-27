@@ -2,6 +2,7 @@ import type { RootProps } from "./menubar-root.svelte";
 import type { MenuProps } from "./menubar-menu.svelte";
 import type { SubProps } from "./menubar-sub.svelte";
 import type { RadioGroupProps } from "./menubar-radio-group.svelte";
+import type { CheckboxGroupProps } from "./menubar-checkbox-group.svelte";
 import type { CheckboxItemProps } from "./menubar-checkbox-item.svelte";
 import type { ContentProps } from "./menubar-content.svelte";
 import type { ItemProps } from "./menubar-item.svelte";
@@ -20,6 +21,7 @@ import Root from "./menubar-root.svelte";
 import Menu from "./menubar-menu.svelte";
 import Sub from "./menubar-sub.svelte";
 import RadioGroup from "./menubar-radio-group.svelte";
+import CheckboxGroup from "./menubar-checkbox-group.svelte";
 import CheckboxItem from "./menubar-checkbox-item.svelte";
 import Content from "./menubar-content.svelte";
 import Item from "./menubar-item.svelte";
@@ -36,6 +38,7 @@ import Portal from "./menubar-portal.svelte";
 
 export {
 	Root,
+	CheckboxGroup,
 	CheckboxItem,
 	Content,
 	Item,
@@ -54,6 +57,7 @@ export {
 	Portal,
 	//
 	type RootProps,
+	type CheckboxGroupProps,
 	type CheckboxItemProps,
 	type ContentProps,
 	type ItemProps,

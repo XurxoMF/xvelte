@@ -63,6 +63,7 @@ it("opens a menubar item from the keyboard and selects an action", async () => {
 	const target = mountFixture(SecondaryNavigation);
 	await press(element(target, "#menubar-file"), "ArrowDown");
 	await vi.waitFor(() => expect(document.getElementById("menubar-save")).not.toBeNull());
+	expect(element(target, '[data-value="active-menu"]').textContent).toBe("file");
 	await press(element(document.body, "#menubar-save"), "Enter");
 	expect(element(target, '[data-value="menu"]').textContent).toBe("menubar");
 });
@@ -72,6 +73,7 @@ it("opens a context submenu by keyboard and activates its nested item", async ()
 	element(target, "#context-trigger").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
 	await vi.waitFor(() => expect(document.getElementById("context-export")).not.toBeNull());
 	const trigger = element(document.body, "#context-export");
+	expect(trigger.tagName).toBe("BUTTON");
 	trigger.focus();
 	await press(trigger, "ArrowRight");
 	await vi.waitFor(() => expect(document.getElementById("context-export-text")).not.toBeNull());
@@ -90,6 +92,40 @@ it("preserves the menubar radio selection when reopening the menu", async () => 
 	await press(trigger, "ArrowDown");
 	await vi.waitFor(() => expect(element(document.body, "#menubar-wide").getAttribute("aria-checked")).toBe("true"));
 	expect(element(document.body, "#menubar-compact").getAttribute("aria-checked")).toBe("false");
+});
+
+it.each(["context", "menubar"])("binds the %s checkbox group to its selected values", async (menu) => {
+	const target = mountFixture(SecondaryNavigation);
+	if (menu === "context") {
+		element(target, "#context-trigger").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+	} else {
+		await press(element(target, "#menubar-file"), "ArrowDown");
+	}
+
+	const first = await vi.waitFor(() => element(document.body, `#${menu}-first-option`));
+	const second = element(document.body, `#${menu}-second-option`);
+	const result = element(target, `[data-value="${menu}-options"]`);
+	const group = first.closest('[role="group"]');
+	const headingId = group?.getAttribute("aria-labelledby");
+	expect(headingId && document.getElementById(headingId)?.textContent?.trim()).toBe(menu === "context" ? "Context options" : "Menubar options");
+	expect(first.getAttribute("aria-checked")).toBe("true");
+	expect(second.getAttribute("aria-checked")).toBe("false");
+
+	await press(second, "Enter");
+	expect(result.textContent).toBe("first,second");
+	expect(second.getAttribute("aria-checked")).toBe("true");
+	await press(first, "Enter");
+	expect(result.textContent).toBe("second");
+	expect(first.getAttribute("aria-checked")).toBe("false");
+});
+
+it("renders the context menu's mixed checkbox without indenting its label", async () => {
+	const target = mountFixture(SecondaryNavigation);
+	element(target, "#context-trigger").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 }));
+	const item = await vi.waitFor(() => element(document.body, "#context-mixed"));
+	expect(item.getAttribute("aria-checked")).toBe("mixed");
+	expect(item.hasAttribute("data-inset")).toBe(false);
+	expect(element(item, '[data-slot="context-menu-checkbox-item-indicator"]').firstElementChild).not.toBeNull();
 });
 
 it("renders the drawer title and description and dismisses it through Close", async () => {

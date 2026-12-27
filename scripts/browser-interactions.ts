@@ -190,6 +190,14 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	await menuTrigger.press("ArrowDown");
 	const menuItem = page.getByRole("menuitem", { name: "Open recent" });
 	await menuItem.waitFor();
+	const padding = await menuItem.evaluate((item) => {
+		const panel = item.closest('[data-slot="dropdown-menu-content"]');
+		if (!panel) throw new Error("Missing Dropdown Menu panel");
+		const panelStyle = getComputedStyle(panel);
+		const itemStyle = getComputedStyle(item);
+		return [panelStyle.paddingInlineStart, itemStyle.paddingInlineStart, itemStyle.paddingBlockStart];
+	});
+	assert.deepEqual(padding, ["4px", "6px", "4px"]);
 	await page.keyboard.press("Escape");
 	await menuItem.waitFor({ state: "hidden" });
 	await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "Browser actions");

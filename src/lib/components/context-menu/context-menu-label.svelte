@@ -8,17 +8,12 @@
 </script>
 
 <script lang="ts">
+	import { menuHeading } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
 	let { ref = $bindable(null), class: className, inset, children, ...restProps }: LabelProps = $props();
 </script>
 
-<div
-	bind:this={ref}
-	data-slot="context-menu-label"
-	data-inset={inset}
-	class={cn("px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7", className)}
-	{...restProps}
->
+<div bind:this={ref} data-slot="context-menu-label" data-inset={inset || undefined} class={cn(menuHeading, className)} {...restProps}>
 	{@render children?.()}
 </div>

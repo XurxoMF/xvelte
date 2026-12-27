@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import { menuDanger, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
 	let { ref = $bindable(null), class: className, inset, variant = "default", ...restProps }: ItemProps = $props();
@@ -16,11 +17,8 @@
 <ContextMenuPrimitive.Item
 	bind:ref
 	data-slot="context-menu-item"
-	data-inset={inset}
+	data-inset={inset || undefined}
 	data-variant={variant}
-	class={cn(
-		"group/context-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-[variant=danger]:text-danger data-[variant=danger]:focus:bg-danger/10 data-[variant=danger]:focus:text-danger dark:data-[variant=danger]:focus:bg-danger/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:*:[svg]:text-accent-foreground data-[variant=danger]:*:[svg]:text-danger",
-		className
-	)}
+	class={cn("group/context-menu-item", menuRow, menuDanger, className)}
 	{...restProps}
 />

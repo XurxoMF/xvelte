@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+	import { menuHeading } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
 	let { ref = $bindable(null), inset, class: className, ...restProps }: GroupHeadingProps = $props();
@@ -15,7 +16,7 @@
 <MenubarPrimitive.GroupHeading
 	bind:ref
 	data-slot="menubar-group-heading"
-	data-inset={inset}
-	class={cn("px-2 py-1.5 text-sm font-medium data-inset:ps-8", className)}
+	data-inset={inset || undefined}
+	class={cn(menuHeading, className)}
 	{...restProps}
 />

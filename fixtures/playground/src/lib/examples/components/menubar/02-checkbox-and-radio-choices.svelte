@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as Menubar from "$xvelte/components/menubar/index.js";
 
-	let showToolbar = $state(true);
+	let workspaceParts = $state<string[]>(["toolbar"]);
 	let density = $state("comfortable");
 </script>
 
@@ -9,18 +9,18 @@
 	<Menubar.Menu value="view">
 		<Menubar.Trigger>View</Menubar.Trigger>
 		<Menubar.Content>
-			<Menubar.Label>Workspace</Menubar.Label>
-			<Menubar.CheckboxItem bind:checked={showToolbar}>Show toolbar</Menubar.CheckboxItem>
+			<Menubar.CheckboxGroup bind:value={workspaceParts}>
+				<Menubar.GroupHeading>Workspace</Menubar.GroupHeading>
+				<Menubar.CheckboxItem value="toolbar" closeOnSelect={false}>Show toolbar</Menubar.CheckboxItem>
+				<Menubar.CheckboxItem value="status-bar" closeOnSelect={false}>Show status bar</Menubar.CheckboxItem>
+			</Menubar.CheckboxGroup>
 
 			<Menubar.Separator />
-			<Menubar.Group>
+			<Menubar.RadioGroup bind:value={density}>
 				<Menubar.GroupHeading>Density</Menubar.GroupHeading>
-
-				<Menubar.RadioGroup bind:value={density}>
-					<Menubar.RadioItem value="comfortable">Comfortable</Menubar.RadioItem>
-					<Menubar.RadioItem value="compact">Compact</Menubar.RadioItem>
-				</Menubar.RadioGroup>
-			</Menubar.Group>
+				<Menubar.RadioItem value="comfortable">Comfortable</Menubar.RadioItem>
+				<Menubar.RadioItem value="compact">Compact</Menubar.RadioItem>
+			</Menubar.RadioGroup>
 		</Menubar.Content>
 	</Menubar.Menu>
 </Menubar.Root>

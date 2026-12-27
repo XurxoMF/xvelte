@@ -3,6 +3,7 @@ import type { LoadingProps } from "./command-loading.svelte";
 import type { DialogProps } from "./command-dialog.svelte";
 import type { EmptyProps } from "./command-empty.svelte";
 import type { GroupProps } from "./command-group.svelte";
+import type { GroupHeadingProps } from "./command-group-heading.svelte";
 import type { ItemProps } from "./command-item.svelte";
 import type { InputProps } from "./command-input.svelte";
 import type { ListProps } from "./command-list.svelte";
@@ -15,6 +16,7 @@ import Loading from "./command-loading.svelte";
 import Dialog from "./command-dialog.svelte";
 import Empty from "./command-empty.svelte";
 import Group from "./command-group.svelte";
+import GroupHeading from "./command-group-heading.svelte";
 import Item from "./command-item.svelte";
 import Input from "./command-input.svelte";
 import List from "./command-list.svelte";
@@ -27,6 +29,7 @@ export {
 	Dialog,
 	Empty,
 	Group,
+	GroupHeading,
 	Item,
 	LinkItem,
 	Input,
@@ -41,6 +44,7 @@ export {
 	type DialogProps,
 	type EmptyProps,
 	type GroupProps,
+	type GroupHeadingProps,
 	type ItemProps,
 	type InputProps,
 	type ListProps,

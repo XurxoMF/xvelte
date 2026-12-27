@@ -8,19 +8,17 @@
 </script>
 
 <script lang="ts">
+	import { menuDanger, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
-	let { ref = $bindable(null), class: className, inset = undefined, variant = "default", ...restProps }: ItemProps = $props();
+	let { ref = $bindable(null), class: className, inset, variant = "default", ...restProps }: ItemProps = $props();
 </script>
 
 <MenubarPrimitive.Item
 	bind:ref
 	data-slot="menubar-item"
-	data-inset={inset}
+	data-inset={inset || undefined}
 	data-variant={variant}
-	class={cn(
-		"group/menubar-item flex items-center gap-1.5 rounded-md px-1.5 py-1 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=danger]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=danger]:text-danger data-[variant=danger]:focus:bg-danger/10 data-[variant=danger]:focus:text-danger dark:data-[variant=danger]:focus:bg-danger/20 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 data-[variant=danger]:*:[svg]:text-danger!",
-		className
-	)}
+	class={cn("group/menubar-item", menuRow, menuDanger, className)}
 	{...restProps}
 />

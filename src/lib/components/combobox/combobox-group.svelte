@@ -4,10 +4,7 @@
 	import * as Command from "../command/index.js";
 
 	/** Props for a grouped set of Combobox items. */
-	export type GroupProps = WithoutChild<Command.GroupProps> & {
-		/** Optional visible heading and fallback filtering value. */
-		heading?: string | undefined;
-	};
+	export type GroupProps = WithoutChild<Command.GroupProps>;
 </script>
 
 <script lang="ts">

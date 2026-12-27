@@ -34,6 +34,9 @@
 	let completed = $state(0);
 	let menu = $state("");
 	let menuMode = $state("compact");
+	let activeMenu = $state("");
+	let contextOptions = $state(["first"]);
+	let menubarOptions = $state(["first"]);
 	let hover = $state(false);
 	let tip = $state(false);
 	let drawer = $state(false);
@@ -61,19 +64,34 @@
 	<ContextMenu.Trigger id="context-trigger">Context target</ContextMenu.Trigger>
 	<ContextMenu.Content>
 		<ContextMenu.Item id="context-rename" onSelect={() => (menu = "context")}>Rename</ContextMenu.Item>
+		<ContextMenu.CheckboxGroup bind:value={contextOptions}>
+			<ContextMenu.GroupHeading>Context options</ContextMenu.GroupHeading>
+			<ContextMenu.CheckboxItem id="context-first-option" value="first" closeOnSelect={false}>First option</ContextMenu.CheckboxItem>
+			<ContextMenu.CheckboxItem id="context-second-option" value="second" closeOnSelect={false}>Second option</ContextMenu.CheckboxItem>
+		</ContextMenu.CheckboxGroup>
+		<ContextMenu.CheckboxItem id="context-mixed" indeterminate inset={false}>Mixed option</ContextMenu.CheckboxItem>
 		<ContextMenu.Sub>
-			<ContextMenu.SubTrigger id="context-export">Export</ContextMenu.SubTrigger>
+			<ContextMenu.SubTrigger id="context-export">
+				{#snippet child({ props })}
+					<button type="button" {...props}>Export</button>
+				{/snippet}
+			</ContextMenu.SubTrigger>
 			<ContextMenu.SubContent>
 				<ContextMenu.Item id="context-export-text" onSelect={() => (menu = "text")}>Text file</ContextMenu.Item>
 			</ContextMenu.SubContent>
 		</ContextMenu.Sub>
 	</ContextMenu.Content>
 </ContextMenu.Root>
-<Menubar.Root>
+<Menubar.Root bind:value={activeMenu}>
 	<Menubar.Menu value="file">
 		<Menubar.Trigger id="menubar-file">File</Menubar.Trigger>
 		<Menubar.Content>
 			<Menubar.Item id="menubar-save" onSelect={() => (menu = "menubar")}>Save</Menubar.Item>
+			<Menubar.CheckboxGroup bind:value={menubarOptions}>
+				<Menubar.GroupHeading>Menubar options</Menubar.GroupHeading>
+				<Menubar.CheckboxItem id="menubar-first-option" value="first" closeOnSelect={false}>First option</Menubar.CheckboxItem>
+				<Menubar.CheckboxItem id="menubar-second-option" value="second" closeOnSelect={false}>Second option</Menubar.CheckboxItem>
+			</Menubar.CheckboxGroup>
 			<Menubar.RadioGroup bind:value={menuMode}>
 				<Menubar.RadioItem id="menubar-compact" value="compact">Compact</Menubar.RadioItem>
 				<Menubar.RadioItem id="menubar-wide" value="wide">Wide</Menubar.RadioItem>
@@ -83,6 +101,9 @@
 </Menubar.Root>
 <output data-value="menu">{menu}</output>
 <output data-value="menu-mode">{menuMode}</output>
+<output data-value="active-menu">{activeMenu}</output>
+<output data-value="context-options">{contextOptions.join(",")}</output>
+<output data-value="menubar-options">{menubarOptions.join(",")}</output>
 
 <Drawer.Root shouldScaleBackground={false} bind:open={drawer}>
 	<Drawer.Trigger id="open-drawer">Open drawer</Drawer.Trigger>

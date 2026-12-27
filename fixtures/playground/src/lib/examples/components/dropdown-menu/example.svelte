@@ -20,18 +20,17 @@
 		<DropdownMenu.Item variant="danger" onSelect={() => (action = "Delete selected")}>Delete</DropdownMenu.Item>
 		<DropdownMenu.Separator />
 		<DropdownMenu.CheckboxGroup bind:value={visiblePanels}>
+			<DropdownMenu.GroupHeading>Visible panels</DropdownMenu.GroupHeading>
 			<DropdownMenu.CheckboxItem value="activity" closeOnSelect={false}>Activity</DropdownMenu.CheckboxItem>
 			<DropdownMenu.CheckboxItem value="files" closeOnSelect={false}>Files</DropdownMenu.CheckboxItem>
 			<DropdownMenu.CheckboxItem value="comments" closeOnSelect={false}>Comments</DropdownMenu.CheckboxItem>
 		</DropdownMenu.CheckboxGroup>
 		<DropdownMenu.Separator />
 		<DropdownMenu.RadioGroup bind:value={sortOrder}>
-			<DropdownMenu.Group>
-				<DropdownMenu.GroupHeading>Sort by</DropdownMenu.GroupHeading>
-				<DropdownMenu.RadioItem value="name">Name</DropdownMenu.RadioItem>
-				<DropdownMenu.RadioItem value="modified">Last modified</DropdownMenu.RadioItem>
-				<DropdownMenu.RadioItem value="size">Size</DropdownMenu.RadioItem>
-			</DropdownMenu.Group>
+			<DropdownMenu.GroupHeading>Sort by</DropdownMenu.GroupHeading>
+			<DropdownMenu.RadioItem value="name">Name</DropdownMenu.RadioItem>
+			<DropdownMenu.RadioItem value="modified">Last modified</DropdownMenu.RadioItem>
+			<DropdownMenu.RadioItem value="size">Size</DropdownMenu.RadioItem>
 		</DropdownMenu.RadioGroup>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Sub>

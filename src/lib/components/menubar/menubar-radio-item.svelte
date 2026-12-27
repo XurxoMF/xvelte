@@ -11,6 +11,7 @@
 <script lang="ts">
 	import { SelectionIndicatorIcon } from "xvelte:icons";
 
+	import { menuIndicator, menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
 	let { ref = $bindable(null), class: className, inset, children: childrenProp, ...restProps }: RadioItemProps = $props();
@@ -19,15 +20,12 @@
 <MenubarPrimitive.RadioItem
 	bind:ref
 	data-slot="menubar-radio-item"
-	data-inset={inset}
-	class={cn(
-		"relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-1.5 pl-7 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-		className
-	)}
+	data-inset={inset || undefined}
+	class={cn(menuRow, "pe-8", className)}
 	{...restProps}
 >
 	{#snippet children({ checked })}
-		<span class="pointer-events-none absolute left-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+		<span class={menuIndicator} data-slot="menubar-radio-item-indicator" aria-hidden="true">
 			{#if checked}
 				<SelectionIndicatorIcon />
 			{/if}

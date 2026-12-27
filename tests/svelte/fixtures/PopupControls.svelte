@@ -89,9 +89,19 @@
 	<Command.Input id="command-search" />
 	<Command.List>
 		<Command.Empty>Nothing found</Command.Empty>
-		<Command.Group heading="Tasks">
+		<Command.Group value="tasks">
+			{#snippet heading()}
+				<Command.GroupHeading>Tasks</Command.GroupHeading>
+			{/snippet}
 			<Command.Item id="command-build" value="build" onSelect={() => (command = "build")}>Build</Command.Item>
 			<Command.Item id="command-test" value="test" onSelect={() => (command = "test")}>Test</Command.Item>
+			<Command.Item value="open-terminal">Open terminal</Command.Item>
+		</Command.Group>
+		<Command.Group value="tools">
+			{#snippet heading()}
+				<Command.GroupHeading>Tools</Command.GroupHeading>
+			{/snippet}
+			<Command.Item value="terminal">Terminal</Command.Item>
 		</Command.Group>
 	</Command.List>
 </Command.Root>

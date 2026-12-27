@@ -1,9 +1,7 @@
 <script lang="ts" module>
 	import { Menubar as MenubarPrimitive } from "bits-ui";
 
-	import type { WithoutChild } from "../../utils.js";
-
-	export type SubTriggerProps = WithoutChild<MenubarPrimitive.SubTriggerProps> & {
+	export type SubTriggerProps = MenubarPrimitive.SubTriggerProps & {
 		inset?: boolean | undefined;
 	};
 </script>
@@ -11,21 +9,19 @@
 <script lang="ts">
 	import { SubmenuIndicatorIcon } from "xvelte:icons";
 
+	import { menuRow } from "../../internal/menu-styles.js";
 	import { cn } from "../../utils.js";
 
-	let { ref = $bindable(null), class: className, inset = undefined, children, ...restProps }: SubTriggerProps = $props();
+	let { ref = $bindable(null), class: className, inset, children, ...restProps }: SubTriggerProps = $props();
 </script>
 
 <MenubarPrimitive.SubTrigger
 	bind:ref
 	data-slot="menubar-sub-trigger"
-	data-inset={inset}
-	class={cn(
-		"flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-4",
-		className
-	)}
+	data-inset={inset || undefined}
+	class={cn(menuRow, "data-open:bg-accent data-open:text-accent-foreground", className)}
 	{...restProps}
 >
 	{@render children?.()}
-	<SubmenuIndicatorIcon class="ml-auto size-4" />
+	<SubmenuIndicatorIcon class="ms-auto size-4 rtl:rotate-180" aria-hidden="true" />
 </MenubarPrimitive.SubTrigger>

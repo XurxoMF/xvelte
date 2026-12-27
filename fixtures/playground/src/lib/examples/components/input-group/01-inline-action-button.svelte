@@ -1,4 +1,6 @@
 <script lang="ts">
+	import * as Button from "$xvelte/components/button/index.js";
+	import * as Input from "$xvelte/components/input/index.js";
 	import * as InputGroup from "$xvelte/components/input-group/index.js";
 
 	let query = $state("");
@@ -14,9 +16,9 @@
 	<label for="site-search" class="text-sm font-medium">Search documentation</label>
 
 	<InputGroup.Root>
-		<InputGroup.Input id="site-search" name="query" type="search" bind:value={query} />
+		<Input.Root id="site-search" name="query" type="search" bind:value={query} />
 		<InputGroup.Addon align="inline-end">
-			<InputGroup.Button type="submit" variant="secondary" size="sm">Search</InputGroup.Button>
+			<Button.Root type="submit" variant="secondary" size="sm">Search</Button.Root>
 		</InputGroup.Addon>
 	</InputGroup.Root>
 	<output class="text-sm text-muted-foreground">{result}</output>

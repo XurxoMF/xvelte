@@ -225,7 +225,7 @@ Root always renders one native `input`. Its default stable hook is:
 | ---- | ------------------- | -------------- |
 | Root | `data-slot="input"` | Native `input` |
 
-The `data-slot` prop may intentionally replace the default. xvelte wrappers use this to expose context-specific hooks such as `input-group-control` and `sidebar-input`; preserve the value required by the component you are composing with.
+The `data-slot` prop may intentionally replace the default. xvelte wrappers use this to expose context-specific hooks such as `input-phone-input` and `sidebar-input`; preserve the value required by the component you are composing with.
 
 Local styling provides:
 

@@ -32,9 +32,9 @@
 		<InputGroup.Root>
 			<InputGroup.Addon align="inline-start">
 				<InputGroup.Text>Prefix</InputGroup.Text>
-				<InputGroup.Button id="addon-action">Action</InputGroup.Button>
+				<Button.Root id="addon-action" variant="ghost" size="xs">Action</Button.Root>
 			</InputGroup.Addon>
-			<InputGroup.Input id="test-title" name="title" bind:value={title} bind:ref={inputRef} aria-describedby="test-errors" />
+			<Input.Root id="test-title" name="title" bind:value={title} bind:ref={inputRef} aria-describedby="test-errors" />
 		</InputGroup.Root>
 		<Field.Error id="test-errors" {errors} />
 	</Field.Field>

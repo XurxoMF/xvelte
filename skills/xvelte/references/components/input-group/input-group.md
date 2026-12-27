@@ -14,21 +14,24 @@ Import every public part through the component's `index.ts`:
 </script>
 ```
 
-`index.ts` exports `Root`, `Addon`, `Button`, `Input`, `Text`, and `Textarea`; their corresponding props types; the `ButtonSizes` type; and the `buttonVariants` styling helper.
-
-`AddonAligns` and `addonVariants` exist in the Addon implementation but are not exported from the component's public `index.ts`. Use `AddonProps` and the documented `align` values instead of importing private files.
+The namespace exports `Root`, `Addon`, and `Text`, plus `RootProps`, `AddonProps`, and `TextProps`. Compose them with the standard Input, Textarea, and Button components.
 
 ## Anatomy
 
 Root provides the shared border and state styling. Add one control and any supporting Addons:
 
 ```svelte
+<script lang="ts">
+	import * as Input from "@xurxomf/xvelte/components/input";
+	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
+</script>
+
 <InputGroup.Root>
 	<InputGroup.Addon>
 		<InputGroup.Text>https://</InputGroup.Text>
 	</InputGroup.Addon>
 
-	<InputGroup.Input aria-label="Website domain" placeholder="example.com" />
+	<Input.Root aria-label="Website domain" placeholder="example.com" />
 
 	<InputGroup.Addon align="inline-end">
 		<InputGroup.Text>.com</InputGroup.Text>
@@ -56,6 +59,7 @@ This example binds the field value while presenting a non-editable URL scheme:
 
 ```svelte
 <script lang="ts">
+	import * as Input from "@xurxomf/xvelte/components/input";
 	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
 
 	let domain = $state("");
@@ -69,7 +73,7 @@ This example binds the field value while presenting a non-editable URL scheme:
 			<InputGroup.Text>https://</InputGroup.Text>
 		</InputGroup.Addon>
 
-		<InputGroup.Input id="website-domain" name="domain" placeholder="example.com" bind:value={domain} />
+		<Input.Root id="website-domain" name="domain" placeholder="example.com" bind:value={domain} />
 	</InputGroup.Root>
 </div>
 ```
@@ -80,10 +84,12 @@ Clicking an Addon outside a descendant `button` focuses the first `input` found 
 
 ### Inline action button
 
-Input Group Button defaults to `type="button"`. Set `type="submit"` explicitly when it performs a form submission:
+Button defaults to `type="button"`. Set `type="submit"` explicitly when it performs a form submission:
 
 ```svelte
 <script lang="ts">
+	import * as Button from "@xurxomf/xvelte/components/button";
+	import * as Input from "@xurxomf/xvelte/components/input";
 	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
 
 	let query = $state("");
@@ -98,9 +104,9 @@ Input Group Button defaults to `type="button"`. Set `type="submit"` explicitly w
 	<label for="site-search" class="text-sm font-medium">Search documentation</label>
 
 	<InputGroup.Root>
-		<InputGroup.Input id="site-search" name="query" type="search" bind:value={query} />
+		<Input.Root id="site-search" name="query" type="search" bind:value={query} />
 		<InputGroup.Addon align="inline-end">
-			<InputGroup.Button type="submit" variant="secondary" size="sm">Search</InputGroup.Button>
+			<Button.Root type="submit" variant="secondary" size="sm">Search</Button.Root>
 		</InputGroup.Addon>
 	</InputGroup.Root>
 </form>
@@ -114,6 +120,8 @@ Use `block-start` or `block-end` when supporting content should span the contain
 
 ```svelte
 <script lang="ts">
+	import * as Button from "@xurxomf/xvelte/components/button";
+	import * as Textarea from "@xurxomf/xvelte/components/textarea";
 	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
 
 	const limit = 500;
@@ -128,11 +136,11 @@ Use `block-start` or `block-end` when supporting content should span the contain
 			<InputGroup.Text>Support request</InputGroup.Text>
 		</InputGroup.Addon>
 
-		<InputGroup.Textarea id="support-message" name="message" maxlength={limit} bind:value={message} class="min-h-32" />
+		<Textarea.Root id="support-message" name="message" maxlength={limit} bind:value={message} class="min-h-32" />
 
 		<InputGroup.Addon align="block-end" class="border-t">
 			<InputGroup.Text>{limit - message.length} characters remaining</InputGroup.Text>
-			<InputGroup.Button class="ms-auto" type="button" onclick={() => (message = "")}>Clear</InputGroup.Button>
+			<Button.Root class="ms-auto" type="button" variant="ghost" size="xs" onclick={() => (message = "")}>Clear</Button.Root>
 		</InputGroup.Addon>
 	</InputGroup.Root>
 </div>
@@ -146,6 +154,7 @@ Place `aria-invalid` on the actual control. Root detects it and moves the danger
 
 ```svelte
 <script lang="ts">
+	import * as Input from "@xurxomf/xvelte/components/input";
 	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
 
 	let amount = $state<number | undefined>();
@@ -159,7 +168,7 @@ Place `aria-invalid` on the actual control. Root detects it and moves the danger
 		<InputGroup.Addon>
 			<InputGroup.Text>$</InputGroup.Text>
 		</InputGroup.Addon>
-		<InputGroup.Input
+		<Input.Root
 			id="invoice-amount"
 			name="amount"
 			type="number"
@@ -184,11 +193,16 @@ Setting `aria-invalid` only on Root does not activate its descendant-based inval
 A disabled descendant automatically gives Root a tinted background and reduced opacity:
 
 ```svelte
+<script lang="ts">
+	import * as Input from "@xurxomf/xvelte/components/input";
+	import * as InputGroup from "@xurxomf/xvelte/components/input-group";
+</script>
+
 <InputGroup.Root>
 	<InputGroup.Addon>
 		<InputGroup.Text>Account</InputGroup.Text>
 	</InputGroup.Addon>
-	<InputGroup.Input value="Archived" disabled />
+	<Input.Root value="Archived" disabled />
 	<InputGroup.Addon align="inline-end">
 		<InputGroup.Text>Unavailable</InputGroup.Text>
 	</InputGroup.Addon>
@@ -211,7 +225,7 @@ Keep non-button interactive elements outside Addon. If supplying `onclick`, repr
 
 ## Public API
 
-Input Group is built from native elements plus the local Button, Input, and Textarea components. Its `index.ts`, exported types and helper, and local source are the source of truth.
+Input Group is built from native elements plus the local Button, Input, and Textarea components. Its `index.ts` and local source are the source of truth.
 
 ### `InputGroup.Root`
 
@@ -239,79 +253,22 @@ Type: `AddonProps`, based on native `HTMLAttributes<HTMLDivElement>` with a bind
 | `class`    | `string`                                                         | `undefined`      | Merged after classes from the internal Addon Tailwind Variants function.                      |
 | `onclick`  | Native handler                                                   | Internal focus   | A supplied handler replaces, rather than composes with, Addon's built-in input-focus handler. |
 
-Addon renders a `div` with `role="group"`, `data-slot="input-group-addon"`, and `data-align`. Forwarded native props are applied last and can replace those values. Root styling depends on the documented `data-slot` and `data-align`, so preserve them.
+Addon renders a `div` with `role="group"`, `data-slot="input-group-addon"`, and `data-align`. Forwarded native props are applied last and can replace those values. Root layout depends on the documented `data-align`, so preserve them.
 
 Alignment behavior:
 
-| Alignment      | Local result                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `inline-start` | First visual order, start padding, and compact negative margin when it directly contains Button or `kbd`. |
-| `inline-end`   | Last visual order, end padding, and compact negative margin when it directly contains Button or `kbd`.    |
-| `block-start`  | First visual order, full width, start justification, and top-oriented block padding.                      |
-| `block-end`    | Last visual order, full width, start justification, and bottom-oriented block padding.                    |
+| Alignment      | Local result                                                                           |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `inline-start` | First visual order, start padding, with a tighter inset for a button or keyboard hint. |
+| `inline-end`   | Last visual order, end padding, with a tighter inset for a button or keyboard hint.    |
+| `block-start`  | First visual order, full width, start justification, and top-oriented block padding.   |
+| `block-end`    | Last visual order, full width, start justification, and bottom-oriented block padding. |
 
-### `InputGroup.Button`
+### Controls and actions
 
-Type: `ButtonProps`, based on local Button `RootProps` after replacing its size API and excluding `href`.
+Use [Input](../input/input.md) or [Textarea](../textarea/textarea.md) as a direct child, with their native props and bindings. The shared field styles also apply to components that render a direct native input, such as `InputPhone.Input`. Textareas use the container's auto-height layout and disable manual resize.
 
-| Prop       | Type                                     | Default     | Behavior                                                                              |
-| ---------- | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `size`     | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"`      | Selects the compact local size and writes `data-size`.                                |
-| `variant`  | Local Button variant                     | `"ghost"`   | Forwarded to the required Button component.                                           |
-| `type`     | `"button" \| "submit" \| "reset"`        | `"button"`  | Native button behavior; the safe local default avoids accidental form submission.     |
-| `disabled` | `boolean`                                | `undefined` | Native disabled state inherited from Button.                                          |
-| `ref`      | `HTMLElement \| null`                    | `null`      | Bindable underlying native button reference.                                          |
-| `children` | `Snippet`                                | `undefined` | Renders a concise label, icon, or both.                                               |
-| `class`    | `string`                                 | `undefined` | Merged with Input Group's button classes and then with the required Button component. |
-
-The wrapper does not forward its custom `size` to Button's size prop. Button therefore starts from its own default size and Input Group's `buttonVariants` overrides the necessary dimensions:
-
-| Size      | Effective local behavior                                                          |
-| --------- | --------------------------------------------------------------------------------- |
-| `xs`      | `h-6`, compact gap and padding, smaller radius, and `0.875rem` default SVGs.      |
-| `sm`      | Adds no local size utilities, so Button's default `h-8` sizing remains effective. |
-| `icon-xs` | `1.5rem` square, no padding, smaller radius, and `0.875rem` default SVGs.         |
-| `icon-sm` | `2rem` square with no padding; underlying Button SVG sizing remains effective.    |
-
-Input Group Button always renders the local native Button. It has no `href`, render delegation, loading state, or built-in accessible icon label. Follow the Button component's unit guide for inherited variants, native props, styling, form behavior, and accessibility.
-
-### `buttonVariants`
-
-The exported Tailwind Variants helper produces Input Group Button's local classes:
-
-```ts
-buttonVariants({ size: "icon-xs" });
-```
-
-It accepts the exported `ButtonSizes` values plus Tailwind Variants' class input. It returns classes only; it does not include the required Button component's own variant styles, render an element, set `data-size`, or provide native behavior.
-
-### `InputGroup.Input`
-
-Type: `InputProps`, equal to the local Input component's `RootProps`.
-
-| Prop    | Type                      | Default     | Behavior                                                                                                |
-| ------- | ------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
-| `value` | Svelte native input value | `undefined` | Bindable value forwarded to the required Input component.                                               |
-| `ref`   | `HTMLElement \| null`     | `null`      | Bindable native input reference.                                                                        |
-| `class` | `string`                  | `undefined` | Removes Input's own border, radius, background, shadow, and focus ring so Root owns the shared surface. |
-
-All remaining Input props and native attributes are forwarded. The wrapper writes `data-slot="input-group-control"`, which Root requires for focus styling. A caller-provided `data-slot` is forwarded afterward and can replace it; do not override this slot.
-
-Input Group Input does not destructure `files` as a bindable prop. Although `InputProps` reuses Input's public type and `type="file"` can render, `bind:files` is not a supported binding on this wrapper. Use `onchange` or a bound `ref` to read files, or use the standalone Input when two-way `files` binding is required. Follow Input's unit guide for its full native API and file behavior.
-
-### `InputGroup.Textarea`
-
-Type: `TextareaProps`, equal to the local Textarea component's `RootProps`.
-
-| Prop    | Type                         | Default     | Behavior                                                                                                           |
-| ------- | ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `value` | Svelte native textarea value | `undefined` | Bindable value forwarded to the required Textarea component.                                                       |
-| `ref`   | `HTMLElement \| null`        | `null`      | Bindable native textarea reference.                                                                                |
-| `class` | `string`                     | `undefined` | Removes Textarea's border, radius, background, shadow, resize handle, and focus ring; adds local vertical padding. |
-
-Remaining Textarea/native attributes are forwarded. The wrapper writes `data-slot="input-group-control"`; do not replace it because Root uses that slot to detect focus. Root becomes auto-height for a direct textarea child.
-
-The local wrapper forces `resize-none`. Override it deliberately with a caller class when manual resize is compatible with the surrounding Root layout.
+Put [Button](../button/button.md) in an Addon. Use its standard `xs`, `sm`, or compact icon sizes to fit the default group height. The inline Addon caps the button's height to the available space. The button keeps its own keyboard focus indicator. Set `variant="ghost"` for a low-emphasis action.
 
 ### `InputGroup.Text`
 
@@ -329,24 +286,20 @@ Text renders a plain `span`, forwards native attributes, and adds `data-slot="in
 
 Stable local hooks and elements:
 
-| Part     | Stable hook or attribute                                       | Element           |
-| -------- | -------------------------------------------------------------- | ----------------- |
-| Root     | `data-slot="input-group"`, `role="group"`, `group/input-group` | Native `div`      |
-| Addon    | `data-slot="input-group-addon"`, `data-align`, `role="group"`  | Native `div`      |
-| Button   | `data-slot="input-group-button"`, plus local `data-size`       | Native `button`   |
-| Input    | `data-slot="input-group-control"`                              | Native `input`    |
-| Textarea | `data-slot="input-group-control"`                              | Native `textarea` |
-| Text     | `data-slot="input-group-text"`                                 | Native `span`     |
+| Part  | Stable hook or attribute                                       | Element       |
+| ----- | -------------------------------------------------------------- | ------------- |
+| Root  | `data-slot="input-group"`, `role="group"`, `group/input-group` | Native `div`  |
+| Addon | `data-slot="input-group-addon"`, `data-align`, `role="group"`  | Native `div`  |
+| Text  | `data-slot="input-group-text"`                                 | Native `span` |
 
 Root is a relative, full-width, minimum-width-zero flex container with a default height of `2rem`, semantic input border, large radius, and no direct background in light mode. It becomes column-oriented and auto-height for block Addons, and auto-height for a direct Textarea.
 
 Descendant-driven state:
 
-- A focused descendant control with `data-slot="input-group-control"` moves the semantic focus border and three-pixel ring to Root.
-- Any descendant matching `[data-slot][aria-invalid=true]` gives Root the danger border and ring.
+- Keyboard focus on a direct input or textarea draws the shared focus border and ring on Root. Addon buttons retain their own focus indicator.
+- A direct input or textarea with `aria-invalid="true"` gives Root the danger border and ring.
 - Any disabled descendant gives Root an input-tinted background and 50% opacity.
 - Addon has a separate opacity selector for an ancestor carrying the exact attribute `data-disabled="true"`; Root does not set this attribute or disable descendants automatically.
-- Inside `data-slot="combobox-content"`, focus-within preserves the inherited border and removes Root's ring.
 - Inline Addons reduce the direct Input's corresponding padding; block Addons adjust Root direction and direct Input vertical padding.
 
 Input and Textarea remove their own borders, radius, background, shadow, and rings so those visuals are not duplicated. Addon alignment is expressed with logical `inline-*`/`block-*` names, but flex `order-first` and `order-last` control the visual order.
@@ -379,4 +332,4 @@ Allow enough width for translated prefixes, suffixes, buttons, and block Addons.
 
 ## Credits
 
-Adapted from [shadcn-svelte's Input Group](https://www.shadcn-svelte.com/docs/components/input-group). The local exports, wrapper behavior, sizes, alignments, focus helper, direct-child selectors, theme values, and source are the source of truth.
+Adapted from [shadcn-svelte's Input Group](https://www.shadcn-svelte.com/docs/components/input-group). The local exports, alignments, focus helper, direct-child selectors, theme values, and source are the source of truth.

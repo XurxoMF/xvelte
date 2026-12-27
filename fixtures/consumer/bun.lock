@@ -5,6 +5,7 @@
     "": {
       "name": "xvelte-consumer-fixture",
       "dependencies": {
+        "@internationalized/date": "^3.12.4",
         "@xurxomf/xvelte": "file:../../build/xvelte.tgz",
         "mode-watcher": "^1.1.0",
       },

@@ -21,19 +21,22 @@
 
 	<Combobox.Content>
 		<Combobox.Input placeholder="Search frameworks..." />
-		<Combobox.Empty>No framework found.</Combobox.Empty>
 
-		<Combobox.List>
-			<Combobox.Loading progress={70} hidden={!loading}>Refreshing frameworks…</Combobox.Loading>
-			<Combobox.Group heading="Frameworks">
-				{#each frameworks as item (item.value)}
-					<Combobox.Item value={item.value}>{item.label}</Combobox.Item>
-				{/each}
-			</Combobox.Group>
-			<Combobox.Separator />
-			<Combobox.Group heading="Other">
-				<Combobox.Item value="vanilla">Vanilla JavaScript</Combobox.Item>
-			</Combobox.Group>
+		<Combobox.List aria-busy={loading}>
+			{#if loading}
+				<Combobox.Loading progress={70}>Refreshing frameworks…</Combobox.Loading>
+			{:else}
+				<Combobox.Empty>No framework found.</Combobox.Empty>
+				<Combobox.Group heading="Frameworks">
+					{#each frameworks as item (item.value)}
+						<Combobox.Item value={item.value}>{item.label}</Combobox.Item>
+					{/each}
+				</Combobox.Group>
+				<Combobox.Separator />
+				<Combobox.Group heading="Other">
+					<Combobox.Item value="vanilla">Vanilla JavaScript</Combobox.Item>
+				</Combobox.Group>
+			{/if}
 		</Combobox.List>
 	</Combobox.Content>
 </Combobox.Root>

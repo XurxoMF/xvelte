@@ -5,7 +5,7 @@
 	let color = $state("oklch(0.65 0.2 240)");
 </script>
 
-<ColorPicker.Root bind:value={color} allowOpacity defaultFormat="oklch">
+<ColorPicker.Root bind:value={color} allowOpacity defaultFormat="oklch" class="w-full">
 	{#snippet children(ctx)}
 		<ColorPicker.Gradient />
 		<div class="flex items-center gap-3">

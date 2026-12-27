@@ -117,7 +117,7 @@ Control accessibility:
 - The root uses `role="application"`, which can change a screen reader's normal browsing behavior.
 - The play, mute, and fullscreen buttons, the playback position range, and the volume thumb have localized accessible names.
 - Play and fullscreen names indicate the next available action. The fullscreen name follows browser fullscreen changes, including when leaving fullscreen with Escape. The mute button uses a stable name and communicates its state through `aria-pressed`.
-- The volume button supports `ArrowUp` and `ArrowDown` while focused. The progress range retains its native keyboard behavior; there are no player-wide media shortcuts.
+- The volume button supports `ArrowUp` and `ArrowDown` while focused. With the progress range focused, the arrow keys seek by 1 second and Shift plus an arrow key seeks by 10 seconds.
 - The native `controls` attribute is not exposed.
 
 ## Localization

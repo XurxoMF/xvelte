@@ -165,7 +165,7 @@ Type: `SliderProps`, based on native outer-`div` attributes with a bindable refe
 | `ref`   | `HTMLDivElement \| null` | `null`      | Bindable reference to the visual track wrapper, not the internal range input.               |
 | `class` | `string`                 | `undefined` | Merged with the local track height, width, overflow, positioning, and secondary background. |
 
-`Slider` displays current progress as a primary-colored inner bar and overlays an invisible `input type="range"`. Its range is `0` to the native duration, with a `0.01`-second step; input seeks immediately. The range uses the localized “Audio playback position” name. An `aria-label` or `aria-labelledby` passed to `Slider` names the range itself. Other native attributes are forwarded to the outer `div`.
+`Slider` displays current progress as a primary-colored inner bar and overlays an invisible `input type="range"`. Its range is `0` to the native duration, with a `0.01`-second pointer step. With the range focused, the arrow keys seek by 1 second and Shift plus an arrow key seeks by 10 seconds. The range uses the localized “Audio playback position” name. An `aria-label` or `aria-labelledby` passed to `Slider` names the range itself. Other native attributes are forwarded to the outer `div`.
 
 ### `AudioPlayer.Time`
 

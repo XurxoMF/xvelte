@@ -24,6 +24,7 @@
 	import { ExitFullscreenIcon, FullscreenIcon, LoadingIcon, PauseIcon, PlayIcon, VolumeIcon, VolumeLowIcon, VolumeMutedIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { handleMediaSeekKeydown } from "../../internal/media-seek.js";
 	import { getLocalization } from "../../localization/context.js";
 
 	import * as Slider from "../slider/index.js";
@@ -69,6 +70,12 @@
 	/** Copies the native playback position into reactive state. */
 	function handleTimeUpdate() {
 		currentTime = video.currentTime;
+	}
+
+	/** Updates the native playback position and the visible timeline. */
+	function seek(time: number) {
+		video.currentTime = time;
+		currentTime = time;
 	}
 
 	/** Copies the loaded media duration into reactive state. */
@@ -243,12 +250,8 @@
 				min="0"
 				max={duration || 0}
 				bind:value={currentTime}
-				oninput={(e) => {
-					const el = e.currentTarget as HTMLInputElement;
-					const t = parseFloat(el.value);
-					currentTime = t;
-					video.currentTime = t;
-				}}
+				oninput={(event) => seek(event.currentTarget.valueAsNumber)}
+				onkeydown={(event) => handleMediaSeekKeydown(event, video.currentTime, duration, seek)}
 				class="absolute z-20 h-full w-full cursor-pointer opacity-0"
 			/>
 

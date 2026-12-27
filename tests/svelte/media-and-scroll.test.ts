@@ -203,6 +203,36 @@ it("seeks native audio and restores the last audible level after keyboard muting
 	expect(audio.volume).toBeCloseTo(0.99);
 });
 
+it.each([
+	{ media: "audio", slider: '[data-slot="audio-player-slider"] input' },
+	{ media: "video", slider: '[data-slot="video-player"] input[type="range"]' }
+])("seeks $media by one second or ten with Shift and stops at the ends", async ({ media, slider }) => {
+	const target = mountFixture(MediaAndScroll);
+	await tick();
+	const playback = element<HTMLMediaElement>(target, media);
+	const timeline = element(target, slider);
+	Object.defineProperty(playback, "duration", { value: 20.5 });
+	playback.dispatchEvent(new Event("durationchange"));
+	await tick();
+
+	expect((await press(timeline, "ArrowRight")).defaultPrevented).toBe(true);
+	expect(playback.currentTime).toBe(1);
+	await press(timeline, "ArrowUp", { shiftKey: true });
+	expect(playback.currentTime).toBe(11);
+	await press(timeline, "ArrowLeft");
+	expect(playback.currentTime).toBe(10);
+	await press(timeline, "ArrowRight", { shiftKey: true });
+	expect(playback.currentTime).toBe(20);
+	await press(timeline, "ArrowRight");
+	expect(playback.currentTime).toBe(20.5);
+	await press(timeline, "ArrowDown", { shiftKey: true });
+	expect(playback.currentTime).toBe(10.5);
+	await press(timeline, "ArrowLeft", { shiftKey: true });
+	await press(timeline, "ArrowLeft");
+	expect(playback.currentTime).toBe(0);
+	expect((await press(timeline, "Home")).defaultPrevented).toBe(false);
+});
+
 it("retries rejected autoplay with the native video muted", async () => {
 	const mutedAtAttempt: boolean[] = [];
 	const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {

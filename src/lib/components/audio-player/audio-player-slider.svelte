@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { getAudioPlayerContext } from "./audio-player-context.svelte.js";
 
+	import { handleMediaSeekKeydown } from "../../internal/media-seek.js";
 	import { cn } from "../../utils.js";
 	import { getLocalization } from "../../localization/context.js";
 
@@ -34,6 +35,7 @@
 		step="0.01"
 		value={ctx.currentTime}
 		oninput={(e) => ctx.seek(parseFloat(e.currentTarget.value))}
+		onkeydown={(event) => handleMediaSeekKeydown(event, ctx.audio?.currentTime ?? ctx.currentTime, ctx.duration, ctx.seek)}
 		class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
 	/>
 </div>

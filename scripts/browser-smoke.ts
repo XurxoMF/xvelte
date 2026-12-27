@@ -136,8 +136,14 @@ try {
 	// Update the color from the parent, then exercise the opacity and hue controls on the bound value.
 	await page.getByRole("button", { name: "Set external color" }).click();
 	await page.waitForFunction(() => document.querySelector("output")?.textContent === "oklch(0.7 0.15 180 / 0.5)");
-	assert.equal(await page.getByLabel("Color opacity").inputValue(), "50");
-	await page.getByLabel("Color opacity").fill("75");
+	const opacity = page.getByRole("spinbutton", { name: "Color opacity" });
+	assert.equal(await opacity.inputValue(), "50");
+	assert.equal(await opacity.evaluate((element) => getComputedStyle(element).appearance), "textfield");
+	await opacity.press("ArrowUp");
+	assert.equal(await opacity.inputValue(), "51");
+	await opacity.press("ArrowDown");
+	assert.equal(await opacity.inputValue(), "50");
+	await opacity.fill("75");
 	await page.waitForFunction(() => document.querySelector("output")?.textContent?.includes("/ 0.75"));
 	await page.getByRole("slider", { name: "Hue" }).press("ArrowRight");
 	assert((await page.locator("output").textContent())?.startsWith("oklch("));

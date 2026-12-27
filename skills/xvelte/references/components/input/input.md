@@ -129,6 +129,8 @@ Svelte's native binding coerces number and range input values to numbers:
 
 The public `value` type follows Svelte's broad native attribute type, so TypeScript does not narrow it from `type`. Keep the bound app variable appropriate for the chosen native control.
 
+Number inputs hide the browser's increment and decrement buttons. Arrow Up and Arrow Down still step the value according to the native `min`, `max`, and `step` attributes.
+
 ### Read-only and disabled
 
 These native states have different form and focus behavior:

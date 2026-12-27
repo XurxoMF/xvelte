@@ -32,7 +32,7 @@
 	)}
 	{...restProps}
 >
-	<Command.Root {...commandProps} class={cn("w-full p-0", commandProps?.class)}>
+	<Command.Root {...commandProps} class={cn("w-full", commandProps?.class)}>
 		{@render children()}
 	</Command.Root>
 </Popover.Content>

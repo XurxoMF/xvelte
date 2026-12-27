@@ -307,7 +307,7 @@ Type: `ContentProps`.
 | `children`     | `Snippet`                            | required    | Renders Input, Empty, List, Group, Item, Separator, and Loading parts inside an internal Command root.         |
 | `class`        | `string`                             | `undefined` | Merged after anchored width, minimum width, overflow, surface, ring, shadow, and open/closed animation styles. |
 | `ref`          | `HTMLDivElement \| null`             | `null`      | Bindable positioned-content reference.                                                                         |
-| `commandProps` | `Command.RootProps` without snippets | `undefined` | Configures the internal Command root; its class is merged after the local full-width and padding styles.       |
+| `commandProps` | `Command.RootProps` without snippets | `undefined` | Configures the internal Command root; its class is merged after the local full-width style.                    |
 
 Content forwards the local Popover Content API, including `portalProps`, `sideOffset`, `align`, `side`, collision and sticky options, focus hooks, Escape and outside-interaction callbacks, and native div attributes. Its local Popover defaults remain `align="center"` and `sideOffset={4}`. `commandProps` supports filtering, keyboard-loop, pointer-selection, Vim-binding, grid, label, and state callbacks; snippets remain owned by Content. See the [Bits UI Command Root API](https://www.bits-ui.com/docs/components/command#root) and [Popover Content API](https://www.bits-ui.com/docs/components/popover#content).
 
@@ -382,6 +382,8 @@ Type: `EmptyProps`.
 Empty forwards the remaining Command Empty and native div attributes while removing primitive `child` customization. Translate its children in the app.
 
 ### `Combobox.Separator` and `Combobox.Loading`
+
+Horizontal separators extend across the List padding and leave 4 px above and below, including inside groups.
 
 | Part and type                  | Public API                                                                                                                                                                                   |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

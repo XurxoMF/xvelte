@@ -208,7 +208,7 @@ Type: `ContentProps`, based on Bits UI `ContentProps` with `child` removed, plus
 | `children`      | `Snippet`                      | —       | Groups, headings, separators, and Items rendered in the internal Viewport.                |
 | `ref`           | `HTMLDivElement \| null`       | `null`  | Bindable positioned content.                                                              |
 
-Content also inherits Bits UI floating-position options such as `side`, `align`, collision handling, sticky behavior, and escape/outside interaction callbacks. It always creates ScrollUpButton, Viewport, and ScrollDownButton. Viewport applies one `p-1` inset to grouped and ungrouped items.
+Content also inherits Bits UI floating-position options such as `side`, `align`, collision handling, sticky behavior, and escape/outside interaction callbacks. It always creates ScrollUpButton, Viewport, and ScrollDownButton. Viewport applies one `p-1` inset to grouped and ungrouped items. Horizontal separators span the Viewport and leave 4 px above and below.
 
 ### Item and grouping parts
 

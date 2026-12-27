@@ -10,4 +10,4 @@
 	let { ref = $bindable(null), class: className, ...restProps }: SeparatorProps = $props();
 </script>
 
-<CommandPrimitive.Separator bind:ref data-slot="command-separator" class={cn("-mx-1 h-px bg-border", className)} {...restProps} />
+<CommandPrimitive.Separator bind:ref data-slot="command-separator" class={cn("-mx-1 my-1 h-px bg-border", className)} {...restProps} />

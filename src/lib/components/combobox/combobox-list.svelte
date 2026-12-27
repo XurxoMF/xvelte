@@ -13,6 +13,6 @@
 	let { ref = $bindable(null), class: className, children, ...restProps }: ListProps = $props();
 </script>
 
-<Command.List bind:ref data-slot="combobox-list" class={cn("w-full scroll-my-1 p-1", className)} {...restProps}>
+<Command.List bind:ref data-slot="combobox-list" class={cn("w-full scroll-my-1", className)} {...restProps}>
 	{@render children?.()}
 </Command.List>

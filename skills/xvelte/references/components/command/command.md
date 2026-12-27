@@ -249,7 +249,7 @@ Type: `RootProps`, based on Bits UI `Command.RootProps` with one local imperativ
 | `columns`                 | `number \| null`                                                 | `null`       | Configures grid navigation columns.                                                                                 |
 | `onStateChange`           | `(state: Readonly<CommandState>) => void`                        | `undefined`  | Receives batched snapshots of query, selected value, visible items, and groups. `CommandState` is dependency-owned. |
 | `ref`                     | `HTMLDivElement \| null`                                         | `null`       | Bindable reference to the rendered root element.                                                                    |
-| `class`                   | `string`                                                         | `undefined`  | Merged after local layout, clipping, popover surface, radius, and padding styles.                                   |
+| `class`                   | `string`                                                         | `undefined`  | Merged after local layout, clipping, popover surface, and radius styles.                                            |
 | `children` / `child`      | Bits UI snippets                                                 | `undefined`  | Render normal descendants or delegate the root element while retaining supplied primitive props.                    |
 
 Remaining compatible `div` attributes are forwarded. The final spread can override `data-slot="command"`; doing so breaks the documented styling hook and is not recommended.
@@ -302,7 +302,7 @@ Native input attributes are forwarded. The local part adds a fixed outer `comman
 
 Type: `ListProps`, matching Bits UI Command List props.
 
-`List` forwards its `children`, render delegation, bindable `ref`, `class`, ARIA attributes, and compatible native `div` attributes. It adds a maximum height of `18rem`, vertical scrolling, hidden scrollbars, scroll padding, and `data-slot="command-list"`. Bits UI supplies `"Suggestions..."` as its fallback accessible label; pass a localized `aria-label` instead.
+`List` forwards its `children`, render delegation, bindable `ref`, `class`, ARIA attributes, and compatible native `div` attributes. It adds a maximum height of `18rem`, vertical scrolling, hidden scrollbars, scroll padding, a `p-1` inset, and `data-slot="command-list"`. Bits UI supplies `"Suggestions..."` as its fallback accessible label; pass a localized `aria-label` instead.
 
 ### `Command.Group`
 
@@ -315,9 +315,9 @@ Type: `GroupProps`, matching Bits UI Command Group props plus a local `heading`.
 | `forceMount` | `boolean`                | `false`     | Keeps the group mounted regardless of filtering.                                                                            |
 | `children`   | `Snippet`                | `undefined` | Rendered through an internal Bits UI Group Items part.                                                                      |
 | `ref`        | `HTMLDivElement \| null` | `null`      | Bindable group container reference.                                                                                         |
-| `class`      | `string`                 | `undefined` | Merged after local clipping, foreground, and descendant heading styles.                                                     |
+| `class`      | `string`                 | `undefined` | Merged after local foreground and descendant heading styles.                                                                |
 
-Root provides the same inset for grouped and ungrouped commands. Remaining native `div`, child delegation, and primitive props are forwarded. Because children are always rendered through Group Items, apps cannot independently style or bind the unexported Group Items part through the xvelte API.
+List provides the same inset for grouped and ungrouped commands. Remaining native `div`, child delegation, and primitive props are forwarded. Because children are always rendered through Group Items, apps cannot independently style or bind the unexported Group Items part through the xvelte API.
 
 ### `Command.Item`
 
@@ -358,7 +358,7 @@ Loading forwards `progress` (`0`–`100`), optional children, child delegation, 
 
 Type: `SeparatorProps`, matching Bits UI Command Separator props.
 
-Separator forwards optional children, child delegation, bindable `ref`, `class`, `forceMount`, and compatible native `div` attributes. It adds a one-pixel `border`-token line, negative inline margin, and `data-slot="command-separator"`. Bits UI hides or shows it with filtering unless `forceMount` is true.
+Separator forwards optional children, child delegation, bindable `ref`, `class`, `forceMount`, and compatible native `div` attributes. It adds a one-pixel `border`-token line with `my-1` above and below. Its `-mx-1` extends the divider across the List padding, including inside groups. Bits UI hides or shows it with filtering unless `forceMount` is true.
 
 ### `Command.Shortcut`
 

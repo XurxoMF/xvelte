@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { CalendarCaptionLayout } from "../../internal/calendar-caption-content.svelte";
 	import { Calendar as CalendarPrimitive } from "bits-ui";
 
 	import type { Snippet } from "svelte";
@@ -9,7 +10,7 @@
 
 	export type RootProps = WithoutChildrenOrChild<CalendarPrimitive.RootProps> & {
 		buttonVariant?: Button.RootVariants | undefined;
-		captionLayout?: "dropdown" | "dropdown-months" | "dropdown-years" | "label" | undefined;
+		captionLayout?: CalendarCaptionLayout | undefined;
 		months?: CalendarPrimitive.MonthSelectProps["months"] | undefined;
 		years?: CalendarPrimitive.YearSelectProps["years"] | undefined;
 		monthFormat?: CalendarPrimitive.MonthSelectProps["monthFormat"] | undefined;
@@ -34,6 +35,7 @@
 	import * as Calendar from "./index.js";
 
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 	import { getLocalization } from "../../localization/context.js";
 
 	const localization = getLocalization();
@@ -83,10 +85,7 @@ get along, so we shut typescript up by casting `value` to `never`.
 	data-slot="calendar"
 	{weekdayFormat}
 	{disableDaysOutsideMonth}
-	class={cn(
-		"group/calendar w-fit max-w-full bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-		className
-	)}
+	class={cn(calendarStyles.root, className)}
 	{locale}
 	{monthFormat}
 	{yearFormat}

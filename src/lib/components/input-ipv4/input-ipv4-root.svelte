@@ -15,6 +15,7 @@
 	import { isNumber, isValidIPv4, safeParseIPv4 } from "./input-ipv4-utils.js";
 
 	import { cn } from "../../utils.js";
+	import { handleIpNavigation, ipInput, ipSegment, replaceIpSelection } from "../../internal/ip-input.js";
 
 	type PartialOctet = number | string | null;
 	type PartialOctets = [PartialOctet, PartialOctet, PartialOctet, PartialOctet];
@@ -78,51 +79,19 @@
 	 * @param index - Octet position within the address.
 	 */
 	function handleKeydown(event: KeyboardEvent, index: number) {
-		if (event.ctrlKey || event.metaKey) return;
-		if (event.key === "Tab" || event.key === "Delete") return;
-
-		const octet = octets[index];
-		const target = event.currentTarget as HTMLInputElement;
-
-		if (event.key === "Backspace") {
-			if (octet === null || octet.toString().length === 0) setTimeout(() => inputs[index - 1]?.focus(), 2);
-			return;
-		}
-
-		if ([".", " ", "_"].includes(event.key)) {
-			event.preventDefault();
-			inputs[index + 1]?.focus();
-			return;
-		}
-
-		if (event.key === "ArrowRight") {
-			if (target.selectionStart === target.value.length) {
-				event.preventDefault();
-				inputs[index + 1]?.focus();
-			}
-			return;
-		}
-
-		if (event.key === "ArrowLeft") {
-			if (target.selectionStart === 0) {
-				event.preventDefault();
-				inputs[index - 1]?.focus();
-			}
-			return;
-		}
+		if (handleIpNavigation(event, inputs, index, octets[index], ".")) return;
 
 		if (!isNumber(event.key)) {
 			event.preventDefault();
 			return;
 		}
 
-		const selectionStart = target.selectionStart ?? target.value.length;
-		const selectionEnd = target.selectionEnd ?? selectionStart;
-		const nextValue = target.value.slice(0, selectionStart) + event.key + target.value.slice(selectionEnd);
+		const target = event.currentTarget as HTMLInputElement;
+		const { nextValue, atEnd } = replaceIpSelection(target, event.key);
 
 		if (nextValue.length > 3 || Number.parseInt(nextValue) > 255) {
 			event.preventDefault();
-			if (selectionStart === target.value.length) inputs[index + 1]?.focus();
+			if (atEnd) inputs[index + 1]?.focus();
 			return;
 		}
 
@@ -134,16 +103,7 @@
 	});
 </script>
 
-<div
-	bind:this={ref}
-	data-slot="ipv4-input"
-	aria-invalid={!valid}
-	class={cn(
-		"flex h-9 w-full place-items-center rounded-md border border-input bg-background px-3 font-mono font-light transition-colors selection:bg-primary focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
-		className
-	)}
-	{...restProps}
->
+<div bind:this={ref} data-slot="ipv4-input" aria-invalid={!valid} class={cn(ipInput, className)} {...restProps}>
 	{#each [0, 1, 2, 3] as index (index)}
 		<input
 			bind:this={inputs[index]}
@@ -155,7 +115,7 @@
 			bind:value={() => octets[index], (octet) => update(index, octet)}
 			placeholder={parsedPlaceholder?.[index] ?? undefined}
 			type="text"
-			class="hide-ramp h-full min-w-0 flex-1 border-0 bg-transparent text-center placeholder:text-muted-foreground focus-visible:ring-0"
+			class={cn(ipSegment, "hide-ramp")}
 			oninput={() => handleInput(index)}
 			onkeydown={(event) => handleKeydown(event, index)}
 			onpaste={paste}

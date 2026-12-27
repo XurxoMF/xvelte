@@ -6,13 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: HeaderProps = $props();
 </script>
 
-<RangeCalendarPrimitive.Header
-	bind:ref
-	data-slot="calendar-range-header"
-	class={cn("flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium", className)}
-	{...restProps}
-/>
+<RangeCalendarPrimitive.Header bind:ref data-slot="calendar-range-header" class={cn(calendarStyles.header, className)} {...restProps} />

@@ -7,10 +7,11 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, children, ...restProps }: MonthProps = $props();
 </script>
 
-<div {...restProps} bind:this={ref} data-slot="calendar-range-month" class={cn("flex min-w-[calc(var(--cell-size)*7)] flex-1 flex-col", className)}>
+<div {...restProps} bind:this={ref} data-slot="calendar-range-month" class={cn(calendarStyles.month, className)}>
 	{@render children?.()}
 </div>

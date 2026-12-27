@@ -6,13 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { overlayBackdrop } from "../../internal/overlay-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: OverlayProps = $props();
 </script>
 
-<SheetPrimitive.Overlay
-	bind:ref
-	data-slot="sheet-overlay"
-	class={cn("fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs", className)}
-	{...restProps}
-/>
+<SheetPrimitive.Overlay bind:ref data-slot="sheet-overlay" class={cn(overlayBackdrop, className)} {...restProps} />

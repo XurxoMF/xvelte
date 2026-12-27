@@ -8,7 +8,7 @@
 <script lang="ts">
 	import { getAudioPlayerContext } from "./audio-player-context.svelte.js";
 
-	import { handleMediaSeekKeydown } from "../../internal/media-seek.js";
+	import { handleMediaSeekKeydown } from "../../internal/media.js";
 	import { cn } from "../../utils.js";
 	import { getLocalization } from "../../localization/context.js";
 

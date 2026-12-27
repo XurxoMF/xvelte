@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { CalendarCaptionLayout } from "../../internal/calendar-caption-content.svelte";
 	import { RangeCalendar as RangeCalendarPrimitive } from "bits-ui";
 
 	import type { Snippet } from "svelte";
@@ -9,7 +10,7 @@
 
 	export type RootProps = WithoutChildrenOrChild<RangeCalendarPrimitive.RootProps> & {
 		buttonVariant?: Button.RootVariants | undefined;
-		captionLayout?: "dropdown" | "dropdown-months" | "dropdown-years" | "label" | undefined;
+		captionLayout?: CalendarCaptionLayout | undefined;
 		months?: RangeCalendarPrimitive.MonthSelectProps["months"] | undefined;
 		years?: RangeCalendarPrimitive.YearSelectProps["years"] | undefined;
 		monthFormat?: RangeCalendarPrimitive.MonthSelectProps["monthFormat"] | undefined;
@@ -34,6 +35,7 @@
 	import * as CalendarRange from "./index.js";
 
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 	import { getLocalization } from "../../localization/context.js";
 
 	const localization = getLocalization();
@@ -79,10 +81,7 @@
 	data-slot="calendar-range"
 	{weekdayFormat}
 	{disableDaysOutsideMonth}
-	class={cn(
-		"group/calendar w-fit max-w-full bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-		className
-	)}
+	class={cn(calendarStyles.root, className)}
 	{locale}
 	{monthFormat}
 	{yearFormat}

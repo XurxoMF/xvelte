@@ -13,6 +13,7 @@
 	import { VolumeIcon, VolumeLowIcon, VolumeMutedIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { handleMediaVolumeKeydown } from "../../internal/media.js";
 	import { getLocalization } from "../../localization/context.js";
 
 	import * as Slider from "../slider/index.js";
@@ -27,11 +28,6 @@
 		ctx.setVolume(value / 100);
 	}
 
-	/** Adjusts volume by one percentage point from the currently audible level. */
-	function adjustVolume(direction: 1 | -1) {
-		handleVolumeChange(Math.round(effectiveVolume * 100) + direction);
-	}
-
 	/** Toggles mute before forwarding the public click callback. */
 	function handleClick(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
 		ctx.toggleMute();
@@ -40,11 +36,7 @@
 
 	/** Handles volume arrow keys before forwarding the public keyboard callback. */
 	function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
-		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-			event.preventDefault();
-			adjustVolume(event.key === "ArrowUp" ? 1 : -1);
-		}
-
+		handleMediaVolumeKeydown(event, effectiveVolume, handleVolumeChange);
 		onkeydown?.(event);
 	}
 </script>

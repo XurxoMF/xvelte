@@ -1,4 +1,5 @@
 import { createContext } from "svelte";
+import { getMediaVolumeState, toggleMediaMute } from "../../internal/media.js";
 
 /** Owns the native audio element, reactive playback state, and player controls. */
 export class AudioPlayerState {
@@ -41,26 +42,22 @@ export class AudioPlayerState {
 
 	/** @param volume - Native audio volume between 0 and 1. */
 	setVolume(volume: number) {
-		const nextVolume = Math.max(0, Math.min(1, volume));
-		this.volume = nextVolume;
-		this.muted = nextVolume === 0;
-
-		if (nextVolume > 0) this.lastVolume = nextVolume;
+		const next = getMediaVolumeState(volume, this.lastVolume);
+		this.volume = next.volume;
+		this.muted = next.muted;
+		this.lastVolume = next.lastVolume;
 		if (!this.audio) return;
 
-		this.audio.volume = nextVolume;
+		this.audio.volume = this.volume;
 		this.audio.muted = this.muted;
 	}
 
 	/** Toggles the native muted state without discarding the chosen volume. */
 	toggleMute() {
-		if (this.muted || this.volume === 0) {
-			this.volume = this.lastVolume > 0 ? this.lastVolume : 1;
-			this.muted = false;
-		} else {
-			this.lastVolume = this.volume;
-			this.muted = true;
-		}
+		const next = toggleMediaMute(this.volume, this.muted, this.lastVolume);
+		this.volume = next.volume;
+		this.muted = next.muted;
+		this.lastVolume = next.lastVolume;
 
 		if (!this.audio) return;
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as Select from "../select/index.js";
+	import * as Select from "../components/select/index.js";
 
 	let {
 		items: dateItems,

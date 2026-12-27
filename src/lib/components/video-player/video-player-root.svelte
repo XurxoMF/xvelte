@@ -24,7 +24,7 @@
 	import { ExitFullscreenIcon, FullscreenIcon, LoadingIcon, PauseIcon, PlayIcon, VolumeIcon, VolumeLowIcon, VolumeMutedIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
-	import { handleMediaSeekKeydown } from "../../internal/media-seek.js";
+	import { formatMediaTime, getMediaVolumeState, handleMediaSeekKeydown, handleMediaVolumeKeydown, toggleMediaMute } from "../../internal/media.js";
 	import { getLocalization } from "../../localization/context.js";
 
 	import * as Slider from "../slider/index.js";
@@ -85,39 +85,25 @@
 
 	/** @param value - Next volume percentage between 0 and 100. */
 	function handleVolumeChange(value: number) {
-		const newVolume = Math.max(0, Math.min(1, value / 100));
-		volume = newVolume;
-		video.volume = newVolume;
-		isMuted = newVolume === 0;
+		const next = getMediaVolumeState(value / 100, lastVolume);
+		volume = next.volume;
+		video.volume = volume;
+		isMuted = next.muted;
 		video.muted = isMuted;
-		if (newVolume > 0) lastVolume = newVolume;
+		lastVolume = next.lastVolume;
 	}
 
 	/** Toggles mute while remembering the last audible volume. */
 	function toggleMute() {
-		if (isMuted || volume === 0) {
-			isMuted = false;
-			volume = lastVolume > 0 ? lastVolume : 1;
-			video.muted = false;
+		const next = toggleMediaMute(volume, isMuted, lastVolume);
+		isMuted = next.muted;
+		video.muted = isMuted;
+		lastVolume = next.lastVolume;
+
+		if (!isMuted) {
+			volume = next.volume;
 			video.volume = volume;
-		} else {
-			isMuted = true;
-			lastVolume = volume;
-			video.muted = true;
 		}
-	}
-
-	/** Adjusts volume by one percentage point from the currently audible level. */
-	function adjustVolume(direction: 1 | -1) {
-		handleVolumeChange(Math.round(effectiveVolume * 100) + direction);
-	}
-
-	/** Handles volume changes from the arrow keys while the mute button is focused. */
-	function handleVolumeKeydown(event: KeyboardEvent) {
-		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-
-		event.preventDefault();
-		adjustVolume(event.key === "ArrowUp" ? 1 : -1);
 	}
 
 	/** Enters or exits fullscreen for the video container. */
@@ -133,13 +119,6 @@
 	function syncFullscreen() {
 		const fullscreenElement = document.fullscreenElement;
 		isFullscreen = !!fullscreenElement && fullscreenElement === video?.parentElement;
-	}
-
-	/** @param seconds - Duration to format as zero-padded minutes and seconds. */
-	function formatTime(seconds: number) {
-		const mins = Math.floor(seconds / 60);
-		const secs = Math.floor(seconds % 60);
-		return `${mins}:${secs.toString().padStart(2, "0")}`;
 	}
 
 	/** Reveals controls and restarts their automatic hide timer. */
@@ -285,7 +264,7 @@
 					<button
 						type="button"
 						onclick={toggleMute}
-						onkeydown={handleVolumeKeydown}
+						onkeydown={(event) => handleMediaVolumeKeydown(event, effectiveVolume, handleVolumeChange)}
 						aria-label={messages.xvelte_video_mute()}
 						aria-pressed={isMuted}
 						class="flex size-8 items-center justify-center rounded-md text-white/90 transition-colors hover:bg-white/10 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/10 focus-visible:ring-white/50"
@@ -316,7 +295,7 @@
 				</div>
 
 				<div class="text-xs font-medium text-white/90">
-					{formatTime(currentTime)} / {formatTime(duration || 0)}
+					{formatMediaTime(currentTime)} / {formatMediaTime(duration || 0)}
 				</div>
 			</div>
 

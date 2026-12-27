@@ -6,8 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: HeadingProps = $props();
 </script>
 
-<CalendarPrimitive.Heading bind:ref data-slot="calendar-heading" class={cn("px-(--cell-size) text-sm font-medium", className)} {...restProps} />
+<CalendarPrimitive.Heading bind:ref data-slot="calendar-heading" class={cn(calendarStyles.heading, className)} {...restProps} />

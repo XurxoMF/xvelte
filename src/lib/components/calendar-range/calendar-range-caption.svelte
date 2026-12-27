@@ -1,9 +1,9 @@
 <script lang="ts" module>
-	export type { CaptionProps } from "../calendar/calendar-caption-content.svelte";
+	export type { CaptionProps } from "../../internal/calendar-caption-content.svelte";
 </script>
 
 <script lang="ts">
-	import CaptionContent, { type CaptionProps } from "../calendar/calendar-caption-content.svelte";
+	import CaptionContent, { type CaptionProps } from "../../internal/calendar-caption-content.svelte";
 
 	let { placeholder = $bindable(), ...props }: CaptionProps = $props();
 </script>

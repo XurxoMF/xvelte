@@ -10,14 +10,12 @@
 	import { DropdownIndicatorIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, value, onchange, ...restProps }: MonthSelectProps = $props();
 </script>
 
-<span
-	data-slot="calendar-month-select"
-	class={cn("relative flex rounded-md border border-input shadow-xs has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50", className)}
->
+<span data-slot="calendar-month-select" class={cn(calendarStyles.nativeSelect, className)}>
 	<CalendarPrimitive.MonthSelect
 		bind:ref
 		class="absolute inset-0 bg-background opacity-0 dark:bg-popover dark:text-popover-foreground"
@@ -31,10 +29,7 @@
 					</option>
 				{/each}
 			</select>
-			<span
-				class="flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
-				aria-hidden="true"
-			>
+			<span class={calendarStyles.nativeSelectLabel} aria-hidden="true">
 				{monthItems.find((item) => item.value === value)?.label || selectedMonthItem.label}
 				<DropdownIndicatorIcon class="size-4" />
 			</span>

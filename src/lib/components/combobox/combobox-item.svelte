@@ -22,6 +22,7 @@
 	import { SelectionIndicatorIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { optionIndicator } from "../../internal/menu-styles.js";
 
 	let { ref = $bindable(null), value, onSelect, disabled = false, class: className, children, ...restProps }: ItemProps = $props();
 
@@ -42,7 +43,7 @@
 >
 	{@render children()}
 
-	<span class="absolute inset-e-2 flex size-3.5 items-center justify-center">
+	<span class={optionIndicator}>
 		{#if ctx.isSelected(value)}
 			<SelectionIndicatorIcon />
 		{/if}

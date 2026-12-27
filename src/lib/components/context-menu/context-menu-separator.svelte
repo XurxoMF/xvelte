@@ -6,8 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { menuSeparator } from "../../internal/menu-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: SeparatorProps = $props();
 </script>
 
-<ContextMenuPrimitive.Separator bind:ref data-slot="context-menu-separator" class={cn("-mx-1 my-1 h-px bg-border", className)} {...restProps} />
+<ContextMenuPrimitive.Separator bind:ref data-slot="context-menu-separator" class={cn(menuSeparator, className)} {...restProps} />

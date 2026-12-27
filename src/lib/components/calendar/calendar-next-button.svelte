@@ -12,6 +12,7 @@
 	import { CalendarNextIcon } from "xvelte:icons";
 
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, children, variant = "ghost", ...restProps }: NextButtonProps = $props();
 </script>
@@ -23,7 +24,7 @@
 <CalendarPrimitive.NextButton
 	bind:ref
 	data-slot="calendar-next-button"
-	class={cn(Button.rootVariants({ variant }), "size-(--cell-size) bg-transparent p-0 select-none disabled:opacity-50 rtl:rotate-180", className)}
+	class={cn(Button.rootVariants({ variant }), calendarStyles.navButton, className)}
 	{...restProps}
 >
 	{#if children}

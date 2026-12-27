@@ -6,13 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: GridProps = $props();
 </script>
 
-<RangeCalendarPrimitive.Grid
-	bind:ref
-	data-slot="calendar-range-grid"
-	class={cn("mt-4 w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1", className)}
-	{...restProps}
-/>
+<RangeCalendarPrimitive.Grid bind:ref data-slot="calendar-range-grid" class={cn("mt-4", calendarStyles.grid, className)} {...restProps} />

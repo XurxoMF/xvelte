@@ -2,10 +2,10 @@
 	import type { DateValue } from "@internationalized/date";
 	import { Calendar as CalendarPrimitive } from "bits-ui";
 
-	import type { RootProps } from "./calendar-root.svelte";
+	export type CalendarCaptionLayout = "dropdown" | "dropdown-months" | "dropdown-years" | "label";
 
 	export type CaptionProps = {
-		captionLayout: RootProps["captionLayout"];
+		captionLayout: CalendarCaptionLayout | undefined;
 		months: CalendarPrimitive.MonthSelectProps["months"];
 		monthFormat: CalendarPrimitive.MonthSelectProps["monthFormat"];
 		years: CalendarPrimitive.YearSelectProps["years"];
@@ -19,7 +19,7 @@
 
 <script lang="ts">
 	import { DateFormatter, getLocalTimeZone } from "@internationalized/date";
-	import { getLocalization } from "../../localization/context.js";
+	import { getLocalization } from "../localization/context.js";
 	import CaptionSelect from "./calendar-caption-select.svelte";
 
 	let {

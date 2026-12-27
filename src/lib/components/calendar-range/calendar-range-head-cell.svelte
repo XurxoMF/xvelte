@@ -6,13 +6,9 @@
 
 <script lang="ts">
 	import { cn } from "../../utils.js";
+	import { calendarStyles } from "../../internal/calendar-styles.js";
 
 	let { ref = $bindable(null), class: className, ...restProps }: HeadCellProps = $props();
 </script>
 
-<RangeCalendarPrimitive.HeadCell
-	bind:ref
-	data-slot="calendar-range-head-cell"
-	class={cn("w-1/7 rounded-md text-[0.8rem] font-normal text-muted-foreground", className)}
-	{...restProps}
-/>
+<RangeCalendarPrimitive.HeadCell bind:ref data-slot="calendar-range-head-cell" class={cn(calendarStyles.headCell, className)} {...restProps} />

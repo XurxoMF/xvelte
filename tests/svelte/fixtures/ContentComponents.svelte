@@ -144,9 +144,11 @@
 <Message.Group>
 	<Message.Root>
 		<Message.Avatar><Avatar.Root><Avatar.Fallback>JD</Avatar.Fallback></Avatar.Root></Message.Avatar>
-		<Message.Header>Jamie</Message.Header>
-		<Message.Content><Bubble.Root align="end"><Bubble.Content>Sent message</Bubble.Content></Bubble.Root></Message.Content>
-		<Message.Footer>Delivered</Message.Footer>
+		<Message.Content>
+			<Message.Header>Jamie</Message.Header>
+			<Bubble.Root align="end"><Bubble.Content>Sent message</Bubble.Content></Bubble.Root>
+			<Message.Footer>Delivered</Message.Footer>
+		</Message.Content>
 	</Message.Root>
 </Message.Group>
 <Attachment.Group>

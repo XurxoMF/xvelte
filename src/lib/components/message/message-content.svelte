@@ -15,7 +15,7 @@
 <div
 	bind:this={ref}
 	data-slot="message-content"
-	class={cn("flex w-full min-w-0 flex-col gap-2.5 wrap-break-word group-data-[align=end]/message:*:data-slot:self-end", className)}
+	class={cn("flex w-full min-w-0 flex-col gap-1 wrap-anywhere group-data-[align=end]/message:items-end", className)}
 	{...restProps}
 >
 	{@render children?.()}

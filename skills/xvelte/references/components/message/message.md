@@ -29,7 +29,7 @@ The component's `index.ts` exports `Root`, `Group`, `Avatar`, `Content`, `Header
 </Message.Group>
 ```
 
-All parts except Root are optional. Content is the normal wrapper for a surface plus its metadata; Group stacks consecutive rows from one sender.
+Place the Avatar beside Content. Place Header, the message body, and Footer inside Content so they form a single column. Group stacks consecutive rows.
 
 ---
 
@@ -68,7 +68,7 @@ All parts except Root are optional. Content is the normal wrapper for a surface 
 </Message.Root>
 ```
 
-Root reverses its row for `align="end"`; Content aligns each direct slotted child to the same logical side, and Footer justifies its internal row to that side.
+Root reverses the avatar and body positions for `align="end"`. Content aligns its children, including plain elements or a Bubble, to the logical end. Footer aligns status text and actions to that same side.
 
 ### Avatar
 
@@ -88,7 +88,7 @@ Root reverses its row for `align="end"`; Content aligns each direct slotted chil
 </Message.Root>
 ```
 
-When Footer exists, the avatar shifts upward to stay aligned with the message surface rather than the footer.
+The avatar stays at the top of the row next to the sender or body, regardless of the height of the footer.
 
 ### Consecutive messages
 
@@ -126,11 +126,11 @@ The component's `index.ts` and exported types are the source of truth. Every par
 
 ### Avatar
 
-`AvatarProps` describes the avatar position. It anchors to the bottom of Root, reserves a minimum width of `2rem`, and shifts upward when Root contains Footer. It does not create an image or accessible name; compose the Avatar component or app markup inside it.
+`AvatarProps` describes the avatar position. It anchors to the top of Root and reserves a minimum width of `2rem`. It does not create an image or accessible name; compose the Avatar component or app markup inside it.
 
 ### Content
 
-`ContentProps` describes the full-width body column. It stacks direct children, wraps long content, and aligns each direct `data-slot` child to the end when Root has `align="end"`.
+`ContentProps` describes the full-width body column. It stacks direct children with a `0.25rem` gap, lets long text wrap, and aligns children to the end when Root has `align="end"`.
 
 ### Header
 
@@ -138,7 +138,7 @@ The component's `index.ts` and exported types are the source of truth. Every par
 
 ### Footer
 
-`FooterProps` describes trailing metadata, status, timestamps, or actions. It uses small muted text, follows Root's logical alignment, and removes horizontal inset when Root contains a ghost Bubble.
+`FooterProps` describes trailing metadata, status, timestamps, or actions. It uses small muted text, wraps multiple items as needed, follows Root's logical alignment, and removes horizontal inset when Root contains a ghost Bubble.
 
 ---
 
@@ -153,7 +153,7 @@ The component's `index.ts` and exported types are the source of truth. Every par
 | `Header`  | `div`   | `data-slot="message-header"`                         |
 | `Footer`  | `div`   | `data-slot="message-footer"`                         |
 
-Message is intentionally a layout component: it supplies no border or conversation surface. It recognizes descendant `data-variant="ghost"` to remove Header and Footer inset, and the presence of `data-slot="message-footer"` to offset Avatar. Keep those attributes when replacing composed parts. Message uses the `muted` and `muted-foreground` semantic tokens.
+Message is intentionally a layout component: it supplies no border or conversation surface. It recognizes descendant `data-variant="ghost"` to remove Header and Footer inset. Message uses the `muted` and `muted-foreground` semantic tokens.
 
 ---
 

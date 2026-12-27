@@ -151,7 +151,19 @@ try {
 	// Enable the format selector, choose HEX and check the value after hiding the selector again.
 	await page.getByRole("button", { name: "Toggle color formats" }).click();
 	await page.getByLabel("Color format").click();
-	await page.getByRole("option", { name: "HEX" }).click();
+	const hexOption = page.getByRole("option", { name: "HEX" });
+	const insets = await hexOption.evaluate((option) => {
+		const panel = option.closest('[data-slot="select-content"]');
+		if (!panel) throw new Error("Missing Select panel");
+		const bounds = panel.getBoundingClientRect();
+		const item = option.getBoundingClientRect();
+		return [item.left - bounds.left, bounds.right - item.right];
+	});
+	assert(
+		insets.every((inset) => Math.abs(inset - 4) < 0.5),
+		"Ungrouped options should have a 4px inset on both sides"
+	);
+	await hexOption.click();
 	await page.waitForFunction(() => document.querySelector("output")?.textContent?.startsWith("#"));
 	await page.getByRole("button", { name: "Toggle color formats" }).click();
 	await page.waitForFunction(() => document.querySelector("output")?.textContent?.startsWith("oklch("));

@@ -334,7 +334,7 @@ Type: `ListProps`.
 | `class`    | `string`                 | `undefined` | Merged after the local full-width and scroll-margin styles. |
 | `ref`      | `HTMLDivElement \| null` | `null`      | Bindable Command list reference.                            |
 
-List forwards the remaining Command List and native div attributes. Its primitive `child` customization is removed. The required Command component supplies a maximum height of `18rem`, vertical scrolling, keyboard navigation, and its `no-scrollbar` utility.
+List applies one `p-1` inset to grouped and ungrouped items. It forwards the remaining Command List and native div attributes. Its primitive `child` customization is removed. The required Command component supplies a maximum height of `18rem`, vertical scrolling, keyboard navigation, and its `no-scrollbar` utility.
 
 ### `Combobox.Group`
 
@@ -344,7 +344,7 @@ Type: `GroupProps`.
 | ------------ | ------------------------ | ----------------------- | --------------------------------------------------------------------------- |
 | `heading`    | `string`                 | `undefined`             | Optional visible heading and default filtering value for the Command group. |
 | `children`   | `Snippet`                | required                | Renders items in the group.                                                 |
-| `class`      | `string`                 | `undefined`             | Merged after local scroll-margin and padding styles.                        |
+| `class`      | `string`                 | `undefined`             | Merged after local scroll-margin styles.                                    |
 | `value`      | `string`                 | Heading or generated ID | Explicit filtering value for the group.                                     |
 | `forceMount` | `boolean`                | `false`                 | Keeps the group mounted when filtering would hide it.                       |
 | `ref`        | `HTMLDivElement \| null` | `null`                  | Bindable Command group reference.                                           |

@@ -315,9 +315,9 @@ Type: `GroupProps`, matching Bits UI Command Group props plus a local `heading`.
 | `forceMount` | `boolean`                | `false`     | Keeps the group mounted regardless of filtering.                                                                            |
 | `children`   | `Snippet`                | `undefined` | Rendered through an internal Bits UI Group Items part.                                                                      |
 | `ref`        | `HTMLDivElement \| null` | `null`      | Bindable group container reference.                                                                                         |
-| `class`      | `string`                 | `undefined` | Merged after local clipping, padding, foreground, and descendant heading styles.                                            |
+| `class`      | `string`                 | `undefined` | Merged after local clipping, foreground, and descendant heading styles.                                                     |
 
-Remaining native `div`, child delegation, and primitive props are forwarded. Because children are always rendered through Group Items, apps cannot independently style or bind the unexported Group Items part through the xvelte API.
+Root provides the same inset for grouped and ungrouped commands. Remaining native `div`, child delegation, and primitive props are forwarded. Because children are always rendered through Group Items, apps cannot independently style or bind the unexported Group Items part through the xvelte API.
 
 ### `Command.Item`
 

@@ -208,14 +208,14 @@ Type: `ContentProps`, based on Bits UI `ContentProps` with `child` removed, plus
 | `children`      | `Snippet`                      | —       | Groups, headings, separators, and Items rendered in the internal Viewport.                |
 | `ref`           | `HTMLDivElement \| null`       | `null`  | Bindable positioned content.                                                              |
 
-Content also inherits Bits UI floating-position options such as `side`, `align`, collision handling, sticky behavior, and escape/outside interaction callbacks. It always creates ScrollUpButton, Viewport, and ScrollDownButton.
+Content also inherits Bits UI floating-position options such as `side`, `align`, collision handling, sticky behavior, and escape/outside interaction callbacks. It always creates ScrollUpButton, Viewport, and ScrollDownButton. Viewport applies one `p-1` inset to grouped and ungrouped items.
 
 ### Item and grouping parts
 
 | Part and type                        | Local/inherited API                                                                                                                                                                                        |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Item` — `ItemProps`                 | Requires `value`; accepts `label`, `disabled`, `onHighlight`, `onUnhighlight`, `ref`, native div attributes, and a `children({ selected, highlighted })` snippet. `child` is removed. Falls back to `label |     | value`and owns`CheckIcon`. |
-| `Group` — `GroupProps`               | Bits UI group with `children`, `child`, `ref`, and native div attributes; adds local padding and slot.                                                                                                     |
+| `Group` — `GroupProps`               | Bits UI group with `children`, `child`, `ref`, and native div attributes; adds a scroll margin and slot.                                                                                                   |
 | `GroupHeading` — `GroupHeadingProps` | Bits UI semantic group heading with `children`, `child`, `ref`, and native div attributes.                                                                                                                 |
 | `Label` — `LabelProps`               | Local plain `<div>` with native attributes, `children`, and bindable `ref`; visual only and not wired to group semantics.                                                                                  |
 | `Separator` — `SeparatorProps`       | Reuses the xvelte Separator with its inherited orientation/decorative/native API and overrides the slot to `select-separator`.                                                                             |
@@ -234,7 +234,7 @@ Content also inherits Bits UI floating-position options such as `side`, `align`,
 | -------------- | ------------------------------------------------------ | ------------------------------------------------------------------------- |
 | Trigger        | `select-trigger`                                       | `data-size`, focus/invalid states, placeholder text, fixed selector icon. |
 | Content        | `select-content`                                       | Floating side attributes, open/closed animation, popover tokens.          |
-| Group          | `select-group`                                         | Scroll margin and padding.                                                |
+| Group          | `select-group`                                         | Scroll margin.                                                            |
 | GroupHeading   | `select-group-heading`                                 | Muted 12-pixel heading.                                                   |
 | Label          | `select-label`                                         | Muted plain visual label.                                                 |
 | Item           | `select-item`                                          | Highlighted, disabled, and selected primitive state.                      |

@@ -16,6 +16,6 @@
 	let { ref = $bindable(null), heading, class: className, children, ...restProps }: GroupProps = $props();
 </script>
 
-<Command.Group bind:ref data-slot="combobox-group" {heading} class={cn("scroll-my-1 p-1", className)} {...restProps}>
+<Command.Group bind:ref data-slot="combobox-group" {heading} class={cn("scroll-my-1", className)} {...restProps}>
 	{@render children?.()}
 </Command.Group>

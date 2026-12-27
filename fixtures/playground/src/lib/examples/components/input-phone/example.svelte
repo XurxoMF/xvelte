@@ -7,7 +7,7 @@
 	let details = $state<InputPhoneDetails | null>(null);
 </script>
 
-<InputPhone.Root bind:country bind:details>
+<InputPhone.Root bind:country bind:details class="flex items-center gap-2">
 	<InputPhone.CountrySelector />
 	<InputPhone.Input aria-label="International phone number" />
 </InputPhone.Root>

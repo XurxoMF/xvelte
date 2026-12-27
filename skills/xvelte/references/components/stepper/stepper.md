@@ -239,6 +239,8 @@ Both add their stable `data-slot`, forward remaining Button props, and allow del
 
 All locally styled div/button parts merge classes with `cn()` or the Button component. Root has no element or class. State attributes and named group classes are part of the local composition contract.
 
+Horizontal navigation gives each step equal space. Its trigger centers the indicator above the title and description, and its separators connect neighboring indicators.
+
 ## Accessibility
 
 Trigger is a native button, supports direct activation, and marks the active step with `aria-current="step"`. Arrow navigation follows orientation, selects the destination, focuses it, skips disabled triggers, stops at either end, and does not implement Home/End or wrapping.

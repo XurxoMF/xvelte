@@ -19,6 +19,34 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	assert.equal(horizontalBox.x + horizontalBox.width, cornerBox.x);
 	assert.equal(await corner.evaluate((element) => getComputedStyle(element).backgroundColor), "rgba(0, 0, 0, 0)");
 
+	const steps = await page.locator('#stepper-flow [data-slot="stepper-item"]').evaluateAll((items) =>
+		items.map((item) => {
+			const [indicator, title, description, separator] = ["indicator", "title", "description", "separator"].map((part) => {
+				const element = item.querySelector(`[data-slot="stepper-${part}"]`);
+				if (!element) throw new Error(`Missing Stepper ${part}`);
+				return element.getBoundingClientRect();
+			});
+			return {
+				centers: [indicator, title, description].map((box) => box.x + box.width / 2),
+				separator: { left: separator.left, right: separator.right }
+			};
+		})
+	);
+	assert.equal(steps.length, 3);
+	for (const [
+		index,
+		{
+			centers: [indicator, title, description],
+			separator
+		}
+	] of steps.entries()) {
+		assert(Math.abs(indicator - title) < 1 && Math.abs(indicator - description) < 1, "The indicator should be centered over its labels");
+		const next = steps[index + 1];
+		if (next) {
+			assert(Math.abs(separator.left - indicator) < 1 && Math.abs(separator.right - next.centers[0]) < 1, "The separator should join the indicators");
+		}
+	}
+
 	async function drag(from: Locator, deltaX: number, deltaY: number, beforeRelease?: () => Promise<unknown>) {
 		await from.scrollIntoViewIfNeeded();
 		const box = await from.boundingBox();

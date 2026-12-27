@@ -69,7 +69,7 @@
 	aria-current={item.state === "active" ? "step" : undefined}
 	class={cn(
 		"group/stepper-trigger z-1 flex outline-none",
-		"group-data-[orientation=horizontal]/stepper-nav:flex-col",
+		"group-data-[orientation=horizontal]/stepper-nav:min-w-0 group-data-[orientation=horizontal]/stepper-nav:flex-col group-data-[orientation=horizontal]/stepper-nav:items-center",
 		"group-data-[orientation=vertical]/stepper-nav:flex-row group-data-[orientation=vertical]/stepper-nav:gap-4",
 		className
 	)}

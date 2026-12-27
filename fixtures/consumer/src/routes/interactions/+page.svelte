@@ -8,9 +8,15 @@
 	import * as PointPicker from "@xurxomf/xvelte/components/point-picker";
 	import * as ScrollArea from "@xurxomf/xvelte/components/scroll-area";
 	import * as Sortable from "@xurxomf/xvelte/components/sortable";
+	import * as Stepper from "@xurxomf/xvelte/components/stepper";
 	import * as WidgetGrid from "@xurxomf/xvelte/components/widget-grid";
 
 	const tasks = [{ id: "a" }, { id: "b" }, { id: "c" }];
+	const steps = [
+		{ title: "Account", description: "Your details" },
+		{ title: "Plan", description: "Choose access" },
+		{ title: "Review", description: "Confirm your choices" }
+	];
 	let order = $state<Sortable.SortableOrder>(["a", "b", "c"]);
 	const ordered = $derived(Sortable.orderItems(tasks, order, (task) => task.id));
 	let widgetMove = $state("");
@@ -79,6 +85,23 @@
 			<ScrollArea.ScrollbarVertical class="w-3" />
 			<ScrollArea.ScrollbarHorizontal class="h-4" />
 		</ScrollArea.Root>
+	</section>
+
+	<section id="stepper-flow">
+		<Stepper.Root>
+			<Stepper.Nav aria-label="Account setup">
+				{#each steps as step, index (step.title)}
+					<Stepper.Item>
+						<Stepper.Trigger>
+							<Stepper.Indicator>{index + 1}</Stepper.Indicator>
+							<Stepper.Title>{step.title}</Stepper.Title>
+							<Stepper.Description>{step.description}</Stepper.Description>
+						</Stepper.Trigger>
+						<Stepper.Separator aria-hidden="true" />
+					</Stepper.Item>
+				{/each}
+			</Stepper.Nav>
+		</Stepper.Root>
 	</section>
 
 	<section id="history-flow">

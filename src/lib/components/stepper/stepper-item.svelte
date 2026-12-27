@@ -26,8 +26,9 @@
 	data-slot="stepper-item"
 	class={cn(
 		"group/stepper-item relative flex",
+		"group-data-[orientation=horizontal]/stepper-nav:min-w-0 group-data-[orientation=horizontal]/stepper-nav:flex-1 group-data-[orientation=horizontal]/stepper-nav:justify-center",
 		{
-			"flex-1": !item.isLast
+			"group-data-[orientation=vertical]/stepper-nav:flex-1": !item.isLast
 		},
 		className
 	)}

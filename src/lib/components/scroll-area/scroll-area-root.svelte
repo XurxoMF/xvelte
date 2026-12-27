@@ -21,6 +21,9 @@
 	{@render children?.()}
 
 	{#if context.hasCorner}
-		<ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+		<ScrollAreaPrimitive.Corner
+			data-slot="scroll-area-corner"
+			class="pointer-events-none h-(--bits-scroll-area-corner-height) w-(--bits-scroll-area-corner-width)"
+		/>
 	{/if}
 </ScrollAreaPrimitive.Root>

@@ -105,7 +105,7 @@ Keep the inner content wider than Viewport and avoid wrapping when horizontal sc
 </ScrollArea.Root>
 ```
 
-The two scrollbar parts cause Root to add the primitive Corner automatically. Corner is intentionally internal and exposes no styling props.
+When both scrollbars are visible in this example, the corner fills the space between them using the measured scrollbar width and height. Set the vertical width or horizontal height with their respective scrollbar classes.
 
 ### Conditional axes
 
@@ -220,9 +220,9 @@ Corner is not exported and accepts no xvelte props. Root renders it with `data-s
 | -------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | Root                 | `data-slot="scroll-area"`           | Relative container; caller normally supplies constrained dimensions.              |
 | Viewport             | `data-slot="scroll-area-viewport"`  | Full size and inherited radius; global `*:focus-visible` supplies its focus ring. |
-| Each axis Scrollbar  | `data-slot="scroll-area-scrollbar"` | 10-pixel axis thickness, one-pixel padding, touch selection disabled.             |
+| Each axis Scrollbar  | `data-slot="scroll-area-scrollbar"` | Default thickness of 10 pixels, one-pixel padding, touch selection disabled.      |
 | Each Thumb           | `data-slot="scroll-area-thumb"`     | Flexible rounded thumb using the `border` token.                                  |
-| Automatically Corner | `data-slot="scroll-area-corner"`    | Primitive-owned spacer with no public styling API.                                |
+| Automatically Corner | `data-slot="scroll-area-corner"`    | Transparent spacer that matches the scrollbar dimensions.                         |
 
 Scrollbar parts receive their fixed `data-orientation`. Root, Viewport, both scrollbar parts, and both Thumb instances merge caller classes at their corresponding element. Bits UI owns remaining visibility and state attributes.
 

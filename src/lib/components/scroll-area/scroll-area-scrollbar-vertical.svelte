@@ -34,10 +34,7 @@
 	data-slot="scroll-area-scrollbar"
 	data-orientation="vertical"
 	orientation="vertical"
-	class={cn(
-		"flex touch-none p-px transition-colors select-none data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent",
-		className
-	)}
+	class={cn("flex w-2.5 touch-none border-l border-l-transparent p-px transition-colors select-none", className)}
 >
 	<ScrollAreaPrimitive.Thumb
 		bind:ref={thumbRef}

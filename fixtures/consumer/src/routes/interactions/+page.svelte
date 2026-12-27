@@ -6,6 +6,7 @@
 	import * as IPv4 from "@xurxomf/xvelte/components/input-ipv4";
 	import * as MessageScroller from "@xurxomf/xvelte/components/message-scroller";
 	import * as PointPicker from "@xurxomf/xvelte/components/point-picker";
+	import * as ScrollArea from "@xurxomf/xvelte/components/scroll-area";
 	import * as Sortable from "@xurxomf/xvelte/components/sortable";
 	import * as WidgetGrid from "@xurxomf/xvelte/components/widget-grid";
 
@@ -70,6 +71,14 @@
 			<Carousel.Previous class="static" />
 			<Carousel.Next class="static" />
 		</Carousel.Root>
+	</section>
+
+	<section id="scroll-area-flow">
+		<ScrollArea.Root type="always" class="size-40 border">
+			<ScrollArea.Viewport><div class="size-80">Two-dimensional content</div></ScrollArea.Viewport>
+			<ScrollArea.ScrollbarVertical class="w-3" />
+			<ScrollArea.ScrollbarHorizontal class="h-4" />
+		</ScrollArea.Root>
 	</section>
 
 	<section id="history-flow">

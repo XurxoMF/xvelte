@@ -6,6 +6,19 @@ export async function verifyBrowserInteractions(page: Page, url: string) {
 	await page.goto(`${url}/interactions`);
 	await page.getByRole("heading", { name: "Browser interactions" }).waitFor();
 
+	const scrollArea = page.locator("#scroll-area-flow");
+	const corner = scrollArea.locator('[data-slot="scroll-area-corner"]');
+	await corner.waitFor();
+	const cornerBox = await corner.boundingBox();
+	const verticalBox = await scrollArea.locator('[data-orientation="vertical"]').boundingBox();
+	const horizontalBox = await scrollArea.locator('[data-orientation="horizontal"]').boundingBox();
+	assert(cornerBox && verticalBox && horizontalBox, "Both scrollbars and their corner must be visible");
+	assert.equal(cornerBox.width, verticalBox.width);
+	assert.equal(cornerBox.height, horizontalBox.height);
+	assert.equal(verticalBox.y + verticalBox.height, cornerBox.y);
+	assert.equal(horizontalBox.x + horizontalBox.width, cornerBox.x);
+	assert.equal(await corner.evaluate((element) => getComputedStyle(element).backgroundColor), "rgba(0, 0, 0, 0)");
+
 	async function drag(from: Locator, deltaX: number, deltaY: number, beforeRelease?: () => Promise<unknown>) {
 		await from.scrollIntoViewIfNeeded();
 		const box = await from.boundingBox();

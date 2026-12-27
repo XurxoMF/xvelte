@@ -145,24 +145,3 @@ pnpm exec xvelte skill install both
 ```
 
 Use `codex` or `claude` for one agent directory only. The command creates a reference to the installed skill, so upgrades follow the package version without copying its internal catalog. Existing unrelated skills are preserved. The installed skill entry is `node_modules/@xurxomf/xvelte/skills/xvelte/SKILL.md`.
-
-## Development and migration
-
-Use Bun and an up-to-date Node 24 release, as in CI. Run `bun dev` to open the [interactive playground](fixtures/playground/README.md) with live updates from the library source.
-
-```sh
-bun install
-bun run check
-bun run lint
-bun run test
-bun run pack
-bun run audit
-```
-
-`bun run pack` builds the library and writes `build/xvelte.tgz`. Use the [consumer fixture](fixtures/consumer/README.md) to verify the installed package in each application mode.
-
-Put logic that runs without a DOM in `tests/unit`. Put context, component and browser-dependent rune tests in `tests/svelte`, where Vitest uses jsdom. Use `bun run test:watch` while editing or `bun run test:coverage` to generate an HTML coverage report in `coverage/`. CI runs the suite before creating the tarball and uses the installed tarball for the consumer builds.
-
-Each component's `src/lib/components/<slug>/index.ts` defines its public namespace. When adding or removing a component, run `bun run generate:catalog-fixture` to refresh the fixture's import list. See [the migration notes](MIGRATION.md) for breaking changes.
-
-Add public attachments as `src/lib/attachments/<slug>.ts` and public hooks as `src/lib/hooks/<slug>.svelte.ts`. Put shared helpers in the corresponding `utils/` subfolder and import them by relative path. Stylesheets use `@xurxomf/xvelte/styles/<name>.css`. The theme API is available at `@xurxomf/xvelte/theme`.

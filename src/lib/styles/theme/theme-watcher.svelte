@@ -8,12 +8,23 @@
 </script>
 
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, untrack } from "svelte";
 	import { ModeWatcher } from "mode-watcher";
+	import { getLocalization } from "../../localization/context.js";
 
 	let { manager }: ThemeWatcherProps = $props();
 
-	onMount(() => manager.connect());
+	const { messages } = getLocalization();
+	untrack(() => manager.setLocalization(messages));
+
+	onMount(() => {
+		const activeManager = manager;
+		const disconnect = activeManager.connect();
+		return () => {
+			disconnect();
+			activeManager.setLocalization();
+		};
+	});
 
 	// Only the trusted initializer and escaped configuration are inserted into the head.
 	const initialScript = $derived(

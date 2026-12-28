@@ -3,8 +3,9 @@ import { mode as watchedMode, setMode, setTheme, theme, userPrefersMode } from "
 import type { ThemeToken, ThemeTokenKey } from "./theme-tokens.js";
 import type { XvelteMessages } from "../../localization/context.js";
 
-import { themePresets } from "./theme-presets.js";
-import { createThemeTokens } from "./theme-tokens.js";
+import * as defaultMessages from "../../localization/messages.js";
+import { localizeThemePreset } from "./theme-presets.js";
+import { createThemeTokenCatalog } from "./theme-tokens.js";
 
 /** The user's preferred mode, including their operating system preference. */
 export type ThemeMode = "light" | "dark" | "system";
@@ -41,14 +42,13 @@ export type ThemePreset = {
 
 /** Configuration for one root-level theme manager. */
 export type ThemeManagerOptions = {
+	/** Presets available for selection. Defaults to an empty list. */
 	presets?: readonly ThemePreset[] | undefined;
 	defaultTheme?: string | undefined;
 	defaultMode?: ThemeMode | undefined;
 	tokens?: readonly ThemeToken[] | undefined;
 	storageKey?: string | undefined;
 	nonce?: string | undefined;
-	/** Optional translated message functions for theme metadata. */
-	messages?: Partial<XvelteMessages> | undefined;
 };
 
 type CustomThemeConfig = {
@@ -140,6 +140,7 @@ export class ThemeManager {
 	readonly defaultMode: ThemeMode;
 	readonly nonce: string;
 	#config: CustomThemeConfig;
+	#messages = $state.raw<XvelteMessages>(defaultMessages);
 	#palette = $state<ThemePalette>({});
 	#custom = $state<CustomThemeData>({ light: {}, dark: {} });
 
@@ -148,8 +149,8 @@ export class ThemeManager {
 	 * @param options - Presets, defaults, token metadata and persistence configuration.
 	 */
 	constructor(options: ThemeManagerOptions = {}) {
-		this.presets = options.presets ?? [{ ...themePresets.default, name: () => options.messages?.xvelte_ancient_marten_bloom?.() ?? "Rose" }];
-		this.tokens = options.tokens ?? createThemeTokens(options.messages);
+		this.presets = options.presets?.map((preset) => localizeThemePreset(preset, () => this.#messages)) ?? [];
+		this.tokens = options.tokens ?? createThemeTokenCatalog(() => this.#messages);
 		this.defaultTheme = options.defaultTheme ?? "default";
 		this.defaultMode = options.defaultMode ?? "system";
 		this.nonce = options.nonce ?? "";
@@ -158,6 +159,11 @@ export class ThemeManager {
 			tokens: this.tokens.map(({ token }) => token),
 			nonce: this.nonce
 		};
+	}
+
+	/** Connects the message catalog supplied by ThemeWatcher. */
+	setLocalization(messages: XvelteMessages = defaultMessages): void {
+		this.#messages = messages;
 	}
 
 	/** The selected preset ID or the reserved custom ID. */

@@ -1,6 +1,7 @@
 @import "./animations.css";
 @import "./scroll-fade.css";
 @import "./shimmer.css";
+@import "./theme/presets.css";
 
 @source "../components";
 @source "../hooks";

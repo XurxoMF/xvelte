@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { ThemeManager } from "../../src/lib/styles/theme/index.js";
+import { ThemeManager, themePresets } from "../../src/lib/styles/theme/index.js";
 import type { CustomThemePalettes, ThemeResetOptions } from "../../src/lib/styles/theme/index.js";
 
 const storageKey = "test-xvelte-custom-theme";
@@ -19,6 +19,32 @@ afterEach(() => {
 });
 
 describe("ThemeManager", () => {
+	it("starts with the base theme and no selectable presets when the list is omitted or empty", () => {
+		for (const manager of [new ThemeManager(), new ThemeManager({ presets: [] })]) {
+			expect(manager.presets).toEqual([]);
+			expect(manager.current).toBe("default");
+			expect(manager.setTheme("blue")).toBe(false);
+		}
+	});
+
+	it("offers explicitly registered built-in presets in English before a watcher supplies translations", () => {
+		const manager = new ThemeManager({ presets: [...themePresets] });
+
+		expect(manager.defaultTheme).toBe("default");
+		expect(manager.presets.map(({ id }) => id)).toEqual(["default", "blue", "green", "red", "orange", "yellow", "teal", "violet", "slate"]);
+		expect(manager.presets.map(({ name }) => (typeof name === "function" ? name() : name))).toEqual([
+			"Rose",
+			"Blue",
+			"Green",
+			"Red",
+			"Orange",
+			"Yellow",
+			"Teal",
+			"Violet",
+			"Slate"
+		]);
+	});
+
 	it("starts with empty custom palettes for both modes", () => {
 		const manager = new ThemeManager();
 

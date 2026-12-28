@@ -25,14 +25,14 @@ When importing Tabler icons directly from application code, declare `@tabler/ico
 
 ## Themes
 
-Create a manager once in the application root layout. The integrated preset is `default`; applications define additional CSS and metadata.
+Create a manager once in the application root layout. `new ThemeManager()` starts with the base Rose theme (`default`) and supports light, dark and system modes. Pass a `presets` list to offer selectable themes. Spread `themePresets` into the list to include the built-in catalog.
 
 ```svelte
 <script lang="ts">
 	import { ThemeManager, ThemeWatcher, definePresets, themePresets } from "@xurxomf/xvelte/theme";
 	let { children } = $props();
 	const presets = definePresets({ ocean: { name: "Ocean", color: "oklch(0.6 0.15 180)" } });
-	const theme = new ThemeManager({ presets: [themePresets.default, ...presets] });
+	const theme = new ThemeManager({ presets: [...themePresets, ...presets] });
 </script>
 
 <ThemeWatcher manager={theme} />
@@ -57,17 +57,20 @@ English text works without additional configuration. Import `@xurxomf/xvelte/mes
 ```svelte
 <script lang="ts">
 	import { LocalizationProvider } from "@xurxomf/xvelte/localization";
+	import { ThemeManager, ThemeWatcher } from "@xurxomf/xvelte/theme";
 	import * as m from "$lib/paraglide/messages.js";
 	import { getLocale } from "$lib/paraglide/runtime.js";
 	let { children } = $props();
+	const theme = new ThemeManager();
 </script>
 
 <LocalizationProvider locale={getLocale()} messages={m}>
+	<ThemeWatcher manager={theme} />
 	{@render children()}
 </LocalizationProvider>
 ```
 
-The provider accepts partial message functions. Missing functions fall back to English. For reactive locale changes, pass a reactive locale value appropriate to the app's localization strategy. For theme metadata, pass `messages` to the theme manager or call `createThemeTokens(messages)`. Use a per-request locale strategy for SSR.
+The provider accepts partial message functions. Missing functions fall back to English. Place `ThemeWatcher` inside the provider to translate built-in preset names and the default token catalog. For reactive locale changes, pass a reactive locale value appropriate to the app's localization strategy. Use a per-request locale strategy for SSR.
 
 ## Application modes
 

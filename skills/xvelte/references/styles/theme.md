@@ -6,7 +6,7 @@ ThemeManager manages mode (`light`, `dark`, `system`), color palettes, and share
 <script lang="ts">
 	import { ThemeManager, ThemeWatcher, definePresets, themePresets } from "@xurxomf/xvelte/theme";
 	const presets = definePresets({ ocean: { name: "Ocean", color: "oklch(0.6 0.15 180)" } });
-	const theme = new ThemeManager({ presets: [themePresets.default, ...presets] });
+	const theme = new ThemeManager({ presets: [...themePresets, ...presets] });
 </script>
 
 <ThemeWatcher manager={theme} />
@@ -32,13 +32,15 @@ CSS in the application:
 }
 ```
 
-The only integrated preset is `default`. The application defines the other presets and their CSS. `definePresets` assigns the collection keys as IDs, exposes named entries, and makes the collection iterable. `custom` is reserved for user overrides. Preview swatches are optional.
+`new ThemeManager()` uses the base Rose theme (`default`) with an empty preset list, equivalent to `presets: []`. To offer the full built-in catalog, pass `presets: [...themePresets]`. It contains Rose (`default`), Blue (`blue`), Green (`green`), Red (`red`), Orange (`orange`), Yellow (`yellow`), Teal (`teal`), Violet (`violet`) and Slate (`slate`). You can also pass individual built-in or application presets. `definePresets` assigns the collection keys as IDs, exposes named entries, and makes the collection iterable. `custom` is reserved for user overrides. Preview swatches are optional.
 
 ## API
 
-`ThemeManager` accepts `presets`, `defaultTheme`, `defaultMode`, `tokens`, `storageKey`, `nonce`, and optional translated `messages`. Read `current`, `mode`, `resolvedMode`, `palette`, `customPalettes`, `presets`, `tokens`. Call `setTheme(id)`, `setMode(mode)`, `getPalette(tokens?)`, `setColor(token, color, mode?)`, `setPalette(palette, mode?)`, `reset({ mode?, token? })`, `exportCustomPalettes()`, `importCustomPalettes(jsonOrObject)`.
+`ThemeManager` accepts `presets`, `defaultTheme`, `defaultMode`, `tokens`, `storageKey` and `nonce`. Read `current`, `mode`, `resolvedMode`, `palette`, `customPalettes`, `presets`, `tokens`. Call `setTheme(id)`, `setMode(mode)`, `getPalette(tokens?)`, `setColor(token, color, mode?)`, `setPalette(palette, mode?)`, `reset({ mode?, token? })`, `exportCustomPalettes()`, `importCustomPalettes(jsonOrObject)`.
 
-`themeTokens` is the default list of all 35 semantic color tokens; each has `token`, `name()` and `description()`. `createThemeTokens(messages)` returns translated metadata. Supply message functions or custom token definitions to personalize names and descriptions. The CSS cascade determines the base palette and reset restores the effective application CSS.
+Place `ThemeWatcher` under `LocalizationProvider` to localize the built-in names in `manager.presets` and the default metadata in `manager.tokens`. The catalog falls back to English for missing messages or when there is no provider. Custom preset names and token definitions can supply their own functions.
+
+`themeTokens` is the default English list of all 35 semantic color tokens. Each entry has `token`, `name()` and `description()`. For standalone usage, `createThemeTokens(messages)` accepts translated message functions. The CSS cascade determines the base palette and reset restores the effective application CSS.
 
 Custom overrides persist independently for light and dark. JSON import validates both maps before applying. CSS values are validated by the browser. The theme editor UI is application code; use the composable Color Picker in OKLCH mode if desired.
 

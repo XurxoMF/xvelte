@@ -35,6 +35,8 @@ try {
 	// Before hydration, the HTML should already contain the locale and icon overrides and render the full catalog route.
 	const html = await (await fetch(url)).text();
 	assert(html.includes("Cargando"), "SSR localization is missing");
+	assert(html.includes(">Azul</option>"), "SSR preset localization is missing");
+	assert(html.includes(">Primaria</span>"), "SSR token localization is missing");
 	assert(html.includes("data-xvelte-custom-check"), "SSR icon override is missing");
 	const catalogResponse = await fetch(`${url}/catalog`);
 	assert.equal(catalogResponse.status, 200);
@@ -71,6 +73,20 @@ try {
 		const styles = getComputedStyle(el);
 		return { radius: styles.getPropertyValue("--radius").trim(), fontSize: styles.fontSize };
 	});
+
+	const preset = page.getByRole("combobox", { name: "Theme preset" });
+	await preset.selectOption({ label: "Azul" });
+	await waitForPrimary("oklch(0.52 0.19 255)");
+	await page.getByRole("button", { name: "Dark mode" }).click();
+	await waitForPrimary("oklch(0.73 0.14 255)");
+	const toggleLocale = page.getByRole("button", { name: "Toggle locale" });
+	await toggleLocale.click();
+	await preset.getByRole("option", { name: "Blue", exact: true }).waitFor({ state: "attached" });
+	await page.locator("[data-primary-token]").getByText("Primary", { exact: true }).waitFor();
+	assert.equal(await preset.inputValue(), "blue");
+	assert.equal(await preset.getByRole("option", { name: "Green", exact: true }).count(), 1);
+	await toggleLocale.click();
+	await page.getByRole("button", { name: "Light mode" }).click();
 
 	// Apply the consumer's preset, then save a custom palette and check that it survives a reload.
 	await page.getByRole("button", { name: "Ocean preset" }).click();

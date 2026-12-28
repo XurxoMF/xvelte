@@ -76,7 +76,7 @@ Render `Root` while every referenced target can be found in the document. A miss
 
 ### Target padding and placement
 
-`padding` expands every highlighted rectangle without changing the target. Floating UI may flip the requested position when there is not enough room:
+`padding` expands every highlighted rectangle without changing the target. When the requested side is too small, Walkthrough tries the opposite side and then the two perpendicular sides.
 
 ```svelte
 <Walkthrough.Root {steps} bind:open padding={8} />
@@ -197,9 +197,9 @@ Stable local hooks are:
 | Dimmed highlight rectangle | `data-slot="walkthrough-spotlight"` |
 | Positioned dialog wrapper  | `data-slot="walkthrough-content"`   |
 
-The portalled Dialog content wrapper uses fixed positioning, `z-9999`, Dialog's open/closed fade, and Floating UI's `offset(12)`, `flip()`, and `shift({ padding: 10 })` middleware. The full-viewport Walkthrough blocker uses `z-9998`, prevents pointer interaction with the page, and owns the 300ms fade. When `showOverlay` is enabled, its nested spotlight uses a 500ms geometry transition, a fixed 6px radius, and a fixed `rgba(0, 0, 0, 0.7)` shadow that dims everything outside the highlighted rectangle. Walkthrough disables Dialog.Content's ordinary uniform overlay to avoid duplicate visual layers.
+The portalled Dialog content wrapper uses fixed positioning, `z-9999`, and Dialog's open/closed fade. Floating UI offsets the card by 12px and shifts it on both axes to keep a 10px viewport gutter, even when the card has to overlap the target. The full-viewport Walkthrough blocker uses `z-9998`, prevents pointer interaction with the page, and owns the 300ms fade. When `showOverlay` is enabled, its nested spotlight uses a 500ms geometry transition, a fixed 6px radius, and a fixed `rgba(0, 0, 0, 0.7)` shadow that dims everything outside the highlighted rectangle. Walkthrough disables Dialog.Content's ordinary uniform overlay to avoid duplicate visual layers.
 
-The default card uses `popover`, `popover-foreground`, `muted-foreground`, and `border` theme tokens and a fixed width of 21.875rem (`w-87.5`). Its action controls come from the Button component. There is no public `class` prop; use the `children` snippet when you need a different card structure or presentation.
+The default card uses `popover`, `popover-foreground`, `muted-foreground`, and `border` theme tokens. It is up to 21.875rem wide and scrolls internally when its content is taller than the viewport gutter allows. Its action controls come from the Button component. There is no public `class` prop; use the `children` snippet when you need a different card structure or presentation. The outer dialog caps custom content to the viewport and provides scrolling for oversized snippets.
 
 The spotlight itself has `pointer-events-none`, while its full-screen blocker always receives pointer events while the walkthrough is open. With `showOverlay={false}`, the blocker remains transparent and the `walkthrough-spotlight` element is not rendered.
 

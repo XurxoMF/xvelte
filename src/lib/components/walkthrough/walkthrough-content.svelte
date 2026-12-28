@@ -102,7 +102,11 @@
 
 		if (!isVisible) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
 
-		const middleware = [offset(12), flip(), shift({ padding: 10 })];
+		const middleware = [
+			offset(12),
+			flip({ padding: 10, crossAxis: false, fallbackAxisSideDirection: "end" }),
+			shift({ padding: 10, crossAxis: true })
+		];
 		if (arrowEl) middleware.push(arrow({ element: arrowEl }));
 
 		// Recalculate both the spotlight and tooltip whenever layout or scroll position changes.
@@ -173,7 +177,10 @@
 	onOpenAutoFocus={handleOpenAutoFocus}
 	onCloseAutoFocus={handleCloseAutoFocus}
 	data-slot="walkthrough-content"
-	class="fixed top-0 left-0 z-9999 block w-max max-w-none translate-x-0 translate-y-0 gap-0 rounded-none bg-transparent p-0 text-base text-inherit ring-0 animation-duration-200 sm:max-w-none data-open:zoom-in-100 data-closed:zoom-out-100"
+	class={[
+		"fixed top-0 left-0 z-9999 block max-h-[calc(100dvh-20px)] w-max max-w-[calc(100%-20px)] translate-x-0 translate-y-0 gap-0 rounded-none bg-transparent p-0 text-base text-inherit ring-0 animation-duration-200 sm:max-w-[calc(100%-20px)] data-open:zoom-in-100 data-closed:zoom-out-100",
+		contentSnippet && "overflow-auto"
+	]}
 >
 	{#if contentSnippet}
 		<Dialog.Title class="sr-only">{ctx.currentStep?.title}</Dialog.Title>
@@ -181,10 +188,10 @@
 
 		{@render contentSnippet(ctx)}
 	{:else}
-		<div class="relative w-87.5 rounded-lg border bg-popover text-popover-foreground shadow-xl">
+		<div class="relative grid max-h-[inherit] w-87.5 max-w-full rounded-lg border bg-popover text-popover-foreground shadow-xl">
 			<div bind:this={arrowEl} class={arrowClasses}></div>
 
-			<div class="p-4">
+			<div class="overflow-auto p-4 wrap-anywhere">
 				<div class="flex items-start justify-between gap-4">
 					<div class="space-y-1">
 						<Dialog.Title class="leading-none font-semibold">{ctx.currentStep?.title}</Dialog.Title>
@@ -207,12 +214,12 @@
 					</Dialog.Close>
 				</div>
 
-				<div class="flex items-center justify-between pt-4">
+				<div class="flex flex-wrap items-center justify-between gap-2 pt-4">
 					<span class="text-xs text-muted-foreground">
 						{m.xvelte_dry_wolf_step({ step: ctx.currentStepIndex + 1 })}
 					</span>
 
-					<div class="flex gap-2">
+					<div class="flex flex-wrap gap-2">
 						{#if ctx.currentStepIndex > 0}
 							<Button.Root variant="outline" size="sm" onclick={ctx.prev}>{m.xvelte_even_palm_back()}</Button.Root>
 						{/if}

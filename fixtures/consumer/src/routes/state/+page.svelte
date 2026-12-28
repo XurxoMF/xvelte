@@ -4,8 +4,8 @@
 	import * as Tooltip from "@xurxomf/xvelte/components/tooltip";
 	import * as Walkthrough from "@xurxomf/xvelte/components/walkthrough";
 
-	const steps = [
-		{ target: "library-target", title: "Your library", description: "Find your saved items." },
+	const steps: Walkthrough.Step[] = [
+		{ target: "library-target", title: "Your library", description: "Find your saved items.", position: "right" },
 		{ target: "settings-target", title: "Your settings", description: "Update your preferences." }
 	];
 	let sidebarOpen = $state(true);

@@ -213,7 +213,16 @@ async function verifyBrowserState(page: Page, url: string) {
 	const completions = page.locator("#tour-completions");
 	await start.click();
 	const first = page.getByRole("dialog", { name: "Your library" });
-	await first.getByRole("button", { name: "Next" }).click();
+	const nextAction = first.getByRole("button", { name: "Next" });
+	await nextAction.waitFor();
+	const cardBox = await first.boundingBox();
+	const nextBox = await nextAction.boundingBox();
+	const stepBox = await first.getByText("Step 1", { exact: true }).boundingBox();
+	assert(cardBox && nextBox && stepBox, "Walkthrough card and navigation must be visible");
+	assert(nextBox.x + nextBox.width <= cardBox.x + cardBox.width - 16, "Walkthrough action needs right padding");
+	assert(nextBox.y + nextBox.height <= cardBox.y + cardBox.height - 16, "Walkthrough action needs bottom padding");
+	assert(stepBox.x >= cardBox.x + 16, "Walkthrough step label needs left padding");
+	await nextAction.click();
 	const second = page.getByRole("dialog", { name: "Your settings" });
 	await second.getByRole("button", { name: "Back" }).click();
 	await first.getByRole("button", { name: "Next" }).click();
@@ -230,6 +239,45 @@ async function verifyBrowserState(page: Page, url: string) {
 	await first.waitFor({ state: "hidden" });
 	assert.equal(await completions.textContent(), "1");
 
+	const desktop = page.viewportSize();
+	assert(desktop);
+	try {
+		const target = page.locator("#library-target");
+		await target.evaluate((element) => {
+			Object.assign(element.style, { position: "fixed", left: "50%", top: "32px", width: "40px", transform: "translateX(-50%)" });
+		});
+		await page.setViewportSize({ width: 900, height: desktop.height });
+		await start.click();
+		await first.waitFor();
+		const waitForPlacement = (side: "right" | "left" | "bottom" | "inside") =>
+			page.waitForFunction((side) => {
+				const card = document.querySelector('[data-slot="walkthrough-content"]')?.getBoundingClientRect();
+				const target = document.querySelector("#library-target")?.getBoundingClientRect();
+				if (!card || !target || card.left < 9 || card.right > innerWidth - 9 || card.top < 9 || card.bottom > innerHeight - 9) {
+					return false;
+				}
+				if (side === "right") return card.left >= target.right;
+				if (side === "left") return card.right <= target.left;
+				if (side === "bottom") return card.top >= target.bottom;
+				return true;
+			}, side);
+
+		await waitForPlacement("right");
+		await target.evaluate((element) => (element.style.left = "75%"));
+		await page.setViewportSize({ width: 850, height: desktop.height });
+		await waitForPlacement("left");
+		await target.evaluate((element) => (element.style.left = "50%"));
+		await page.setViewportSize({ width: 640, height: desktop.height });
+		await waitForPlacement("bottom");
+		await page.setViewportSize({ width: 300, height: 150 });
+		await waitForPlacement("inside");
+		await first.getByRole("button", { name: "Next" }).click();
+		await second.getByRole("button", { name: "Finish" }).click();
+		await completions.filter({ hasText: "2" }).waitFor();
+	} finally {
+		await page.setViewportSize(desktop);
+	}
+
 	const toggleSidebar = page.getByRole("button", { name: "Toggle Sidebar" });
 	const savedCookie = () =>
 		page
@@ -243,8 +291,6 @@ async function verifyBrowserState(page: Page, url: string) {
 	await page.reload();
 	await collapsed.waitFor();
 
-	const desktop = page.viewportSize();
-	assert(desktop);
 	try {
 		await page.setViewportSize({ width: 500, height: desktop.height });
 		await collapsed.waitFor({ state: "detached" });

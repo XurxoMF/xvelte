@@ -9,11 +9,12 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+	/* References for Tailwind to retain all this variables during compilation. */
+	--static-variables: var(--breakpoint-sm) var(--breakpoint-md) var(--breakpoint-lg) var(--breakpoint-xl) var(--breakpoint-2xl);
+
 	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-serif: ui-serif, Georgia, serif;
 	--font-mono: ui-monospace, monospace;
-	/* References for Tailwind to retain all this variables during compilation. */
-	--static-variables: var(--breakpoint-sm) var(--breakpoint-md) var(--breakpoint-lg) var(--breakpoint-xl) var(--breakpoint-2xl);
 	--background: oklch(98.5% 0 none);
 	--foreground: oklch(14.1% 0.005 285.823);
 	--card: oklch(1 0 0);

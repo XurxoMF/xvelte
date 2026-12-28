@@ -1,6 +1,6 @@
 {
 	"name": "@xurxomf/xvelte",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"type": "module",
 	"description": "Reusable Svelte components, hooks, styles and utilities",
 	"license": "MIT",

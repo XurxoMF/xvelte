@@ -67,6 +67,10 @@ try {
 	await waitForPrimary("oklch(0.65 0.2 240)");
 	const family = await page.locator("html").evaluate((el) => getComputedStyle(el).fontFamily);
 	assert(family.includes("Georgia"), `Font override missing: ${family}`);
+	const defaults = await page.locator("html").evaluate((el) => {
+		const styles = getComputedStyle(el);
+		return { radius: styles.getPropertyValue("--radius").trim(), fontSize: styles.fontSize };
+	});
 
 	// Apply the consumer's preset, then save a custom palette and check that it survives a reload.
 	await page.getByRole("button", { name: "Ocean preset" }).click();
@@ -75,9 +79,21 @@ try {
 	await page.getByRole("button", { name: "Custom palette" }).click();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
 	await waitForPrimary("oklch(0.5 0.1 30)");
+	const waitForSharedSettings = (radius: string, fontSize: string) =>
+		page.waitForFunction(
+			({ radius, fontSize }) => {
+				const styles = getComputedStyle(document.documentElement);
+				return styles.getPropertyValue("--radius").trim() === radius && styles.fontSize === fontSize;
+			},
+			{ radius, fontSize }
+		);
+	await page.getByRole("slider", { name: "Border radius" }).fill("0.75");
+	await page.getByRole("slider", { name: "Interface size" }).fill("125");
+	await waitForSharedSettings("0.75rem", "20px");
 	await page.reload();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
 	await waitForPrimary("oklch(0.5 0.1 30)");
+	await waitForSharedSettings("0.75rem", "20px");
 
 	// Reset the custom token, then switch to dark mode to check the default token for each mode.
 	await page.getByRole("button", { name: "Reset primary" }).click();
@@ -85,14 +101,23 @@ try {
 	await page.getByRole("button", { name: "Dark mode" }).click();
 	await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
 	await waitForPrimary("oklch(0.75 0.2 240)");
+	await waitForSharedSettings("0.75rem", "20px");
 
 	// Import distinct palettes through the installed package and check both modes after a full reload.
 	const imported = { light: { primary: "oklch(0.55 0.1 30)" }, dark: { primary: "oklch(0.7 0.1 250)" } };
 	await page.getByRole("button", { name: "Default preset" }).click();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "default");
+	await waitForSharedSettings(defaults.radius, defaults.fontSize);
 	await page.getByRole("textbox", { name: "Palette JSON" }).fill(JSON.stringify(imported));
 	await page.getByRole("button", { name: "Import palette" }).click();
 	await page.waitForFunction(() => document.documentElement.dataset.theme === "custom");
+	await waitForPrimary(imported.dark.primary);
+	await waitForSharedSettings("0.75rem", "20px");
+	await page.getByRole("textbox", { name: "Palette JSON" }).fill(JSON.stringify({ ...imported, settings: { radius: 0.6, interfaceScale: 150 } }));
+	await page.getByRole("button", { name: "Import palette" }).click();
+	await waitForSharedSettings("0.6rem", "24px");
+	await page.getByRole("button", { name: "Reset radius and size" }).click();
+	await waitForSharedSettings(defaults.radius, defaults.fontSize);
 	await waitForPrimary(imported.dark.primary);
 
 	await page.reload();

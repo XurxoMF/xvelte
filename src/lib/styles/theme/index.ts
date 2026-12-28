@@ -4,6 +4,7 @@ export type {
 	ResolvedThemeMode,
 	ThemePalette,
 	CustomThemePalettes,
+	CustomThemeSettings,
 	ThemePreset,
 	ThemeManagerOptions,
 	ThemeResetOptions

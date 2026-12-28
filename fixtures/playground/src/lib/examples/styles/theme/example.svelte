@@ -20,6 +20,31 @@
 	<button type="button" class="rounded-md border px-3 py-2" onclick={() => theme.setMode("system")}>Use system mode</button>
 </div>
 
+<div class="mt-4 flex flex-wrap items-end gap-3">
+	<label class="grid gap-1">
+		Border radius ({theme.customSettings.radius ?? 0.45} rem)
+		<input
+			type="range"
+			min="0"
+			max="1"
+			step="0.05"
+			value={theme.customSettings.radius ?? 0.45}
+			oninput={(event) => theme.setCustomSettings({ radius: event.currentTarget.valueAsNumber })}
+		/>
+	</label>
+	<label class="grid gap-1">
+		Interface size ({theme.customSettings.interfaceScale ?? 100}%)
+		<input
+			type="range"
+			min="50"
+			max="200"
+			value={theme.customSettings.interfaceScale ?? 100}
+			oninput={(event) => theme.setCustomSettings({ interfaceScale: event.currentTarget.valueAsNumber })}
+		/>
+	</label>
+	<button type="button" class="rounded-md border px-3 py-2" onclick={() => theme.resetCustomSettings()}>Reset radius and size</button>
+</div>
+
 <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
 	<div class="rounded-md bg-primary p-4 text-primary-foreground">Primary</div>
 	<div class="rounded-md bg-accent p-4 text-accent-foreground">Accent</div>

@@ -21,6 +21,28 @@
 		<button type="button" onclick={() => manager.reset({ mode: "light", token: "primary" })}>Reset primary</button>
 		<label>Palette JSON <textarea bind:value={paletteJson}></textarea></label>
 		<button type="button" onclick={() => manager.importCustomPalettes(paletteJson)}>Import palette</button>
+		<label>
+			Border radius
+			<input
+				type="range"
+				min="0"
+				max="1"
+				step="0.05"
+				value={manager.customSettings.radius ?? 0.45}
+				oninput={(event) => manager.setCustomSettings({ radius: event.currentTarget.valueAsNumber })}
+			/>
+		</label>
+		<label>
+			Interface size
+			<input
+				type="range"
+				min="50"
+				max="200"
+				value={manager.customSettings.interfaceScale ?? 100}
+				oninput={(event) => manager.setCustomSettings({ interfaceScale: event.currentTarget.valueAsNumber })}
+			/>
+		</label>
+		<button type="button" onclick={() => manager.resetCustomSettings()}>Reset radius and size</button>
 		<button type="button" onclick={() => (locale = locale === "gl" ? "en" : "gl")}>Toggle locale</button>
 	</div>
 	{@render children()}

@@ -83,6 +83,41 @@ describe("ThemeManager", () => {
 		expect(storedPalettes()).toEqual({ light: { primary: "#345678" }, dark: {} });
 	});
 
+	it("persists shared settings, rejects invalid updates and restores individual defaults", () => {
+		const manager = new ThemeManager({ storageKey });
+		expect(manager.importCustomPalettes(palettes)).toBe(true);
+		expect(manager.setCustomSettings({ radius: 0, interfaceScale: 50 })).toBe(true);
+		expect(manager.setCustomSettings({ interfaceScale: 200 })).toBe(true);
+		expect(manager.setCustomSettings({ radius: 0.5, interfaceScale: 201 })).toBe(false);
+		expect(manager.setCustomSettings({ radius: -1 })).toBe(false);
+		expect(storedPalettes()).toEqual({ ...palettes, settings: { radius: 0, interfaceScale: 200 } });
+
+		const restored = new ThemeManager({ storageKey });
+		onTestFinished(restored.connect());
+		expect(restored.customSettings).toEqual({ radius: 0, interfaceScale: 200 });
+		expect(document.getElementById("xvelte-custom-theme")?.textContent).toContain(':root[data-theme="custom"] { --radius: 0rem; font-size: 200%; }');
+		expect(restored.setCustomSettings({ radius: undefined })).toBe(true);
+		expect(restored.customSettings).toEqual({ interfaceScale: 200 });
+		restored.resetCustomSettings();
+		expect(storedPalettes()).toEqual(palettes);
+	});
+
+	it("round-trips shared settings and keeps them when importing an older palette export", () => {
+		const manager = new ThemeManager({ storageKey });
+		expect(manager.importCustomPalettes({ ...palettes, settings: { radius: 0, interfaceScale: 150 } })).toBe(true);
+		const exported = manager.exportCustomPalettes();
+		expect(JSON.parse(exported)).toEqual({ ...palettes, settings: { radius: 0, interfaceScale: 150 } });
+
+		manager.resetCustomSettings();
+		expect(manager.importCustomPalettes(exported)).toBe(true);
+		expect(manager.customSettings).toEqual({ radius: 0, interfaceScale: 150 });
+		expect(manager.importCustomPalettes(palettes)).toBe(true);
+		expect(manager.importCustomPalettes({ light: {}, dark: {}, settings: { interfaceScale: 201 } })).toBe(false);
+		expect(manager.exportCustomPalettes()).toBe(exported);
+		expect(manager.importCustomPalettes({ ...palettes, settings: {} })).toBe(true);
+		expect(manager.customSettings).toEqual({});
+	});
+
 	it("restores valid saved colors alongside stale tokens and invalid values", () => {
 		localStorage.setItem(
 			storageKey,

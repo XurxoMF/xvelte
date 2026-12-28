@@ -248,7 +248,7 @@ The following hooks are local and stable:
 | `Pane`      | `resizable-pane`       | Flexible pane with clipped overflow. Add an inner scrolling element when pane content must scroll. |
 | `Handle`    | `resizable-handle`     | One-pixel `border`-token divider, focus ring, and a four-pixel pseudo-element hit area.            |
 
-`withHandle` adds an empty four-by-24-pixel rounded element using the `border` token. It rotates for a vertical group. The handle receives the shared three-pixel, 50%-opacity `ring` halo from the required global `*:focus-visible` rule. PaneForge supplies axis-appropriate cursor, touch-action, and selection-blocking inline styles.
+`withHandle` adds a four-by-24-pixel rounded grip. Its fill mixes the theme foreground and background colors so it covers the divider beneath it. It rotates for a vertical group. The handle receives the shared three-pixel, 50%-opacity `ring` halo from the required global `*:focus-visible` rule. PaneForge supplies axis-appropriate cursor, touch-action, and selection-blocking inline styles.
 
 PaneForge also supplies state and relationship attributes. These are dependency-owned and should be checked when upgrading PaneForge:
 

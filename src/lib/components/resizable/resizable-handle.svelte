@@ -24,6 +24,6 @@
 	{...restProps}
 >
 	{#if withHandle}
-		<div class="z-10 flex h-6 w-1 shrink-0 rounded-lg bg-border"></div>
+		<div class="z-10 flex h-6 w-1 shrink-0 rounded-lg bg-[color-mix(in_oklab,var(--foreground)_25%,var(--background))]"></div>
 	{/if}
 </ResizablePrimitive.PaneResizer>

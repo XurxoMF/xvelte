@@ -1,6 +1,6 @@
 # Drawer
 
-A touch-friendly modal panel that slides from any viewport edge and can be dragged, dismissed, snapped between preset sizes, nested, or controlled from application state. It combines Vaul Svelte's gesture and viewport behavior with local xvelte layout, semantic colors, Svelte 5 snippets, bindable refs, and accessible dialog parts.
+A touch-friendly modal panel that slides from any viewport edge and can be dragged, dismissed, snapped between preset sizes, nested, or controlled from application state. It combines Vaul Svelte's gesture and viewport behavior with local xvelte layout, semantic colors, snippets, bindable refs, and accessible dialog parts.
 
 Use Drawer for compact forms, filters, navigation, details, and mobile or tablet workflows that benefit from direct manipulation. Prefer Dialog for centered desktop content, Alert Dialog for consequential confirmation, and a permanent panel when the content should remain continuously visible.
 
@@ -41,7 +41,7 @@ Compose a Trigger and Content below one Root:
 
 Content automatically renders Portal and Overlay. Do not wrap ordinary Content in another Portal or add a second Overlay. Unlike Dialog, Drawer does not generate any close button; include a clearly labeled Close in the content.
 
-Header and Footer are native layout containers. Root and NestedRoot own state and gestures, while Trigger, Content, Overlay, Title, Description, Close, and Portal adapt Vaul Svelte's legacy component API to local Svelte 5 usage.
+Header and Footer are native layout containers. Root and NestedRoot own state and gestures, while Trigger, Content, Overlay, Title, Description, Close, and Portal adapt Vaul Svelte's legacy component API to use in SvelteKit.
 
 ## Basic usage
 
@@ -235,7 +235,7 @@ Using NestedRoot outside Root throws an error. Prefer NestedRoot rather than man
 
 Drawer wraps `vaul-svelte` 0.3.2, which internally uses a legacy Bits UI/Melt dialog API. The tables summarize local behavior and the important installed options; consult the [Vaul Svelte repository](https://github.com/huntabyte/vaul-svelte) for background, but treat this component's `index.ts`, exported types, installed package source, and local wrappers as the source of truth.
 
-Do not apply the current Bits UI 2 Dialog API directly to Drawer. Legacy `asChild` props remain visible in several inherited types, but the xvelte wrappers replace Vaul's slots with plain Svelte 5 children snippets and do not expose Vaul's `builder`. Setting `asChild={true}` on Trigger, Close, Content, Overlay, Portal, Title, or Description therefore drops required attributes or rendering and is unsupported.
+Do not apply the current Bits UI 2 Dialog API directly to Drawer. Legacy `asChild` props remain visible in several inherited types, but the xvelte wrappers replace Vaul's slots with plain children snippets and do not expose Vaul's `builder`. Setting `asChild={true}` on Trigger, Close, Content, Overlay, Portal, Title, or Description therefore drops required attributes or rendering and is unsupported.
 
 ### `Drawer.Root`
 
@@ -276,7 +276,7 @@ Do not override `nested`, `onRelease`, or the parent-coordination behavior on Ne
 
 ### `Drawer.Trigger`
 
-Type: `TriggerProps`, derived from the installed Vaul Trigger props after replacing its legacy `el` with a local ref and its slot with a Svelte 5 snippet.
+Type: `TriggerProps`, derived from the installed Vaul Trigger props after replacing its legacy `el` with a local ref and its slot with a snippet.
 
 | Prop       | Type                | Default     | xvelte behavior                                                                 |
 | ---------- | ------------------- | ----------- | ------------------------------------------------------------------------------- |

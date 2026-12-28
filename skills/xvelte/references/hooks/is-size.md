@@ -4,18 +4,7 @@ Reactive media-query classes for Tailwind CSS viewport sizes, from `xs` through 
 
 ## Installation
 
-Copy `is-size.svelte.ts` and install Svelte 5.7 or newer and Tailwind CSS 4 if needed. Follow the [Dependencies](#dependencies) section to expose the configured breakpoints in your global stylesheet.
-
-```sh
-# Bun
-bun add -D svelte tailwindcss
-
-# npm
-npm install -D svelte tailwindcss
-
-# pnpm
-pnpm add -D svelte tailwindcss
-```
+Install `@xurxomf/xvelte` in your SvelteKit application. Follow the [Dependencies](#dependencies) section to expose the configured breakpoints in your global stylesheet.
 
 ---
 

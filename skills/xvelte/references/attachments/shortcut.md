@@ -6,18 +6,7 @@ Use it for app-level commands such as opening search, saving a draft, or closing
 
 ## Installation
 
-Copy `shortcut.ts` and install Svelte 5 if the project does not already provide it:
-
-```sh
-# Bun
-bun add -D svelte
-
-# npm
-npm install -D svelte
-
-# pnpm
-pnpm add -D svelte
-```
+Install `@xurxomf/xvelte` in your SvelteKit application.
 
 The attachment uses Svelte's `Attachment` type and the `{@attach ...}` syntax. It requires no global CSS, theme variables, icons, `@xurxomf/xvelte/utils` helpers, xvelte components, hooks, localization messages, or additional files.
 

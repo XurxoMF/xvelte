@@ -4,18 +4,7 @@
 
 ## Installation
 
-Copy `use-toc.svelte.ts` and install Svelte 5 if the project does not already provide it:
-
-```sh
-# Bun
-bun add -D svelte
-
-# npm
-npm install -D svelte
-
-# pnpm
-pnpm add -D svelte
-```
+Install `@xurxomf/xvelte` in your SvelteKit application.
 
 ---
 

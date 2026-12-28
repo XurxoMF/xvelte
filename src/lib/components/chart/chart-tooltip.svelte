@@ -162,7 +162,7 @@
 								</span>
 							</div>
 							{#if item.value !== undefined}
-								<span class="font-mono font-medium text-foreground tabular-nums">
+								<span class="font-(family-name:--xvelte-font-mono) font-medium text-foreground tabular-nums">
 									{defaultFormatter(item.value)}
 								</span>
 							{/if}

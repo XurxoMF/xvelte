@@ -121,7 +121,7 @@
 			onpaste={paste}
 		/>
 
-		{#if index < 3}<span class="shrink-0 font-mono">{separator}</span>{/if}
+		{#if index < 3}<span class="shrink-0 font-(family-name:--xvelte-font-mono)">{separator}</span>{/if}
 	{/each}
 </div>
 

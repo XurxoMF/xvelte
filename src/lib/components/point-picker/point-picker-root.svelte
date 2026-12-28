@@ -230,7 +230,7 @@
 		<div
 			data-slot="point-picker-value"
 			aria-live="polite"
-			class="pointer-events-none absolute top-1.5 right-1.5 z-20 rounded-sm border border-border bg-background/80 px-2 py-1 font-mono text-xs text-muted-foreground backdrop-blur-sm"
+			class="pointer-events-none absolute top-1.5 right-1.5 z-20 rounded-sm border border-border bg-background/80 px-2 py-1 font-(family-name:--xvelte-font-mono) text-xs text-muted-foreground backdrop-blur-sm"
 		>
 			{formattedValue}
 		</div>

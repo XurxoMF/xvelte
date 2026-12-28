@@ -191,7 +191,7 @@ Use the `formatter` snippet to replace the complete default row for each visible
 	{#snippet formatter({ value, name, index })}
 		<div class="flex w-full items-center justify-between gap-6">
 			<span class="text-muted-foreground">{index + 1}. {name}</span>
-			<strong class="font-mono tabular-nums">{currencyFormatter.format(Number(value))}</strong>
+			<strong class="font-(family-name:--xvelte-font-mono) tabular-nums">{currencyFormatter.format(Number(value))}</strong>
 		</div>
 	{/snippet}
 </Chart.Tooltip>

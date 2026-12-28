@@ -20,7 +20,7 @@ const ready: boolean = true;
 
 <label class="mb-4 grid gap-2">
 	Markdown source
-	<textarea rows={6} bind:value={source} class="rounded-md border p-3 font-mono"></textarea>
+	<textarea rows={6} bind:value={source} class="rounded-md border p-3 font-(family-name:--xvelte-font-mono)"></textarea>
 </label>
 
 <Typography.Prose>

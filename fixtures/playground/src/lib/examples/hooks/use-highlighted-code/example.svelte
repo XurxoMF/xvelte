@@ -21,7 +21,7 @@
 	</label>
 	<label class="grid gap-1">
 		Source
-		<textarea rows={4} bind:value={source} class="rounded-md border p-3 font-mono"></textarea>
+		<textarea rows={4} bind:value={source} class="rounded-md border p-3 font-(family-name:--xvelte-font-mono)"></textarea>
 	</label>
 </div>
 <CodeBlock.Root>

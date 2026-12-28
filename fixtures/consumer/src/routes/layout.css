@@ -3,7 +3,8 @@
 
 :root {
 	--primary: oklch(0.65 0.2 240);
-	--font-sans: Georgia, serif;
+	--xvelte-font: Georgia, serif;
+	--xvelte-font-mono: "Courier New", monospace;
 }
 
 .dark {

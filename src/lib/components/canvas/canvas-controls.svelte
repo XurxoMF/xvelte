@@ -76,7 +76,9 @@
 					<ZoomOutIcon />
 				</Button.Root>
 
-				<span class="w-12 text-center font-mono text-xs text-muted-foreground tabular-nums">{Math.round(canvas.zoom * 100)}%</span>
+				<span class="w-12 text-center font-(family-name:--xvelte-font-mono) text-xs text-muted-foreground tabular-nums">
+					{Math.round(canvas.zoom * 100)}%
+				</span>
 
 				<Button.Root
 					variant="ghost"

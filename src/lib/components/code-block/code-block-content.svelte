@@ -55,7 +55,7 @@
 {#snippet content()}
 	<code
 		data-slot="code-block-code"
-		class="grid size-full min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-full"
+		class="grid size-full min-h-lh min-w-max content-start font-[family-name:inherit] in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-full"
 	>
 		{#if lines}
 			{#each lines as line, index (index)}
@@ -82,7 +82,7 @@
 		data-code-block-viewport=""
 		tabindex={viewportTabindex}
 		class={cn(
-			"max-h-[inherit] min-h-0 min-w-0 px-4 py-4 text-start font-mono leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-3 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5",
+			"max-h-[inherit] min-h-0 min-w-0 px-4 py-4 text-start font-(family-name:--xvelte-font-mono) leading-relaxed outline-none group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2 group-data-[size=sm]/code-block:px-3 group-data-[size=sm]/code-block:py-3 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5",
 			viewportClass
 		)}
 		{...viewportRestProps}
@@ -93,7 +93,7 @@
 			data-slot="code-block-content"
 			dir="ltr"
 			style={`counter-reset: line ${startLine - 1}`}
-			class={cn("m-0 size-full min-w-full font-[inherit]", wrap && "wrap-break-word whitespace-pre-wrap")}>{@render content()}</pre>
+			class={cn("m-0 size-full min-w-full font-[family-name:inherit]", wrap && "wrap-break-word whitespace-pre-wrap")}>{@render content()}</pre>
 	</ScrollArea.Viewport>
 
 	<ScrollArea.ScrollbarVertical {...verticalScrollbarProps} />

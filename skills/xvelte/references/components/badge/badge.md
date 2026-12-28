@@ -84,7 +84,7 @@ Forwarded anchor attributes such as `target`, `rel`, `download`, and `aria-*` ma
 Classes from your app can refine the base presentation:
 
 ```svelte
-<Badge.Root variant="danger" class="min-w-5 px-1 font-mono tabular-nums" aria-label="9 failed checks">9</Badge.Root>
+<Badge.Root variant="danger" class="min-w-5 px-1 font-(family-name:--xvelte-font-mono) tabular-nums" aria-label="9 failed checks">9</Badge.Root>
 ```
 
 The component does not calculate, cap, format, or announce counts. Keep an accessible label when a compact number is ambiguous outside its visual context.

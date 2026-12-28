@@ -30,7 +30,8 @@ Import the CSS from the application root stylesheet and import that stylesheet f
 @import "@xurxomf/xvelte/styles";
 
 :root {
-	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--xvelte-font: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--xvelte-font-mono: ui-monospace, monospace;
 	--primary: oklch(0.65 0.2 240);
 }
 
@@ -39,7 +40,7 @@ Import the CSS from the application root stylesheet and import that stylesheet f
 }
 ```
 
-The stylesheet includes Tailwind source discovery for packaged components and hooks, semantic tokens, default rose light/dark colors, font fallbacks and shared utilities. Install and import your chosen fonts separately (for example `@fontsource-variable/inter`) and override `--font-sans`, `--font-serif`, and `--font-mono`. Overrides are ordinary CSS.
+The stylesheet includes Tailwind source discovery for packaged components and hooks, semantic tokens, default rose light/dark colors, font fallbacks and shared utilities. The example shows the default font stacks. Install and import your chosen fonts separately (for example `@fontsource-variable/inter`) and override `--xvelte-font` for regular text or `--xvelte-font-mono` for monospaced text. Use `font-(family-name:--xvelte-font)` and `font-(family-name:--xvelte-font-mono)` to apply them explicitly in Tailwind markup.
 
 ```svelte
 <script lang="ts">

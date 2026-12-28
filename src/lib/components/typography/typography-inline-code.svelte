@@ -13,7 +13,7 @@
 
 <code
 	data-slot="typography-inline-code"
-	class={cn("relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold", className)}
+	class={cn("relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-(family-name:--xvelte-font-mono) text-sm font-semibold", className)}
 	bind:this={ref}
 	{...restProps}
 >

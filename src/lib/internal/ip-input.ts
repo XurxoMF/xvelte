@@ -1,6 +1,6 @@
 /** Shared field styles for the segmented IP inputs. */
 export const ipInput =
-	"flex h-9 w-full place-items-center rounded-md border border-input bg-background px-3 font-mono font-light transition-colors selection:bg-primary focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30";
+	"flex h-9 w-full place-items-center rounded-md border border-input bg-background px-3 font-(family-name:--xvelte-font-mono) font-light transition-colors selection:bg-primary focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30";
 
 export const ipSegment = "h-full min-w-0 flex-1 border-0 bg-transparent text-center placeholder:text-muted-foreground focus-visible:ring-0";
 

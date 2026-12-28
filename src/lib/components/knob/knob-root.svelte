@@ -187,5 +187,5 @@
 			<div class="mt-1 mb-auto h-[35%] w-1 rounded-full opacity-90" style="background-color: {color};"></div>
 		</div>
 	</div>
-	<span class="font-mono text-xs font-medium tracking-tighter text-foreground">{value}</span>
+	<span class="font-(family-name:--xvelte-font-mono) text-xs font-medium tracking-tighter text-foreground">{value}</span>
 </div>

@@ -32,7 +32,7 @@
 	)}
 	{...restProps}
 >
-	<Command.Root {...commandProps} class={cn("w-full", commandProps?.class)}>
+	<Command.Root disableInitialScroll {...commandProps} class={cn("w-full", commandProps?.class)}>
 		{@render children()}
 	</Command.Root>
 </Popover.Content>

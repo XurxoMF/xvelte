@@ -326,6 +326,8 @@ Type: `ContentProps`.
 
 Content forwards the local Popover Content API, including `portalProps`, `sideOffset`, `align`, `side`, collision and sticky options, focus hooks, Escape and outside-interaction callbacks, and native div attributes. Its local Popover defaults remain `align="center"` and `sideOffset={4}`. `commandProps` supports filtering, keyboard-loop, pointer-selection, Vim-binding, grid, label, and state callbacks; snippets remain owned by Content. See the [Bits UI Command Root API](https://www.bits-ui.com/docs/components/command#root) and [Popover Content API](https://www.bits-ui.com/docs/components/popover#content).
 
+The internal Command defaults to `disableInitialScroll: true` so opening the popover preserves the page’s scroll position. Keyboard navigation still scrolls the active option into view. Pass `commandProps={{ disableInitialScroll: false }}` to enable scrolling to the active option on mount.
+
 ### `Combobox.Input`
 
 Type: `InputProps`.

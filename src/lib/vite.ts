@@ -15,7 +15,7 @@ export function xvelte(options: XvelteOptions = {}): Plugin {
 			return {
 				resolve: { alias: [{ find: "xvelte:icons", replacement }] },
 				ssr: { noExternal: ["@xurxomf/xvelte"] },
-				optimizeDeps: { exclude: ["@xurxomf/xvelte"] }
+				optimizeDeps: { include: ["@xurxomf/xvelte > mdast-util-from-markdown"], exclude: ["@xurxomf/xvelte"] }
 			};
 		}
 	};

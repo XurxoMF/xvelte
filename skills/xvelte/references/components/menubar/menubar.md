@@ -210,6 +210,8 @@ The tables below describe the local xvelte API and the most important inherited 
 
 `Content.portalProps` accepts the `Portal` options except `children` and `child`; its content is always the local menu panel.
 
+`Content` moves focus into the menu after the floating panel is positioned so opening it preserves the page’s scroll position. Call `preventDefault()` in `onOpenAutoFocus` to handle focus yourself.
+
 ### Actions and selection
 
 | Component       | Local API                                                                                                                                                               | Important inherited API                                                                                                                   |

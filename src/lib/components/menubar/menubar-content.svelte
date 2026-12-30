@@ -22,8 +22,25 @@
 		align = "start",
 		side = "bottom",
 		portalProps,
+		onOpenAutoFocus,
 		...restProps
 	}: ContentProps = $props();
+
+	let latestOpenEvent: Event | undefined;
+
+	function handleOpenAutoFocus(event: Event) {
+		latestOpenEvent = event;
+		onOpenAutoFocus?.(event);
+		if (event.defaultPrevented) return;
+
+		// Bits UI focuses the panel before positioning, which can scroll the page.
+		event.preventDefault();
+		const content = ref;
+		content?.ownerDocument.defaultView?.requestAnimationFrame(() => {
+			if (latestOpenEvent !== event || ref !== content || !content.isConnected || content.dataset.state !== "open") return;
+			if (!content.contains(content.ownerDocument.activeElement)) content.focus({ preventScroll: true });
+		});
+	}
 </script>
 
 <Menubar.Portal {...portalProps}>
@@ -34,6 +51,7 @@
 		{alignOffset}
 		{side}
 		{sideOffset}
+		onOpenAutoFocus={handleOpenAutoFocus}
 		class={cn(menuPanel, className)}
 		{...restProps}
 	/>

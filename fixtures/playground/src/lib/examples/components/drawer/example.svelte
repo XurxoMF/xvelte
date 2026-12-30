@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Drawer from "$xvelte/components/drawer/index.js";
 
+	const directions = ["top", "left", "right"] as const;
 	let open = $state(false);
 	let displayName = $state("Ada Lovelace");
 </script>
@@ -35,3 +36,22 @@
 		</Drawer.Footer>
 	</Drawer.Content>
 </Drawer.Root>
+
+<div class="mt-3 flex flex-wrap gap-2">
+	{#each directions as direction (direction)}
+		<Drawer.Root {direction}>
+			<Drawer.Trigger class="rounded-lg border px-3 py-2 text-sm">Open from {direction}</Drawer.Trigger>
+
+			<Drawer.Content>
+				<Drawer.Header>
+					<Drawer.Title>Drawer from the {direction}</Drawer.Title>
+					<Drawer.Description>This drawer opens from the {direction} edge of the screen.</Drawer.Description>
+				</Drawer.Header>
+
+				<Drawer.Footer>
+					<Drawer.Close class="rounded-lg border px-3 py-2">Done</Drawer.Close>
+				</Drawer.Footer>
+			</Drawer.Content>
+		</Drawer.Root>
+	{/each}
+</div>

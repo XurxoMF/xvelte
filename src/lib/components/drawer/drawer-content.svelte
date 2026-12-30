@@ -34,3 +34,23 @@
 		{@render children?.()}
 	</DrawerPrimitive.Content>
 </Drawer.Portal>
+
+<style>
+	@starting-style {
+		:global([data-slot="drawer-content"][data-vaul-drawer][data-vaul-drawer-visible="true"][data-vaul-drawer-direction="bottom"]) {
+			transform: translate3d(0, 100%, 0);
+		}
+
+		:global([data-slot="drawer-content"][data-vaul-drawer][data-vaul-drawer-visible="true"][data-vaul-drawer-direction="top"]) {
+			transform: translate3d(0, -100%, 0);
+		}
+
+		:global([data-slot="drawer-content"][data-vaul-drawer][data-vaul-drawer-visible="true"][data-vaul-drawer-direction="left"]) {
+			transform: translate3d(-100%, 0, 0);
+		}
+
+		:global([data-slot="drawer-content"][data-vaul-drawer][data-vaul-drawer-visible="true"][data-vaul-drawer-direction="right"]) {
+			transform: translate3d(100%, 0, 0);
+		}
+	}
+</style>
